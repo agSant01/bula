@@ -31,6 +31,8 @@ oneflare is a separate tool and is not replaced by this program.
 
 The product on screens is **Bula**. The command is `bula`. The Go module is still `bulla`. Config lives under `~/.config/bula` on macOS and Linux, and `%APPDATA%\bula` on Windows.
 
+The module spelling is Latin *bulla*: a seal, a papal bull, a bubble.
+
 ## Usage
 
 ```sh
