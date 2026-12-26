@@ -26,7 +26,7 @@ func DialTLS(ctx context.Context, peer Peer, identity *bcrypto.Identity) (*tls.C
 	defer close(won)
 	for _, addr := range peer.TCP {
 		go func() {
-			conn, err := dialTLSAddr(ctx, addr, peer.Fingerprint, identity)
+			conn, err := dialTLSAddr(ctx, addr, peer.Pins(), identity)
 			select {
 			case results <- result{conn, err}:
 			case <-won:
@@ -47,8 +47,8 @@ func DialTLS(ctx context.Context, peer Peer, identity *bcrypto.Identity) (*tls.C
 	return nil, last
 }
 
-func dialTLSAddr(ctx context.Context, addr, fingerprint string, identity *bcrypto.Identity) (*tls.Conn, error) {
-	cfg := ClientTLS(identity, fingerprint).Clone()
+func dialTLSAddr(ctx context.Context, addr string, fingerprints []string, identity *bcrypto.Identity) (*tls.Conn, error) {
+	cfg := ClientTLS(identity, fingerprints...).Clone()
 	cfg.NextProtos = []string{ALPN, "h2"}
 	d := &tls.Dialer{NetDialer: &net.Dialer{}, Config: cfg}
 	conn, err := d.DialContext(ctx, "tcp", addr)

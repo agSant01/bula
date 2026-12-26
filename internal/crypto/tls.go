@@ -39,10 +39,15 @@ type Connection struct {
 
 // P2PTLSConfig returns a TLS 1.3 config for Bulla-to-Bulla.
 // Key establishment is ML-KEM-1024 only. Authentication is ML-DSA-87 only.
-func P2PTLSConfig(cert tls.Certificate) *tls.Config {
+// Extra certs are the overlapping previous identity after a rotation.
+func P2PTLSConfig(certs ...tls.Certificate) *tls.Config {
 	cfg := baseTLS()
-	cert.SupportedSignatureAlgorithms = []tls.SignatureScheme{tls.MLDSA87}
-	cfg.Certificates = []tls.Certificate{cert}
+	out := make([]tls.Certificate, len(certs))
+	copy(out, certs)
+	for i := range out {
+		out[i].SupportedSignatureAlgorithms = []tls.SignatureScheme{tls.MLDSA87}
+	}
+	cfg.Certificates = out
 	cfg.CurvePreferences = []tls.CurveID{tls.MLKEM1024}
 	cfg.ClientAuth = tls.RequireAnyClientCert
 	cfg.InsecureSkipVerify = true
@@ -87,9 +92,9 @@ func LANClientTLSConfig() *tls.Config {
 
 // OriginTLSConfig serves the browser origin and, when the client offers
 // p2pALPN, the CNSA P2P profile on the same TCP port. QUIC is not used here.
-func OriginTLSConfig(browser, p2p tls.Certificate, p2pALPN string) *tls.Config {
+func OriginTLSConfig(browser tls.Certificate, p2pALPN string, p2p ...tls.Certificate) *tls.Config {
 	cfg := BrowserTLSConfig(browser)
-	p2pCfg := P2PTLSConfig(p2p)
+	p2pCfg := P2PTLSConfig(p2p...)
 	cfg.GetConfigForClient = func(hello *tls.ClientHelloInfo) (*tls.Config, error) {
 		if slices.Contains(hello.SupportedProtos, p2pALPN) {
 			next := p2pCfg.Clone()

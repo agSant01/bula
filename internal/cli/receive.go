@@ -67,6 +67,16 @@ func newReceiveCmd(opts *options) *cobra.Command {
 			} else {
 				fmt.Printf("connected through the web address as %s\n", client.Device())
 			}
+			info := client.Info()
+			if info.HostFingerprint != "" {
+				name := info.HostName
+				if name == "" {
+					name = info.Host
+				}
+				fmt.Printf("sender identity: %s %s\n", name, info.HostFingerprint)
+			} else if info.Host != "" {
+				fmt.Printf("sender: %s\n", info.Host)
+			}
 			if follow {
 				go printChat(ctx, client)
 				go receiveChatInput(ctx, client, os.Stdin, os.Stdout)

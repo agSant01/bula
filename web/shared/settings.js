@@ -234,6 +234,7 @@ function applyStatus(next) {
   showAccount({ ...view, file });
   showLogin({ ...view, file });
   paintReach(next.reach);
+  paintIdentity(next.identity);
 }
 
 async function writeNow(file) {
@@ -331,7 +332,53 @@ function fillForm(next) {
   showLogin(next);
   showAccount(next);
   paintReach(next.reach);
+  paintIdentity(next.identity);
   rememberFile(fileFromSettings());
+}
+
+function paintIdentity(identity) {
+  if (!identity) return;
+  if ($("identity-name")) $("identity-name").textContent = identity.name || "";
+  const fp = $("identity-fp");
+  if (fp) {
+    fp.textContent = identity.fingerprint || "";
+    fp.title = identity.fingerprint || "";
+  }
+  const prevWrap = $("identity-previous");
+  const prevFp = $("identity-prev-fp");
+  const prevUntil = $("identity-prev-until");
+  const previous = identity.previousFingerprint || "";
+  if (prevWrap) prevWrap.hidden = !previous;
+  if (prevFp) {
+    prevFp.textContent = previous;
+    prevFp.title = previous;
+  }
+  if (prevUntil) {
+    prevUntil.textContent = identity.previousUntil
+      ? " until " + new Date(identity.previousUntil * 1000).toLocaleString()
+      : "";
+  }
+}
+
+async function rotateIdentity() {
+  const btn = $("rotate-identity");
+  $("settings-error").textContent = "";
+  if (btn) {
+    btn.disabled = true;
+    btn.classList.add("is-busy");
+  }
+  try {
+    const next = await call("RotateIdentity");
+    paintIdentity(next);
+    if (view) view = { ...view, identity: next };
+  } catch (err) {
+    $("settings-error").textContent = "Couldn't rotate identity. " + errorText(err);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove("is-busy");
+    }
+  }
 }
 
 export async function refreshSettings() {
@@ -469,6 +516,7 @@ export function bindSettings() {
   $("change-provider").addEventListener("click", showSettingsPage);
   $("login-cf").addEventListener("click", login);
   $("settings-login").addEventListener("click", login);
+  $("rotate-identity")?.addEventListener("click", rotateIdentity);
   $("use-quick").addEventListener("click", setQuick);
   $("settings").addEventListener("submit", (e) => {
     e.preventDefault();

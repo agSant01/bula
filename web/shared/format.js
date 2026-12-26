@@ -38,6 +38,25 @@ function fileKind(file) {
   return Object.keys(kinds).find((k) => kinds[k].test(name)) || "file";
 }
 
+export function formatFingerprint(hex) {
+  if (!hex) return "";
+  return hex.slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
+}
+
+export function paintSenderIdentity(nameId, wrapId, fpId, info) {
+  const nameEl = document.getElementById(nameId);
+  if (nameEl && (info.hostName || info.host)) nameEl.textContent = info.hostName || info.host;
+  const wrap = document.getElementById(wrapId);
+  const fp = document.getElementById(fpId);
+  const fingerprint = info.hostFingerprint || info.connection?.certFingerprint || "";
+  if (!fingerprint) return;
+  if (fp) {
+    fp.textContent = formatFingerprint(fingerprint) + " · SHA-384";
+    fp.title = fingerprint;
+  }
+  if (wrap) wrap.hidden = false;
+}
+
 export function connectedFor(since) {
   if (!since) return "";
   const sec = Math.max(0, Math.floor(Date.now() / 1000 - since));
@@ -54,10 +73,16 @@ export function deviceRow(device, onKick) {
   const meta = document.createElement("span");
   meta.className = "soft small";
   const parts = [];
+  if (device.name && device.name !== device.id) parts.push(device.name);
+  if (device.fingerprint) parts.push(formatFingerprint(device.fingerprint));
   if (device.addr) parts.push(device.addr);
   const ago = connectedFor(device.since);
   if (ago) parts.push(ago);
   meta.textContent = parts.join(" · ");
+  if (device.fingerprint) {
+    id.title = device.fingerprint;
+    meta.title = device.fingerprint;
+  }
   const who = document.createElement("div");
   who.append(id, meta);
   item.append(who);
@@ -100,6 +125,7 @@ export function paintConnection(root, info) {
     ["Server preferred", (info.preferredKex || []).join(", ")],
     ["Took preferred", info.preferredTaken === false ? "no" : info.preferredTaken ? "yes" : ""],
     ["Certificate", [info.certAlgo, info.certCN].filter(Boolean).join(" · ")],
+    ["Fingerprint", info.certFingerprint],
     ["CNSA 2.0", info.cnsa ? "yes" : "no"],
     ["PQC", info.pqc ? "yes" : "no"],
   ];

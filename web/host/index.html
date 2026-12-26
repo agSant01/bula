@@ -153,7 +153,7 @@
 
       <div id="devices-panel" class="panel" hidden>
         <h2>Connected devices</h2>
-        <p class="soft small">ID, address, and how long they have been connected. Disconnect one without stopping the share.</p>
+        <p class="soft small">ID, Bula identity (SHA-384 of the ML-DSA public key), address, and how long they have been connected. Disconnect one without stopping the share. Identity is not a login.</p>
         <ul id="devices" class="devices"></ul>
       </div>
 
@@ -229,6 +229,10 @@
         <button id="sign-off" class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#sign-off"></use></svg>Sign off</button>
       </div>
       <p><span class="soft small">Sender</span><br><code id="join-sender"></code></p>
+      <p id="join-sender-identity" hidden>
+        <span class="soft small">Sender identity</span><br>
+        <code id="join-sender-fp" class="fp"></code>
+      </p>
       <details class="tls-panel">
         <summary>See my connection</summary>
         <dl id="join-connection" class="tls"></dl>
@@ -284,6 +288,7 @@
           <span class="is-default" hidden>Default</span>
         </button>
         <button type="button" class="settings-more" data-pane="network" aria-pressed="false">Network</button>
+        <button type="button" class="settings-link" data-pane="identity" aria-pressed="false">Identity</button>
         <button type="button" class="settings-link" data-pane="join" aria-pressed="false">Join mode</button>
       </nav>
 
@@ -406,6 +411,24 @@
               <p class="soft small">The origin and P2P bind here. Any interface lets Bula pick.</p>
             </div>
           </form>
+        </section>
+
+        <section data-settings="identity" hidden>
+          <h2>This computer</h2>
+          <p class="soft">Bula identity is the SHA-384 of this machine’s ML-DSA-87 public key. Connected Bula peers see it. It is not a login.</p>
+          <div class="panel">
+            <p><span class="soft small">Short id in the certificate</span><br><code id="identity-name"></code></p>
+            <p><span class="soft small">Fingerprint</span><br><code id="identity-fp" class="fp"></code></p>
+            <p id="identity-previous" hidden>
+              <span class="soft small">Previous fingerprint (still matches until overlap ends)</span><br>
+              <code id="identity-prev-fp" class="fp"></code>
+              <span id="identity-prev-until" class="soft small"></span>
+            </p>
+          </div>
+          <p class="soft small">Rotating makes a new key and certificate. A live share keeps the old identity until you stop it. After one hour, old fingerprints stop matching.</p>
+          <div class="actions">
+            <button id="rotate-identity" class="btn" type="button">Rotate identity</button>
+          </div>
         </section>
 
         <section data-settings="join" hidden>

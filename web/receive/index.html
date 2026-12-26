@@ -50,6 +50,10 @@
         <button id="sign-off" class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#sign-off"></use></svg>Sign off</button>
       </div>
       <p><span class="soft small">Sender</span><br><code id="sender"></code></p>
+      <p id="sender-identity" hidden>
+        <span class="soft small">Sender identity</span><br>
+        <code id="sender-fp" class="fp"></code>
+      </p>
       <details class="tls-panel">
         <summary>See my connection</summary>
         <dl id="connection" class="tls"></dl>

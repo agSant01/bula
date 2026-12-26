@@ -149,12 +149,28 @@ func TestDeviceIDAndSignOff(t *testing.T) {
 	if device.Host != "host-share-0001" {
 		t.Fatalf("host %q", device.Host)
 	}
+	if device.HostFingerprint != "" || device.HostName != "" {
+		t.Fatalf("host identity %+v", device)
+	}
 	rec := f.do(http.MethodPost, "/signoff", nil)
 	if rec.Code != http.StatusNoContent || rec.Result().Cookies()[0].MaxAge >= 0 {
 		t.Fatalf("sign off %d", rec.Code)
 	}
 	if code := f.do(http.MethodGet, "/files", nil).Code; code != http.StatusUnauthorized {
 		t.Fatalf("files after signing off %d", code)
+	}
+}
+
+func TestDeviceIncludesHostIdentity(t *testing.T) {
+	f := newFixture(t)
+	f.srv.SetHostIdentity("abc123fingerprint", "amber-falcon-4821")
+	f.unlock(f.keys.Proof, f.guard.Status().PIN)
+	var device Device
+	if err := json.Unmarshal(f.open(f.do(http.MethodGet, "/device", nil).Body.Bytes(), ItemDevice), &device); err != nil {
+		t.Fatal(err)
+	}
+	if device.HostFingerprint != "abc123fingerprint" || device.HostName != "amber-falcon-4821" {
+		t.Fatalf("host identity %+v", device)
 	}
 }
 

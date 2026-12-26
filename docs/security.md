@@ -36,7 +36,9 @@ Someone who gets only the token still has to guess the passphrase. Someone who g
 
 - The browser page keeps what it needs to decrypt in that tab's session storage, so a reload does not ask again. Closing the tab clears it.
 - Sessions end when the device signs off, or after 30 minutes without contact. Signing off in the browser also clears that tab's session storage.
-- Every Bulla install has a lasting instance ID, two words and four digits, stored in the data folder. It is shown in the window and by `bula doctor`. It is not a secret and gives no access.
+- Every Bulla install has a lasting instance ID, two words and four digits, stored in the data folder. It is shown in the window and by `bula doctor`. It is also the short id in the ML-DSA certificate URI SAN (`bula://id/<instance>`). It is not a secret and gives no access.
+- Native Bula-to-Bula also has a long-lived ML-DSA-87 identity. The pin is SHA-384 of that public key. The sender sees each recipient's identity when they connect as Bula; native receive sees the sender's. It is not a login. `bula doctor --rotate-identity` (or Settings → Identity) generates a new key and cert. A live share keeps the identity it started with until it stops. The previous fingerprint still matches for one hour so in-flight pins do not break. After that, old fingerprints stop matching.
+- On macOS, Keychain items for this identity (the wrap key, and any cert or key Bula stores) are named and described as Bula / BULA so they are identifiable in Keychain Access.
 - Every sign-in also gets a random device ID in the same form. It only helps the sender tell devices apart. Recipients see their own ID and the sender, not other devices. It is not a secret, gives no access, and says nothing about who holds the device.
 - Live chat is a private thread between the sender and one recipient. Other people on the share cannot read it, and they never see other device IDs in chat.
 - Anyone who has the address can see which of the two ways a share uses.

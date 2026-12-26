@@ -479,6 +479,7 @@ code { font-family: var(--mono); }
 .devices li > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; min-width: 0; }
 .devices code { font-size: var(--text-m); user-select: all; }
 .devices .soft { min-width: 0; overflow-wrap: anywhere; }
+.fp { display: inline-block; font-size: var(--text-s); overflow-wrap: anywhere; user-select: all; }
 .token {
   display: block;
   margin-top: 0.7rem;

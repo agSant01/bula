@@ -10,9 +10,10 @@ import (
 )
 
 func newDoctorCmd(opts *options) *cobra.Command {
-	return &cobra.Command{
+	var rotate bool
+	cmd := &cobra.Command{
 		Use:   "doctor",
-		Short: "Report FIPS, TLS policy, and resolved config paths",
+		Short: "Report FIPS, TLS policy, identity, and resolved config paths",
 		Args:  noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			paths, cfg, err := loadRuntime(opts)
@@ -42,6 +43,17 @@ func newDoctorCmd(opts *options) *cobra.Command {
 				return err
 			}
 			fmt.Printf("instance.id: %s\n", id)
+			identity, err := loadOrRotateIdentity(paths.Data, id, rotate)
+			if err != nil {
+				return err
+			}
+			fmt.Printf("identity.name: %s\n", identity.Name)
+			fmt.Printf("identity.fingerprint: %s\n", identity.Fingerprint())
+			if prev := identity.PreviousFingerprint(); prev != "" {
+				fmt.Printf("identity.previous: %s\n", prev)
+				fmt.Printf("identity.previousUntil: %s\n", identity.PreviousUntil().UTC().Format("2006-01-02T15:04:05Z"))
+			}
+			fmt.Println("identity.note: SHA-384 of the ML-DSA-87 public key. Not a login. Rotate with bula doctor --rotate-identity. A live share keeps the old identity until it stops. After the overlap, old fingerprints stop matching.")
 			fmt.Printf("config.source: %s\n", paths.Source)
 			fmt.Printf("config.dir: %s\n", paths.Config)
 			fmt.Printf("config.file: %s\n", paths.ConfigFile())
@@ -57,4 +69,13 @@ func newDoctorCmd(opts *options) *cobra.Command {
 			return nil
 		},
 	}
+	cmd.Flags().BoolVar(&rotate, "rotate-identity", false, "generate a new ML-DSA identity; old fingerprints stop matching after the overlap")
+	return cmd
+}
+
+func loadOrRotateIdentity(dataDir, name string, rotate bool) (*bcrypto.Identity, error) {
+	if rotate {
+		return bcrypto.RotateIdentity(dataDir, name)
+	}
+	return bcrypto.LoadNamedIdentity(dataDir, name)
 }

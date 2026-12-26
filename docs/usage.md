@@ -83,7 +83,7 @@ The share origin serves a recipient page. A QR or link already carries the words
 
 ### Settings
 
-The sliders in the header edit `~/.config/bula/config.json`. Providers are a left-nav list. Cloudflare, P2P, Magic Wormhole, and ngrok each have a pane, with **Use as default** and **Test reachability**. It toggles trycloudflare vs a named tunnel, and it prompts when cloudflared is not logged in. A named share will not start until login finishes or the hostname is set. **Join mode** in that list is the same Words and PIN / Token and passphrase choice as on Send.
+The sliders in the header edit `~/.config/bula/config.json`. Providers are a left-nav list. Cloudflare, P2P, Magic Wormhole, and ngrok each have a pane, with **Use as default** and **Test reachability**. It toggles trycloudflare vs a named tunnel, and it prompts when cloudflared is not logged in. A named share will not start until login finishes or the hostname is set. **Join mode** in that list is the same Words and PIN / Token and passphrase choice as on Send. **Identity** shows this computer’s ML-DSA fingerprint and can rotate it. That is not a login. A live share keeps the old identity until you stop it; after one hour, old fingerprints stop matching.
 
 [Settings and providers video](assets/usage-settings.mp4)
 

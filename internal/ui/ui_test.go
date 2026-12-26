@@ -33,6 +33,34 @@ func newService(t *testing.T) (*HostService, string) {
 	return svc, file
 }
 
+func TestMachineIdentityAndRotate(t *testing.T) {
+	svc, _ := newService(t)
+	first, err := svc.MachineIdentity()
+	if err != nil || first.Fingerprint == "" || first.Name == "" {
+		t.Fatalf("%+v, %v", first, err)
+	}
+	next, err := svc.RotateIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next.Fingerprint == first.Fingerprint {
+		t.Fatal("rotation reused the fingerprint")
+	}
+	if next.PreviousFingerprint != first.Fingerprint {
+		t.Fatalf("previous %q, want %q", next.PreviousFingerprint, first.Fingerprint)
+	}
+	if next.PreviousUntil == 0 {
+		t.Fatal("missing overlap")
+	}
+	view, err := svc.Settings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if view.Identity.Fingerprint != next.Fingerprint {
+		t.Fatalf("settings identity %+v", view.Identity)
+	}
+}
+
 func TestInstanceIDIsThisComputer(t *testing.T) {
 	svc, _ := newService(t)
 	id, err := svc.Instance()
@@ -98,6 +126,9 @@ func TestReceiveFromWindow(t *testing.T) {
 	}
 	if name, err := recv.Save(view.List.Files[0], t.TempDir()); err != nil || name != "hello.txt" {
 		t.Fatalf("saved %q, %v", name, err)
+	}
+	if view.HostFingerprint == "" || view.Host == "" {
+		t.Fatalf("sender identity host=%q fp=%q", view.Host, view.HostFingerprint)
 	}
 }
 

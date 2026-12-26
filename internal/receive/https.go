@@ -39,11 +39,11 @@ type origin struct {
 	peerTLS *tls.Conn
 }
 
-func (o *origin) pinSender(want string) error {
+func (o *origin) pinSender(wants ...string) error {
 	if o == nil || o.peerTLS == nil {
 		return nil
 	}
-	return bcrypto.MatchFingerprint(o.peerTLS.ConnectionState(), want)
+	return bcrypto.MatchFingerprints(o.peerTLS.ConnectionState(), wants...)
 }
 
 // signIn proves what the person entered. On a LAN the certificate is not

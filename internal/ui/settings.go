@@ -5,7 +5,9 @@ import (
 	"errors"
 	"time"
 
+	"github.com/gsantiago/bulla/internal/auth"
 	"github.com/gsantiago/bulla/internal/config"
+	bcrypto "github.com/gsantiago/bulla/internal/crypto"
 	"github.com/gsantiago/bulla/internal/host"
 	"github.com/gsantiago/bulla/internal/tunnel/cloudflare"
 )
@@ -19,6 +21,15 @@ type SettingsView struct {
 	Cloudflared cloudflare.Account `json:"cloudflared"`
 	Interfaces  []host.NIC         `json:"interfaces"`
 	Reach       ReachMap           `json:"reach"`
+	Identity    IdentityView       `json:"identity"`
+}
+
+// IdentityView is this computer's ML-DSA identity. It is not a login.
+type IdentityView struct {
+	Name                string `json:"name"`
+	Fingerprint         string `json:"fingerprint"`
+	PreviousFingerprint string `json:"previousFingerprint,omitempty"`
+	PreviousUntil       int64  `json:"previousUntil,omitempty"`
 }
 
 func (s *HostService) settingsView(cfg config.File, acc cloudflare.Account, reach ReachMap) SettingsView {
@@ -33,7 +44,60 @@ func (s *HostService) settingsView(cfg config.File, acc cloudflare.Account, reac
 		Cloudflared: acc,
 		Interfaces:  host.NetworkInterfaces(),
 		Reach:       reach,
+		Identity:    s.identityView(),
 	}
+}
+
+func (s *HostService) identityView() IdentityView {
+	name, err := auth.LoadOrCreateInstance(s.paths.Data)
+	if err != nil {
+		return IdentityView{}
+	}
+	id, err := bcrypto.LoadNamedIdentity(s.paths.Data, name)
+	if err != nil {
+		return IdentityView{Name: name}
+	}
+	view := IdentityView{Name: id.Name, Fingerprint: id.Fingerprint(), PreviousFingerprint: id.PreviousFingerprint()}
+	if until := id.PreviousUntil(); !until.IsZero() {
+		view.PreviousUntil = until.Unix()
+	}
+	return view
+}
+
+// MachineIdentity is this computer's ML-DSA identity. It is not a login.
+func (s *HostService) MachineIdentity() (IdentityView, error) {
+	name, err := auth.LoadOrCreateInstance(s.paths.Data)
+	if err != nil {
+		return IdentityView{}, err
+	}
+	id, err := bcrypto.LoadNamedIdentity(s.paths.Data, name)
+	if err != nil {
+		return IdentityView{}, err
+	}
+	view := IdentityView{Name: id.Name, Fingerprint: id.Fingerprint(), PreviousFingerprint: id.PreviousFingerprint()}
+	if until := id.PreviousUntil(); !until.IsZero() {
+		view.PreviousUntil = until.Unix()
+	}
+	return view, nil
+}
+
+// RotateIdentity generates a new ML-DSA key and cert. A live share keeps the
+// identity it started with until it stops. After the overlap, old fingerprints
+// stop matching.
+func (s *HostService) RotateIdentity() (IdentityView, error) {
+	name, err := auth.LoadOrCreateInstance(s.paths.Data)
+	if err != nil {
+		return IdentityView{}, err
+	}
+	id, err := bcrypto.RotateIdentity(s.paths.Data, name)
+	if err != nil {
+		return IdentityView{}, err
+	}
+	view := IdentityView{Name: id.Name, Fingerprint: id.Fingerprint(), PreviousFingerprint: id.PreviousFingerprint()}
+	if until := id.PreviousUntil(); !until.IsZero() {
+		view.PreviousUntil = until.Unix()
+	}
+	return view, nil
 }
 
 // Settings reads config.json without probing reach. Cached cloudflared and

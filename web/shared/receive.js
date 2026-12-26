@@ -1,7 +1,7 @@
 import { bindChat, paintChat } from "./chat.js";
 import { deriveKeys, openSealed, sealBytes } from "./decrypt.js";
 import { createDownloads } from "./downloads.js";
-import { connectedFor, paintConnection } from "./format.js";
+import { connectedFor, paintConnection, paintSenderIdentity } from "./format.js";
 import { BadSecret, isToken, secretIn, showCodeField, splitWords, tokenPhrase, wordCount } from "./signin.js";
 
 const $ = (id) => document.getElementById(id);
@@ -73,8 +73,7 @@ function showPeople(info) {
     if (ago) parts.push(ago);
     mineMeta.textContent = parts.join(" · ");
   }
-  const sender = $("sender");
-  if (sender && info.host) sender.textContent = info.host;
+  paintSenderIdentity("sender", "sender-identity", "sender-fp", info);
 }
 
 async function openSheet() {

@@ -52,7 +52,7 @@ func TestDialNeedsSessionAndIdentity(t *testing.T) {
 
 func TestClientTLSPinsFingerprint(t *testing.T) {
 	host, guest := newIdentity(t), newIdentity(t)
-	cfg := ClientTLS(guest, bcrypto.PublicFingerprint(host.Private.PublicKey()))
+	cfg := ClientTLS(guest, bcrypto.PublicFingerprint(host.Private.PublicKey()), "previous")
 	if len(cfg.NextProtos) != 1 || cfg.NextProtos[0] != ALPN {
 		t.Fatalf("alpn %v", cfg.NextProtos)
 	}

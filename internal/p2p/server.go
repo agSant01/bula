@@ -38,7 +38,7 @@ func Listen(catalog *share.Catalog, guard *auth.Guard, identity *bcrypto.Identit
 	if chat == nil {
 		chat = share.NewChat()
 	}
-	cfg := bcrypto.P2PTLSConfig(identity.Cert)
+	cfg := bcrypto.P2PTLSConfig(identity.TLSCertificates()...)
 	cfg.NextProtos = []string{ALPN}
 	cfg.VerifyPeerCertificate = bcrypto.RequireMLDSA
 	ln, err := quic.ListenAddr(bind, cfg, quicConfig())
@@ -106,6 +106,8 @@ func (s *Server) signIn(ctx context.Context, conn *quic.Conn) (string, error) {
 		}
 		s.guard.NoteAddr(req.Session, host)
 	}
+	peer := bcrypto.IdentityOf(conn.ConnectionState().TLS)
+	s.guard.NoteIdentity(req.Session, peer.Fingerprint, peer.Name)
 	return req.Session, writeMsg(stream, reply{})
 }
 
@@ -168,11 +170,11 @@ func (s *Server) sendFile(stream *quic.Stream, id string) {
 }
 
 // ClientTLS builds the dialing TLS config for QUIC or TCP.
-func ClientTLS(identity *bcrypto.Identity, fingerprint string) *tls.Config {
-	cfg := bcrypto.P2PTLSConfig(identity.Cert)
+func ClientTLS(identity *bcrypto.Identity, fingerprints ...string) *tls.Config {
+	cfg := bcrypto.P2PTLSConfig(identity.TLSCertificates()...)
 	cfg.NextProtos = []string{ALPN}
 	cfg.ServerName = "bulla.local"
-	cfg.VerifyPeerCertificate = bcrypto.PinFingerprint(fingerprint)
+	cfg.VerifyPeerCertificate = bcrypto.PinFingerprints(fingerprints...)
 	return cfg
 }
 

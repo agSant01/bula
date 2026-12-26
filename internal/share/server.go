@@ -42,12 +42,16 @@ type Hello struct {
 }
 
 // Device tells a signed-in device its own ID and the sender's ID. Other
-// connected devices are only on the sender's list.
+// connected devices are only on the sender's list. HostFingerprint is SHA-384
+// of the sender's ML-DSA-87 public key. HostName is the short id in that cert.
+// Neither is a login.
 type Device struct {
-	ID    string `json:"id"`
-	Host  string `json:"host"`
-	Addr  string `json:"addr,omitempty"`
-	Since int64  `json:"since,omitempty"`
+	ID              string `json:"id"`
+	Host            string `json:"host"`
+	HostFingerprint string `json:"hostFingerprint,omitempty"`
+	HostName        string `json:"hostName,omitempty"`
+	Addr            string `json:"addr,omitempty"`
+	Since           int64  `json:"since,omitempty"`
 }
 
 // Unlock is the sign-in request. PIN is only for the Words and PIN join mode.
@@ -59,16 +63,18 @@ type Unlock struct {
 // Server is the recipient origin. Everything it says about the files is sealed
 // with the share key, so a tunnel provider cannot read names or contents.
 type Server struct {
-	catalog     *Catalog
-	guard       *auth.Guard
-	assets      fs.FS
-	peer        []byte
-	host        string
-	chat        *Chat
-	mux         *http.ServeMux
-	originCert  *x509.Certificate
-	edge        string
-	terminating bool
+	catalog         *Catalog
+	guard           *auth.Guard
+	assets          fs.FS
+	peer            []byte
+	host            string
+	chat            *Chat
+	mux             *http.ServeMux
+	originCert      *x509.Certificate
+	edge            string
+	terminating     bool
+	hostFingerprint string
+	hostName        string
 }
 
 // NewServer builds the read-only origin handler. assets is the embedded web
@@ -104,6 +110,12 @@ func NewServer(catalog *Catalog, guard *auth.Guard, assets fs.FS, peer []byte, h
 	s.mux.HandleFunc("GET /chat", s.signedIn(s.listChat))
 	s.mux.HandleFunc("POST /chat", s.signedIn(s.postChat))
 	return s
+}
+
+// SetHostIdentity is the sender's ML-DSA pin and short cert id, for native receive.
+func (s *Server) SetHostIdentity(fingerprint, name string) {
+	s.hostFingerprint = fingerprint
+	s.hostName = name
 }
 
 // SetOriginCert is the certificate this origin presents, for "See my connection".
@@ -179,6 +191,7 @@ func (s *Server) unlock(w http.ResponseWriter, r *http.Request) {
 		id = current
 	}
 	s.guard.NoteAddr(id, clientAddr(r))
+	s.notePeer(r, id)
 	http.SetCookie(w, sessionCookie(id))
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -205,7 +218,7 @@ func (s *Server) device(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) people(session string) Device {
 	id := s.guard.Device(session)
-	d := Device{ID: id, Host: s.host}
+	d := Device{ID: id, Host: s.host, HostFingerprint: s.hostFingerprint, HostName: s.hostName}
 	for _, p := range s.guard.Status().Devices {
 		if p.ID == id {
 			d.Addr, d.Since = p.Addr, p.Since
@@ -213,6 +226,14 @@ func (s *Server) people(session string) Device {
 		}
 	}
 	return d
+}
+
+func (s *Server) notePeer(r *http.Request, session string) {
+	if r.TLS == nil {
+		return
+	}
+	peer := bcrypto.IdentityOf(*r.TLS)
+	s.guard.NoteIdentity(session, peer.Fingerprint, peer.Name)
 }
 
 func clientAddr(r *http.Request) string {
@@ -262,6 +283,7 @@ func (s *Server) signedIn(next http.HandlerFunc) http.HandlerFunc {
 			http.Error(w, "sign in first", http.StatusUnauthorized)
 			return
 		}
+		s.notePeer(r, sessionID(r))
 		next(w, r)
 	}
 }

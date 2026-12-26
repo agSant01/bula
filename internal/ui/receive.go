@@ -31,15 +31,17 @@ type ReceiveService struct {
 
 // ReceiveView is what the receive screen shows.
 type ReceiveView struct {
-	Device     string             `json:"device"`
-	Host       string             `json:"host"`
-	Addr       string             `json:"addr,omitempty"`
-	Since      int64              `json:"since,omitempty"`
-	Direct     bool               `json:"direct"`
-	SignedOut  bool               `json:"signedOut"`
-	List       share.List         `json:"list"`
-	Chat       share.ChatLog      `json:"chat,omitempty"`
-	Connection bcrypto.Connection `json:"connection"`
+	Device          string             `json:"device"`
+	Host            string             `json:"host"`
+	HostFingerprint string             `json:"hostFingerprint,omitempty"`
+	HostName        string             `json:"hostName,omitempty"`
+	Addr            string             `json:"addr,omitempty"`
+	Since           int64              `json:"since,omitempty"`
+	Direct          bool               `json:"direct"`
+	SignedOut       bool               `json:"signedOut"`
+	List            share.List         `json:"list"`
+	Chat            share.ChatLog      `json:"chat,omitempty"`
+	Connection      bcrypto.Connection `json:"connection"`
 }
 
 // Progress reports how much of a file has arrived.
@@ -110,13 +112,15 @@ func (s *ReceiveService) Wait(after uint64) (*ReceiveView, error) {
 	}
 	info := client.Info()
 	return &ReceiveView{
-		Device:     client.Device(),
-		Host:       info.Host,
-		Addr:       info.Addr,
-		Since:      info.Since,
-		Direct:     client.Direct(),
-		List:       list,
-		Connection: client.Connection(),
+		Device:          client.Device(),
+		Host:            info.Host,
+		HostFingerprint: info.HostFingerprint,
+		HostName:        info.HostName,
+		Addr:            info.Addr,
+		Since:           info.Since,
+		Direct:          client.Direct(),
+		List:            list,
+		Connection:      client.Connection(),
 	}, nil
 }
 

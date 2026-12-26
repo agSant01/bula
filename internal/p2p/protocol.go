@@ -19,9 +19,20 @@ const (
 
 // Peer tells another Bulla where to connect and which identity to expect.
 type Peer struct {
-	Addrs       []string `json:"addrs"`
-	TCP         []string `json:"tcp,omitempty"`
-	Fingerprint string   `json:"fingerprint"`
+	Addrs               []string `json:"addrs"`
+	TCP                 []string `json:"tcp,omitempty"`
+	Fingerprint         string   `json:"fingerprint"`
+	PreviousFingerprint string   `json:"previousFingerprint,omitempty"`
+	ID                  string   `json:"id,omitempty"`
+}
+
+// Pins is the current fingerprint and, during identity overlap, the previous one.
+func (p Peer) Pins() []string {
+	out := []string{p.Fingerprint}
+	if p.PreviousFingerprint != "" && p.PreviousFingerprint != p.Fingerprint {
+		out = append(out, p.PreviousFingerprint)
+	}
+	return out
 }
 
 // request opens every stream. The first stream must carry "auth".

@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"sync"
 
+	"github.com/gsantiago/bulla/internal/auth"
 	"github.com/gsantiago/bulla/internal/config"
 	bcrypto "github.com/gsantiago/bulla/internal/crypto"
 	"github.com/gsantiago/bulla/internal/p2p"
@@ -45,7 +46,11 @@ func Connect(ctx context.Context, paths config.Paths, login Login) (*Client, err
 	if err := paths.Ensure(); err != nil {
 		return nil, err
 	}
-	identity, err := bcrypto.LoadOrCreateIdentity(paths.Data)
+	instance, err := auth.LoadOrCreateInstance(paths.Data)
+	if err != nil {
+		return nil, err
+	}
+	identity, err := bcrypto.LoadNamedIdentity(paths.Data, instance)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +69,7 @@ func Connect(ctx context.Context, paths config.Paths, login Login) (*Client, err
 		web.Close()
 		return nil, err
 	}
-	if err := web.pinSender(peer.Fingerprint); err != nil {
+	if err := web.pinSender(peer.Pins()...); err != nil {
 		web.signOff()
 		web.Close()
 		return nil, err

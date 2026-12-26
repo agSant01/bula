@@ -23,11 +23,11 @@ const (
 // share PSK with domain-separated client and server tags. An echo of the
 // client tag fails. fingerprint pins the sender ML-DSA identity when known.
 func Handshake(conn net.Conn, identity *bcrypto.Identity, psk []byte, client bool, fingerprint string) (*tls.Conn, error) {
-	cfg := bcrypto.P2PTLSConfig(identity.Cert)
+	cfg := bcrypto.P2PTLSConfig(identity.TLSCertificates()...)
 	cfg.NextProtos = []string{alpn}
 	cfg.ServerName = "bulla.local"
 	if client && fingerprint != "" {
-		cfg.VerifyPeerCertificate = bcrypto.PinFingerprint(fingerprint)
+		cfg.VerifyPeerCertificate = bcrypto.PinFingerprints(fingerprint)
 	}
 
 	var tlsConn *tls.Conn

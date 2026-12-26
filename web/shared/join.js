@@ -1,7 +1,7 @@
 import { Call, Events } from "/wails/runtime.js";
 import { bindChat, paintChat } from "./chat.js";
 import { createDownloads } from "./downloads.js";
-import { connectedFor, paintConnection } from "./format.js";
+import { connectedFor, paintConnection, paintSenderIdentity } from "./format.js";
 import { openTab, setScreen } from "./screens.js";
 import { isToken, secretIn, showCodeField } from "./signin.js";
 
@@ -74,13 +74,20 @@ function showPeople(info) {
     if (ago) parts.push(ago);
     mineMeta.textContent = parts.join(" · ");
   }
-  const sender = $("join-sender");
-  if (sender && info.host) sender.textContent = info.host;
+  paintSenderIdentity("join-sender", "join-sender-identity", "join-sender-fp", info);
 }
 
 function update(view) {
   const added = downloads.update(view.list.files);
-  showPeople({ id: view.device, host: view.host || view.list.host, addr: view.addr, since: view.since });
+  showPeople({
+    id: view.device,
+    host: view.host || view.list.host,
+    hostName: view.hostName,
+    hostFingerprint: view.hostFingerprint,
+    addr: view.addr,
+    since: view.since,
+    connection: view.connection,
+  });
   const hop = view.connection || {};
   $("route").textContent = view.direct
     ? hop.cnsa

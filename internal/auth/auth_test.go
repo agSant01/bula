@@ -189,3 +189,16 @@ func TestParseWordsIsForgiving(t *testing.T) {
 		t.Error("one word accepted")
 	}
 }
+
+func TestNoteIdentityShowsOnStatus(t *testing.T) {
+	g := newGuard(t, PhoneJoin)
+	id, err := g.Unlock(g.keys.Proof, g.Status().PIN)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g.NoteIdentity(id, "abc123", "amber-falcon-4821")
+	got := g.Status().Devices
+	if len(got) != 1 || got[0].Fingerprint != "abc123" || got[0].Name != "amber-falcon-4821" {
+		t.Fatalf("%+v", got)
+	}
+}

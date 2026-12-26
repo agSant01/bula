@@ -79,10 +79,11 @@ type Session struct {
 	QRSVG   string
 	Reach   Reach
 
-	Instance   string // this computer, two words and four digits
-	Words      string // PhoneJoin
-	Token      string // TokenHandoff
-	Passphrase string // TokenHandoff, never in Link, QRSVG, or Token
+	Instance    string // this computer, two words and four digits
+	Fingerprint string // SHA-384 of this computer's ML-DSA-87 public key
+	Words       string // PhoneJoin
+	Token       string // TokenHandoff
+	Passphrase  string // TokenHandoff, never in Link, QRSVG, or Token
 
 	guard       *auth.Guard
 	catalog     *share.Catalog
@@ -108,12 +109,19 @@ func Start(ctx context.Context, opts Options) (_ *Session, err error) {
 	if err := opts.Paths.Ensure(); err != nil {
 		return nil, err
 	}
+	instance, err := auth.LoadOrCreateInstance(opts.Paths.Data)
+	if err != nil {
+		return nil, err
+	}
 	identity := opts.Identity
 	if identity == nil {
-		identity, err = bcrypto.LoadOrCreateIdentity(opts.Paths.Data)
+		identity, err = bcrypto.LoadNamedIdentity(opts.Paths.Data, instance)
 		if err != nil {
 			return nil, err
 		}
+	}
+	if identity.Name == "" {
+		identity.Name = instance
 	}
 	browserCert, err := bcrypto.LoadOrCreateBrowserCert(opts.Paths.Data)
 	if err != nil {
@@ -121,7 +129,7 @@ func Start(ctx context.Context, opts Options) (_ *Session, err error) {
 	}
 
 	runCtx, cancel := context.WithCancel(ctx)
-	s := &Session{ctx: runCtx, cancel: cancel}
+	s := &Session{ctx: runCtx, cancel: cancel, Instance: instance, Fingerprint: identity.Fingerprint()}
 	defer func() {
 		if err != nil {
 			s.Stop()
@@ -133,10 +141,6 @@ func Start(ctx context.Context, opts Options) (_ *Session, err error) {
 	}
 	s.catalog = share.NewCatalog(s.snapshotDir)
 	if err := s.catalog.Add(opts.Files); err != nil {
-		return nil, err
-	}
-	s.Instance, err = auth.LoadOrCreateInstance(opts.Paths.Data)
-	if err != nil {
 		return nil, err
 	}
 	s.Mode = cmp.Or(opts.Mode, auth.PhoneJoin)
@@ -159,14 +163,17 @@ func Start(ctx context.Context, opts Options) (_ *Session, err error) {
 		return nil, err
 	}
 	peer, err := json.Marshal(p2p.Peer{
-		Addrs:       localAddrs(s.p2p.Addr()),
-		TCP:         localAddrs(ln.Addr()),
-		Fingerprint: bcrypto.PublicFingerprint(identity.Private.PublicKey()),
+		Addrs:               localAddrs(s.p2p.Addr()),
+		TCP:                 localAddrs(ln.Addr()),
+		Fingerprint:         identity.Fingerprint(),
+		PreviousFingerprint: identity.PreviousFingerprint(),
+		ID:                  identity.Name,
 	})
 	if err != nil {
 		return nil, err
 	}
 	origin := share.NewServer(s.catalog, s.guard, web.FS, peer, s.Instance, s.chat)
+	origin.SetHostIdentity(identity.Fingerprint(), identity.Name)
 	origin.SetOriginCert(browserCert)
 	if opts.Config.Provider == config.ProviderNgrok && useTunnel {
 		origin.SetEdge("ngrok", true)
@@ -174,7 +181,7 @@ func Start(ctx context.Context, opts Options) (_ *Session, err error) {
 	if opts.Config.Provider == config.ProviderCloudflare && useTunnel {
 		origin.SetEdge("cloudflare", true)
 	}
-	s.httpSrv = share.ServeHTTPS(ln, bcrypto.OriginTLSConfig(browserCert, identity.Cert, p2p.ALPN), origin.Handler())
+	s.httpSrv = share.ServeHTTPS(ln, bcrypto.OriginTLSConfig(browserCert, p2p.ALPN, identity.TLSCertificates()...), origin.Handler())
 
 	s.Address = "https://" + ln.Addr().String()
 	s.Reach = localReach(ln)

@@ -144,6 +144,9 @@ func shareMode(name, tokenFile string) (auth.Mode, error) {
 func printInvite(out io.Writer, session *host.Session) {
 	line := func(name, value string) { fmt.Fprintf(out, "%-12s%s\n", name+":", value) }
 	line("this computer", session.Instance)
+	if session.Fingerprint != "" {
+		line("identity", session.Fingerprint)
+	}
 	if session.Reach == host.ReachWormhole && session.Mode != auth.TokenHandoff {
 		line("join", "words and PIN")
 	} else {
@@ -282,7 +285,14 @@ func shareInput(session *host.Session, words []string, out io.Writer) error {
 		}
 		for _, d := range devices {
 			ago := time.Since(time.Unix(d.Since, 0)).Truncate(time.Second)
-			fmt.Fprintf(out, "%s  %s  %s\n", d.ID, d.Addr, ago)
+			fmt.Fprintf(out, "%s  %s  %s", d.ID, d.Addr, ago)
+			if d.Name != "" && d.Name != d.ID {
+				fmt.Fprintf(out, "  %s", d.Name)
+			}
+			if d.Fingerprint != "" {
+				fmt.Fprintf(out, "  %s", d.Fingerprint)
+			}
+			fmt.Fprintln(out)
 		}
 	case "drop":
 		if len(words) < 2 {

@@ -21,7 +21,25 @@ static CFStringRef cfstr(const char *s) {
 	return CFStringCreateWithCString(kCFAllocatorDefault, s, kCFStringEncodingUTF8);
 }
 
-static int kc_put(const char *service, const char *account, const void *data, int n) {
+static void kc_set_bula(CFMutableDictionaryRef dict, const char *label, const char *descr, const char *comment) {
+	CFStringRef lab = cfstr(label);
+	CFStringRef des = cfstr(descr);
+	CFStringRef com = cfstr(comment);
+	if (lab) {
+		CFDictionarySetValue(dict, kSecAttrLabel, lab);
+		CFRelease(lab);
+	}
+	if (des) {
+		CFDictionarySetValue(dict, kSecAttrDescription, des);
+		CFRelease(des);
+	}
+	if (com) {
+		CFDictionarySetValue(dict, kSecAttrComment, com);
+		CFRelease(com);
+	}
+}
+
+static int kc_put(const char *service, const char *account, const char *label, const char *descr, const char *comment, const void *data, int n) {
 	CFStringRef svc = cfstr(service);
 	CFStringRef acc = cfstr(account);
 	if (svc == NULL || acc == NULL) {
@@ -35,6 +53,7 @@ static int kc_put(const char *service, const char *account, const void *data, in
 	CFDictionarySetValue(query, kSecAttrService, svc);
 	CFDictionarySetValue(query, kSecAttrAccount, acc);
 	SecItemDelete(query);
+	kc_set_bula(query, label, descr, comment);
 	CFDictionarySetValue(query, kSecValueData, payload);
 	CFDictionarySetValue(query, kSecAttrAccessible, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly);
 	OSStatus st = SecItemAdd(query, NULL);
@@ -78,10 +97,57 @@ static int kc_get(const char *service, const char *account, void *out, int cap, 
 	CFRelease(result);
 	return 0;
 }
+
+static int kc_delete(const char *service, const char *account) {
+	CFStringRef svc = cfstr(service);
+	CFStringRef acc = cfstr(account);
+	if (svc == NULL || acc == NULL) {
+		if (svc) CFRelease(svc);
+		if (acc) CFRelease(acc);
+		return -1;
+	}
+	CFMutableDictionaryRef query = CFDictionaryCreateMutable(kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+	CFDictionarySetValue(query, kSecClass, kSecClassGenericPassword);
+	CFDictionarySetValue(query, kSecAttrService, svc);
+	CFDictionarySetValue(query, kSecAttrAccount, acc);
+	OSStatus st = SecItemDelete(query);
+	CFRelease(query);
+	CFRelease(acc);
+	CFRelease(svc);
+	return (int)st;
+}
+
+static int kc_relabel(const char *service, const char *account, const char *label, const char *descr, const char *comment) {
+	CFStringRef svc = cfstr(service);
+	CFStringRef acc = cfstr(account);
+	if (svc == NULL || acc == NULL) {
+		if (svc) CFRelease(svc);
+		if (acc) CFRelease(acc);
+		return -1;
+	}
+	CFMutableDictionaryRef query = CFDictionaryCreateMutable(kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+	CFDictionarySetValue(query, kSecClass, kSecClassGenericPassword);
+	CFDictionarySetValue(query, kSecAttrService, svc);
+	CFDictionarySetValue(query, kSecAttrAccount, acc);
+	CFMutableDictionaryRef attrs = CFDictionaryCreateMutable(kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+	kc_set_bula(attrs, label, descr, comment);
+	OSStatus st = SecItemUpdate(query, attrs);
+	CFRelease(attrs);
+	CFRelease(query);
+	CFRelease(acc);
+	CFRelease(svc);
+	return (int)st;
+}
 */
 import "C"
 
-const keychainService = "bula.identity"
+const (
+	keychainService       = "Bula"
+	keychainServiceLegacy = "bula.identity"
+	wrapLabel             = "Bula identity wrap"
+	wrapDescription       = "BULA identity wrap key"
+	wrapComment           = "Bula ML-DSA-87 identity wrap key. Not a login."
+)
 
 func wrapKey(dir string) ([]byte, error) {
 	account := wrapAccount(dir)
@@ -105,11 +171,21 @@ func wrapAccount(dir string) string {
 }
 
 func keychainPut(account string, key []byte) error {
-	svc := C.CString(keychainService)
+	return keychainPutNamed(keychainService, account, wrapLabel, wrapDescription, wrapComment, key)
+}
+
+func keychainPutNamed(service, account, label, description, comment string, key []byte) error {
+	svc := C.CString(service)
 	acc := C.CString(account)
+	lab := C.CString(label)
+	des := C.CString(description)
+	com := C.CString(comment)
 	defer C.free(unsafe.Pointer(svc))
 	defer C.free(unsafe.Pointer(acc))
-	st := C.kc_put(svc, acc, unsafe.Pointer(&key[0]), C.int(len(key)))
+	defer C.free(unsafe.Pointer(lab))
+	defer C.free(unsafe.Pointer(des))
+	defer C.free(unsafe.Pointer(com))
+	st := C.kc_put(svc, acc, lab, des, com, unsafe.Pointer(&key[0]), C.int(len(key)))
 	if st != 0 {
 		return os.ErrPermission
 	}
@@ -117,7 +193,25 @@ func keychainPut(account string, key []byte) error {
 }
 
 func keychainGet(account string) ([]byte, error) {
-	svc := C.CString(keychainService)
+	key, err := keychainGetService(keychainService, account)
+	if err == nil {
+		_ = keychainRelabel(keychainService, account, wrapLabel, wrapDescription, wrapComment)
+		return key, nil
+	}
+	key, err = keychainGetService(keychainServiceLegacy, account)
+	if err != nil {
+		return nil, err
+	}
+	if keychainPut(account, key) == nil {
+		_ = keychainDelete(keychainServiceLegacy, account)
+	} else {
+		_ = keychainRelabel(keychainServiceLegacy, account, wrapLabel, wrapDescription, wrapComment)
+	}
+	return key, nil
+}
+
+func keychainGetService(service, account string) ([]byte, error) {
+	svc := C.CString(service)
 	acc := C.CString(account)
 	defer C.free(unsafe.Pointer(svc))
 	defer C.free(unsafe.Pointer(acc))
@@ -128,4 +222,34 @@ func keychainGet(account string) ([]byte, error) {
 		return nil, os.ErrNotExist
 	}
 	return out, nil
+}
+
+func keychainDelete(service, account string) error {
+	svc := C.CString(service)
+	acc := C.CString(account)
+	defer C.free(unsafe.Pointer(svc))
+	defer C.free(unsafe.Pointer(acc))
+	st := C.kc_delete(svc, acc)
+	if st != 0 {
+		return os.ErrNotExist
+	}
+	return nil
+}
+
+func keychainRelabel(service, account, label, description, comment string) error {
+	svc := C.CString(service)
+	acc := C.CString(account)
+	lab := C.CString(label)
+	des := C.CString(description)
+	com := C.CString(comment)
+	defer C.free(unsafe.Pointer(svc))
+	defer C.free(unsafe.Pointer(acc))
+	defer C.free(unsafe.Pointer(lab))
+	defer C.free(unsafe.Pointer(des))
+	defer C.free(unsafe.Pointer(com))
+	st := C.kc_relabel(svc, acc, lab, des, com)
+	if st != 0 {
+		return os.ErrPermission
+	}
+	return nil
 }

@@ -33,7 +33,7 @@ func Dial(ctx context.Context, peer Peer, session string, identity *bcrypto.Iden
 	defer close(won)
 	for _, addr := range peer.Addrs {
 		go func() {
-			client, err := dialAddr(ctx, addr, peer.Fingerprint, session, identity)
+			client, err := dialAddr(ctx, addr, peer.Pins(), session, identity)
 			select {
 			case results <- result{client, err}:
 			case <-won:
@@ -54,8 +54,8 @@ func Dial(ctx context.Context, peer Peer, session string, identity *bcrypto.Iden
 	return nil, last
 }
 
-func dialAddr(ctx context.Context, addr, fingerprint, session string, identity *bcrypto.Identity) (*Client, error) {
-	conn, err := quic.DialAddr(ctx, addr, ClientTLS(identity, fingerprint), quicConfig())
+func dialAddr(ctx context.Context, addr string, fingerprints []string, session string, identity *bcrypto.Identity) (*Client, error) {
+	conn, err := quic.DialAddr(ctx, addr, ClientTLS(identity, fingerprints...), quicConfig())
 	if err != nil {
 		return nil, err
 	}

@@ -50,17 +50,23 @@ type Guard struct {
 }
 
 type session struct {
-	device   string
-	addr     string
-	since    time.Time
-	lastSeen time.Time
+	device      string
+	addr        string
+	fingerprint string
+	name        string
+	since       time.Time
+	lastSeen    time.Time
 }
 
-// Peer is one connected device. Addr and Since are not secrets.
+// Peer is one connected device. Addr, Since, Fingerprint, and Name are not secrets.
+// Fingerprint is SHA-384 of that machine's ML-DSA-87 public key when it is a
+// native Bula. Name is the short id in its cert. Neither is a login.
 type Peer struct {
-	ID    string `json:"id"`
-	Addr  string `json:"addr,omitempty"`
-	Since int64  `json:"since,omitempty"`
+	ID          string `json:"id"`
+	Addr        string `json:"addr,omitempty"`
+	Since       int64  `json:"since,omitempty"`
+	Fingerprint string `json:"fingerprint,omitempty"`
+	Name        string `json:"name,omitempty"`
 }
 
 // Status is what the host sees about sign-ins.
@@ -184,6 +190,21 @@ func (g *Guard) NoteAddr(id, addr string) {
 	}
 }
 
+// NoteIdentity records the native Bula identity that presented an ML-DSA cert.
+func (g *Guard) NoteIdentity(id, fingerprint, name string) {
+	if id == "" || fingerprint == "" {
+		return
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if s, ok := g.sessions[id]; ok {
+		s.fingerprint = fingerprint
+		if name != "" {
+			s.name = name
+		}
+	}
+}
+
 // newDevice returns a device ID that no session uses.
 func (g *Guard) newDevice() (string, error) {
 	for {
@@ -280,7 +301,13 @@ func (g *Guard) Status() Status {
 	byAge := func(a, b *session) int { return a.since.Compare(b.since) }
 	for _, s := range slices.SortedFunc(maps.Values(g.sessions), byAge) {
 		if time.Since(s.lastSeen) < connectedFor {
-			st.Devices = append(st.Devices, Peer{ID: s.device, Addr: s.addr, Since: s.since.Unix()})
+			st.Devices = append(st.Devices, Peer{
+				ID:          s.device,
+				Addr:        s.addr,
+				Since:       s.since.Unix(),
+				Fingerprint: s.fingerprint,
+				Name:        s.name,
+			})
 		}
 	}
 	return st
