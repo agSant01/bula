@@ -1,5 +1,7 @@
 # Architecture
 
+Product walkthrough: [usage.md](usage.md).
+
 Bulla shares files read-only.
 
 1. The host pins canonical paths and serves files by opaque IDs. The list can change while the share is live, and each change has a revision number.

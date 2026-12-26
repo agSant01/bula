@@ -1,5 +1,7 @@
 # Ticket vs token
 
+How to use token handoff: [usage.md](usage.md).
+
 ## Verdict
 
 It is a **token**, not a ticket. The old name was wrong. Crypto is already strong; it was not changed.

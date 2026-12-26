@@ -1,12 +1,14 @@
 # CLI
 
+<img src="assets/icons/terminal.svg" width="20" alt=""> Window walkthrough: [usage.md](usage.md).
+
 ```
 bula share [--mode phone-join|token-handoff] [--provider cloudflare|p2p|wormhole|ngrok] [--token-file path] [--local] [--snapshot] [files...]
 bula receive [--out dir] [--follow] [--words text] [--pin digits] [--passphrase text] [address, link, token, or token file]
 bula ui
 bula doctor
 bula tunnel status
-bula completion bash|zsh|fish
+bula completion bash|zsh|fish|powershell
 ```
 
 Persistent flag: `--home`.

@@ -1,14 +1,16 @@
 # Config
 
-Default layout follows XDG.
+The window Settings view writes this file. Walkthrough: [usage.md](usage.md).
 
-- config: `$XDG_CONFIG_HOME/bula` or `~/.config/bula`
+Default layout follows XDG on macOS and Linux, and AppData on Windows.
+
+- config: `$XDG_CONFIG_HOME/bula` or `~/.config/bula`; on Windows `%APPDATA%\bula`
 - settings: `~/.config/bula/config.json`
 - named-tunnel ingress: `~/.config/bula/bula.yml` (Bula writes this; it is not `~/.cloudflared/oneflare.yml`)
-- data/keys: `$XDG_DATA_HOME/bula` or `~/.local/share/bula`
-- state/logs: `$XDG_STATE_HOME/bula` or `~/.local/state/bula`
-- cache: `$XDG_CACHE_HOME/bula` or `~/.cache/bula`
-- runtime/sockets: `$XDG_RUNTIME_DIR/bula` when set
+- data/keys: `$XDG_DATA_HOME/bula` or `~/.local/share/bula`; on Windows `%LOCALAPPDATA%\bula\data`
+- state/logs: `$XDG_STATE_HOME/bula` or `~/.local/state/bula`; on Windows `%LOCALAPPDATA%\bula\state`
+- cache: `$XDG_CACHE_HOME/bula` or `~/.cache/bula`; on Windows `%LOCALAPPDATA%\bula\cache`
+- runtime/sockets: `$XDG_RUNTIME_DIR/bula` when set; on Windows `%LOCALAPPDATA%\bula\runtime`
 
 A first run moves `~/.config/bulla` (and the other XDG `bulla` directories) to `bula` when the new path is empty.
 
@@ -31,4 +33,4 @@ The native window Settings view reads and writes `config.json`. The CLI and the 
 - `providers.wormhole.helper` — transit helper, default `tcp:transit.magic-wormhole.io:4001` when Wormhole is selected and the field is empty
 - `providers.ngrok` — `binary` (default `ngrok`) and optional `domain`
 
-`bula doctor` prints the resolved paths and the source: `XDG`, `BULLA_HOME`, or `--home`.
+`bula doctor` prints the resolved paths and the source: `XDG`, `AppData`, `BULLA_HOME`, or `--home`.

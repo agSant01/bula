@@ -1,5 +1,7 @@
 # Security
 
+How to start a share: [usage.md](usage.md).
+
 Shares are download-only. The origin allows `GET`, `HEAD`, and `POST` to sign in and to sign off, and rejects writes and path escape.
 
 With a tunnel, the origin binds `127.0.0.1`. Without one (`--local`, or when the UI cannot start the tunnel), it binds this machine's private LAN address so a phone on the same network can reach it. It never binds all interfaces, and falls back to `127.0.0.1` when there is no private LAN address.
