@@ -2,7 +2,7 @@
   <img src="web/shared/mark-plate.svg" width="88" alt="Bula mark">
 </p>
 
-<h1 align="center">Bula</h1>
+<h1 align="center">BVLΛ</h1>
 
 <p align="center">
   Hand someone a QR code and a PIN. They download from your computer.
