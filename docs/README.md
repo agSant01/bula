@@ -4,7 +4,7 @@
   <img src="../web/shared/mark-plate.svg" width="48" alt="Bula mark">
 </p>
 
-Start here: **[usage.md](usage.md)** · [usage video](assets/usage.mp4)
+Start here: **[usage.md](usage.md)** · [send and receive](assets/usage.mp4) · [join modes](assets/usage-join.mp4) · [settings and providers](assets/usage-settings.mp4)
 
 | | | |
 | --- | --- | --- |

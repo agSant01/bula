@@ -2,7 +2,7 @@
 
 <img src="assets/icons/cloud.svg" width="18" alt=""> <img src="assets/icons/wifi.svg" width="18" alt=""> <img src="assets/icons/splice.svg" width="18" alt=""> <img src="assets/icons/ngrok.svg" width="18" alt="">
 
-Pick a provider in the window or with `--provider`. Walkthrough: [usage.md](usage.md).
+Pick a provider in the window or with `--provider`. Walkthrough: [usage.md](usage.md). Video: [settings and providers](assets/usage-settings.mp4).
 
 `config.json` selects the provider. The default is still Cloudflare. Magic Wormhole and ngrok are opt-in.
 
