@@ -258,7 +258,7 @@ func (g *Guard) Valid(id string) bool {
 // NewPIN replaces the PIN, lifts a lock, and signs off every connected device.
 func (g *Guard) NewPIN() error {
 	if g.mode != PhoneJoin {
-		return errors.New("a Token handoff share has no PIN")
+		return errors.New("a Token and passphrase share has no PIN")
 	}
 	pin, err := randomPIN()
 	if err != nil {

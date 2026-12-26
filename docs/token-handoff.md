@@ -1,12 +1,12 @@
 # Ticket vs token
 
-How to use token handoff: [usage.md](usage.md).
+How to use the Token and passphrase join mode: [usage.md](usage.md).
 
 ## Verdict
 
 It is a **token**, not a ticket. The old name was wrong. Crypto is already strong; it was not changed.
 
-Recommended name: **token**. Mode label: **Token handoff**. CLI: `--mode token-handoff`, `--token-file`, `bula.token`.
+Recommended name: **token**. Mode label: **Token and passphrase**. CLI: `--mode token-handoff`, `--token-file`, `bula.token`.
 
 ## Why it is a token
 

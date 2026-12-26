@@ -10,9 +10,9 @@ The LAN origin uses a self-signed certificate, so browsers show a warning. Accep
 
 ## Signing in
 
-The sender picks one of two ways to join when the share starts.
+The sender picks one of two join modes when the share starts. Both have a QR. The difference is security.
 
-### Phone join
+### Words and PIN
 
 Six random words and a six-digit PIN.
 
@@ -22,7 +22,7 @@ Six random words and a six-digit PIN.
 
 Send the PIN another way than the link when you can. The link alone does not open the share.
 
-### Token handoff
+### Token and passphrase
 
 A token and a passphrase, for when the two can travel separately.
 
@@ -51,7 +51,7 @@ ngrok's default `ngrok http` terminates TLS in ngrok's cloud. Same class as a Cl
 
 ## Magic Wormhole splice
 
-The hop to `transit.magic-wormhole.io:4001` (or your helper) is plaintext TCP. The relay sees both IPs, byte counts, duration, and the 32-byte rendezvous token. It cannot read Bula TLS or mnemonic ciphertext. The relay token and the TLS PSK are HKDF-SHA384 of the share secret with different labels (`bula-transit-relay` vs `bula-tls-psk`), so seeing the token does not yield the PSK. This path is two native Bula processes, one pair, not a phone browser.
+The hop to `transit.magic-wormhole.io:4001` (or your helper) is plaintext TCP. The volunteer helper is not an authenticated hop. The relay sees both IPs, byte counts, duration, and the 32-byte rendezvous token. It cannot read Bula TLS or mnemonic ciphertext. The relay token and the TLS PSK are HKDF-SHA384 of a PBKDF2 master of the share phrase (not the raw phrase), with different labels (`bula-transit-relay` vs `bula-tls-psk`), so seeing the token does not yield the PSK. After `ok`, client and server prove distinct tags; echoing the client tag fails. The receiving Bula pins the sender's ML-DSA fingerprint from `/peer`. This path is two native Bula processes, one pair, not a phone browser.
 
 ## Files
 
@@ -61,8 +61,10 @@ Files can be added and removed while a share is live, and only listed files can 
 
 The receiving Bulla signs in at the web address with the words and PIN, or with the token and passphrase. It then gets the direct address and the sender's identity fingerprint, encrypted with the file key, so nobody without the words or the token can substitute another computer. If a direct connection is not possible, it uses the web address.
 
-The direct connection uses TLS 1.3, ML-KEM-1024, ML-DSA-87, and AES-256-GCM-SHA384.
+The high-assurance native path is TLS 1.3 over TCP: ML-KEM-1024, ML-DSA-87, and AES-256-GCM-SHA384. QUIC may still be offered as a fallback. QUIC 1-RTT uses the same algorithms; QUIC Initial packets are AES-128-GCM per RFC 9001, so QUIC is not CNSA 2.0. Bula does not claim otherwise.
 
 The browser path stays TLS 1.3 with hybrid PQC. `X25519MLKEM768` is allowed only as an RFC 10024 hybrid so current Android browsers can download. That path is not CNSA 2.0.
 
-Direct Bulla-to-Bulla is the more secure path.
+The receive page has a **See my connection** panel: TLS version, cipher, certificate, CNSA flag, PQC flag, and whether this client took the server's preferred group.
+
+Direct Bulla-to-Bulla over TLS 1.3 TCP is the more secure path.

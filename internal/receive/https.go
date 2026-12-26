@@ -3,6 +3,7 @@ package receive
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -26,8 +27,8 @@ var ErrSignedOut = errors.New("signed out of the share")
 // ErrUnreachable means nothing useful answered at the address.
 var ErrUnreachable = errors.New("cannot reach the share")
 
-// ErrNeedsToken means the share uses Token handoff but got only an address.
-var ErrNeedsToken = errors.New("this share uses Token handoff, so it needs the token instead of the address")
+// ErrNeedsToken means the share uses the Token and passphrase join mode but got only an address.
+var ErrNeedsToken = errors.New("this share uses the Token and passphrase join mode, so it needs the token instead of the address")
 
 // origin talks to the share's web address, directly or through a tunnel.
 type origin struct {
@@ -35,6 +36,14 @@ type origin struct {
 	http    *http.Client
 	session string
 	fileKey []byte
+	peerTLS *tls.Conn
+}
+
+func (o *origin) pinSender(want string) error {
+	if o == nil || o.peerTLS == nil {
+		return nil
+	}
+	return bcrypto.MatchFingerprint(o.peerTLS.ConnectionState(), want)
 }
 
 // signIn proves what the person entered. On a LAN the certificate is not

@@ -17,7 +17,7 @@ const providerCopy = {
   cloudflare: { title: "cloudflared", icon: "cloud", blurb: "Works from any network." },
   p2p: { title: "P2P", icon: "wifi", blurb: "Direct Bula-to-Bula. Browsers stay on this Wi-Fi." },
   wormhole: { title: "Magic Wormhole (Bula to Bula)", icon: "splice", blurb: "The other computer must run Bula, not a phone browser. One peer. Live files." },
-  ngrok: { title: "ngrok", icon: "ngrok", blurb: "Works from any network, through your ngrok account." },
+  ngrok: { title: "ngrok", icon: "ngrok", blurb: "Any network, through your ngrok. Terminating TLS (not passthrough, not CNSA 2.0)." },
 };
 
 export function currentProvider() {

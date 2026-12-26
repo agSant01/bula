@@ -12,7 +12,7 @@ const refreshEvery = 1000;
 
 const reachText = {
   tunnel: "Works on any network, through cloudflared.",
-  ngrok: "Works on any network, through ngrok. ngrok terminates TLS; they can see the PIN and paths. Files stay encrypted.",
+  ngrok: "Works on any network, through ngrok. ngrok http terminates TLS (not passthrough, not CNSA 2.0). They can see the PIN and paths. Files stay encrypted.",
   wormhole: "The other computer must run Bula, not a phone browser. One peer. Live files.",
   lan: "Direct Bula-to-Bula. Browsers stay on this Wi-Fi. The browser warns about the certificate, so continue only if you trust this network.",
   device: "No local network was found, so this only opens on this computer.",
@@ -131,13 +131,13 @@ function showLive(next) {
   const pinNote = $("pin-note");
   if (pinNote) {
     pinNote.textContent = phoneReach
-      ? "The link doesn't contain the PIN."
+      ? "The QR and link carry the words, not the PIN."
       : "The other Bula needs the words and this PIN. There is no public address.";
   }
   const passNote = $("passphrase-note");
   if (passNote) {
     passNote.textContent = phoneReach
-      ? "Send this separately, for example in a call. It is not in the QR code, the link, or the token."
+      ? "Send this separately. The QR and link carry the token, not the passphrase."
       : "Send this separately. Paste the token into the other Bula under Receive. It is not in the token. There is no public address.";
   }
   const tokenNote = $("token-note");

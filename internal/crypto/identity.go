@@ -37,7 +37,8 @@ func LoadOrCreateIdentity(dataDir string) (*Identity, error) {
 	keyPath := filepath.Join(dataDir, identityKeyFile)
 	certPath := filepath.Join(dataDir, identityCertFile)
 	if fileExists(keyPath) && fileExists(certPath) {
-		return loadIdentity(keyPath, certPath)
+		id, err := loadIdentity(keyPath, certPath)
+		return id, err
 	}
 	priv, err := mldsa.GenerateKey(mldsa.MLDSA87())
 	if err != nil {
@@ -62,7 +63,7 @@ func LoadOrCreateBrowserCert(dataDir string) (tls.Certificate, error) {
 	keyPath := filepath.Join(dataDir, browserKeyFile)
 	certPath := filepath.Join(dataDir, browserCertFile)
 	if fileExists(keyPath) && fileExists(certPath) {
-		return tls.LoadX509KeyPair(certPath, keyPath)
+		return loadTLSCert(keyPath, certPath)
 	}
 	priv, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 	if err != nil {
@@ -88,7 +89,7 @@ func PublicFingerprint(pub *mldsa.PublicKey) string {
 }
 
 func loadIdentity(keyPath, certPath string) (*Identity, error) {
-	pair, err := tls.LoadX509KeyPair(certPath, keyPath)
+	pair, err := loadTLSCert(keyPath, certPath)
 	if err != nil {
 		return nil, err
 	}
@@ -100,6 +101,42 @@ func loadIdentity(keyPath, certPath string) (*Identity, error) {
 		return nil, fmt.Errorf("identity key is not ML-DSA-87")
 	}
 	return &Identity{Private: priv, Cert: pair}, nil
+}
+
+func loadTLSCert(keyPath, certPath string) (tls.Certificate, error) {
+	certPEM, err := os.ReadFile(certPath)
+	if err != nil {
+		return tls.Certificate{}, err
+	}
+	der, err := readPrivate(keyPath)
+	if err != nil {
+		return tls.Certificate{}, err
+	}
+	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})
+	return tls.X509KeyPair(certPEM, keyPEM)
+}
+
+func readPrivate(keyPath string) ([]byte, error) {
+	raw, err := os.ReadFile(keyPath)
+	if err != nil {
+		return nil, err
+	}
+	block, _ := pem.Decode(raw)
+	if block == nil {
+		return nil, fmt.Errorf("identity key is not PEM")
+	}
+	dir := filepath.Dir(keyPath)
+	switch block.Type {
+	case encryptedKeyType:
+		return openPrivate(block.Bytes, dir)
+	case "PRIVATE KEY":
+		if err := writeSealedKey(keyPath, block.Bytes); err != nil {
+			return nil, err
+		}
+		return block.Bytes, nil
+	default:
+		return nil, fmt.Errorf("identity key PEM type %q", block.Type)
+	}
 }
 
 func selfSigned(priv crypto.Signer, pub crypto.PublicKey, cn string) (tls.Certificate, error) {
@@ -131,7 +168,15 @@ func writeKey(path string, key crypto.PrivateKey) error {
 	if err != nil {
 		return err
 	}
-	block := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})
+	return writeSealedKey(path, der)
+}
+
+func writeSealedKey(path string, der []byte) error {
+	sealed, err := sealPrivate(der, filepath.Dir(path))
+	if err != nil {
+		return err
+	}
+	block := pem.EncodeToMemory(&pem.Block{Type: encryptedKeyType, Bytes: sealed})
 	return os.WriteFile(path, block, 0o600)
 }
 

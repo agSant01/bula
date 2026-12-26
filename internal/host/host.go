@@ -58,7 +58,7 @@ func (r Reach) Label() string {
 	case ReachTunnel:
 		return "cloudflared, from any network"
 	case ReachNgrok:
-		return "ngrok, from any network"
+		return "ngrok, from any network. ngrok http terminates TLS (not passthrough, not CNSA 2.0)"
 	case ReachWormhole:
 		return "Magic Wormhole (Bula to Bula). The other computer must run Bula, not a phone browser. One peer. Live files"
 	case ReachLAN:
@@ -151,13 +151,6 @@ func Start(ctx context.Context, opts Options) (_ *Session, err error) {
 		return nil, err
 	}
 	go func() { _ = s.p2p.Serve(runCtx) }()
-	peer, err := json.Marshal(p2p.Peer{
-		Addrs:       localAddrs(s.p2p.Addr()),
-		Fingerprint: bcrypto.PublicFingerprint(identity.Private.PublicKey()),
-	})
-	if err != nil {
-		return nil, err
-	}
 
 	useTunnel := !opts.LocalOnly && (opts.Config.Provider == config.ProviderCloudflare || opts.Config.Provider == config.ProviderNgrok)
 	useWormhole := !opts.LocalOnly && opts.Config.Provider == config.ProviderWormhole
@@ -165,8 +158,23 @@ func Start(ctx context.Context, opts Options) (_ *Session, err error) {
 	if err != nil {
 		return nil, err
 	}
+	peer, err := json.Marshal(p2p.Peer{
+		Addrs:       localAddrs(s.p2p.Addr()),
+		TCP:         localAddrs(ln.Addr()),
+		Fingerprint: bcrypto.PublicFingerprint(identity.Private.PublicKey()),
+	})
+	if err != nil {
+		return nil, err
+	}
 	origin := share.NewServer(s.catalog, s.guard, web.FS, peer, s.Instance, s.chat)
-	s.httpSrv = share.ServeHTTPS(ln, bcrypto.BrowserTLSConfig(browserCert), origin.Handler())
+	origin.SetOriginCert(browserCert)
+	if opts.Config.Provider == config.ProviderNgrok && useTunnel {
+		origin.SetEdge("ngrok", true)
+	}
+	if opts.Config.Provider == config.ProviderCloudflare && useTunnel {
+		origin.SetEdge("cloudflare", true)
+	}
+	s.httpSrv = share.ServeHTTPS(ln, bcrypto.OriginTLSConfig(browserCert, identity.Cert, p2p.ALPN), origin.Handler())
 
 	s.Address = "https://" + ln.Addr().String()
 	s.Reach = localReach(ln)
@@ -196,7 +204,7 @@ func Start(ctx context.Context, opts Options) (_ *Session, err error) {
 	if useWormhole {
 		s.Reach = ReachWormhole
 		go func() {
-			_ = wormhole.Host(runCtx, opts.Config.Providers.Wormhole.Helper, s.guard.Phrase(), identity, origin.Handler(), func() bool {
+			_ = wormhole.Host(runCtx, opts.Config.Providers.Wormhole.Helper, s.guard.Phrase(), identity, share.UnauthenticatedHop(origin.Handler()), func() bool {
 				return len(s.guard.Status().Devices) > 0
 			})
 		}()

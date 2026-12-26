@@ -6,7 +6,7 @@ Bulla shares files read-only.
 
 1. The host pins canonical paths and serves files by opaque IDs. The list can change while the share is live, and each change has a revision number.
 2. Browsers and other Bullas ask for the next revision and the host holds the request until there is one. cloudflared quick tunnels do not carry server-sent events, so this is long polling.
-3. Another Bulla signs in at the HTTPS origin, then moves to direct P2P when it can.
+3. Another Bulla signs in at the HTTPS origin, then moves to direct TLS 1.3 over TCP (CNSA-shaped) when it can. QUIC remains a fallback; its Initial packets are AES-128-GCM (RFC 9001) and are not claimed as CNSA 2.0.
 4. Live chat is one private thread per recipient with the sender. Recipients do not see other threads or other device IDs. The HTTPS `/chat` routes and the P2P `chat`/`say` ops both use that view.
 5. An HTTPS origin serves the browser recipient UI, on localhost behind a tunnel or on the LAN address with `--local`.
 6. A tunnel provider can publish that origin. cloudflared is the default. ngrok is an opt-in Cloudflare-shaped path (phone HTTPS, many recipients) using the user's own ngrok account. Magic Wormhole is an opt-in 1:1 transit splice for two native Bula processes, not a phone path.

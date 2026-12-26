@@ -49,6 +49,40 @@ func TestVerifyRejectsTLS12(t *testing.T) {
 	}
 }
 
+func TestDescribeBrowserIsNotCNSA(t *testing.T) {
+	info := Describe(tls.ConnectionState{
+		Version:     tls.VersionTLS13,
+		CipherSuite: tls.TLS_AES_256_GCM_SHA384,
+		CurveID:     tls.X25519MLKEM768,
+	}, ProfileBrowser)
+	if info.CNSA {
+		t.Fatal("browser hybrid must not be CNSA")
+	}
+	if !info.PQC {
+		t.Fatal("hybrid ML-KEM must count as PQC")
+	}
+	if info.PreferredTaken {
+		t.Fatal("X25519MLKEM768 is not the preferred group")
+	}
+	if info.Note == "" {
+		t.Fatal("should say the client did not take the preferred group")
+	}
+}
+
+func TestMarkQUICInitialClearsCNSA(t *testing.T) {
+	info := Describe(tls.ConnectionState{
+		Version:     tls.VersionTLS13,
+		CipherSuite: tls.TLS_AES_256_GCM_SHA384,
+		CurveID:     tls.MLKEM1024,
+	}, ProfileP2P).MarkQUICInitial()
+	if info.CNSA {
+		t.Fatal("QUIC Initial must not be claimed CNSA")
+	}
+	if !info.QUICInitialAES128 {
+		t.Fatal("missing QUIC Initial flag")
+	}
+}
+
 func TestClientOffersOnlyAES256(t *testing.T) {
 	client, server := net.Pipe()
 	defer client.Close()

@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -274,6 +275,58 @@ func TestChatHTTPHidesOtherRecipients(t *testing.T) {
 	host := f.srv.chat.Inbox()
 	if n := len(host.Threads); n != 1 || host.Threads[0].Peer != a.ID || host.Threads[0].Msgs[0].Kind != "peer" {
 		t.Fatalf("host view %+v", host.Threads)
+	}
+}
+
+func TestCSPAndConnectionEndpoint(t *testing.T) {
+	f := newFixture(t)
+	rec := f.do(http.MethodGet, "/", nil)
+	csp := rec.Header().Get("Content-Security-Policy")
+	if csp != contentSecurityPolicy {
+		t.Fatalf("csp %q", csp)
+	}
+	if strings.Contains(csp, "unsafe-inline") {
+		t.Fatal("csp allows inline")
+	}
+	rec = f.do(http.MethodGet, "/connection", nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("connection %d", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), `"cnsa":false`) {
+		t.Fatalf("connection %s", rec.Body.String())
+	}
+}
+
+func TestClientAddrIgnoresForwardedHeaders(t *testing.T) {
+	f := newFixture(t)
+	body, _ := json.Marshal(Unlock{Proof: f.keys.Proof, PIN: f.guard.Status().PIN})
+	req := httptest.NewRequest(http.MethodPost, "/unlock", bytes.NewReader(body))
+	req.Header.Set("CF-Connecting-IP", "9.9.9.9")
+	req.Header.Set("X-Forwarded-For", "8.8.8.8, 1.1.1.1")
+	req.RemoteAddr = "192.0.2.55:4444"
+	rec := httptest.NewRecorder()
+	f.srv.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("unlock %d", rec.Code)
+	}
+	got := f.guard.Status().Devices[0].Addr
+	if got != "192.0.2.55" {
+		t.Fatalf("addr %q", got)
+	}
+}
+
+func TestUnauthenticatedHopHidesAddress(t *testing.T) {
+	f := newFixture(t)
+	body, _ := json.Marshal(Unlock{Proof: f.keys.Proof, PIN: f.guard.Status().PIN})
+	req := httptest.NewRequest(http.MethodPost, "/unlock", bytes.NewReader(body))
+	req.RemoteAddr = "203.0.113.9:4001"
+	rec := httptest.NewRecorder()
+	UnauthenticatedHop(f.srv.Handler()).ServeHTTP(rec, req)
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("unlock %d", rec.Code)
+	}
+	if got := f.guard.Status().Devices[0].Addr; got != "" {
+		t.Fatalf("helper hop treated as address %q", got)
 	}
 }
 

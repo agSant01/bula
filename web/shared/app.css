@@ -426,6 +426,11 @@ code { font-family: var(--mono); }
 .file-drop-target-active .live { outline: 2px solid var(--titanium-light); outline-offset: -0.4rem; }
 
 .panel { padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); box-shadow: inset 0 1px 0 var(--raised); }
+.tls-panel { margin-top: 0.7rem; }
+.tls-panel summary { cursor: pointer; font-size: var(--text-s); color: var(--soft); }
+.tls { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.85rem; margin: 0.55rem 0 0; font-size: var(--text-s); }
+.tls dt { color: var(--soft); }
+.tls dd { margin: 0; overflow-wrap: anywhere; }
 .handoff {
   display: grid;
   align-self: stretch;

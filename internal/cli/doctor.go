@@ -22,14 +22,21 @@ func newDoctorCmd(opts *options) *cobra.Command {
 			st := bcrypto.Current()
 			fmt.Printf("fips.enabled: %v\n", st.Enabled)
 			fmt.Printf("fips.module: %s\n", st.Version)
+			fmt.Println("fips.cmvp: not claimed")
+			fmt.Println("fips.note: FIPS-mode algorithms in-process; not a CMVP-certified module")
 			fmt.Println("tls.min: 1.3")
 			fmt.Println("tls.max: 1.3")
 			fmt.Println("tls.cipher: TLS_AES_256_GCM_SHA384")
 			fmt.Println("p2p.kex: MLKEM1024")
 			fmt.Println("p2p.auth: MLDSA87")
+			fmt.Println("p2p.tcp: TLS1.3 MLKEM1024 MLDSA87 AES_256_GCM_SHA384 (CNSA-shaped; no QUIC Initial)")
+			fmt.Println("p2p.quic: 1-RTT same algorithms; QUIC Initial AES-128-GCM (RFC 9001, not CNSA)")
 			fmt.Println("browser.kex: MLKEM1024, SecP384r1MLKEM1024, X25519MLKEM768")
 			fmt.Println("profile.p2p: TLS1.3 MLKEM1024 MLDSA87 AES_256_GCM_SHA384")
-			fmt.Println("profile.browser: TLS1.3 hybrid-PQC AES_256_GCM_SHA384")
+			fmt.Println("profile.browser: TLS1.3 hybrid-PQC AES_256_GCM_SHA384 (not CNSA 2.0)")
+			if cfg.Provider == "ngrok" {
+				fmt.Println("ngrok.tls: terminating http (not passthrough, not CNSA 2.0)")
+			}
 			id, err := auth.LoadOrCreateInstance(paths.Data)
 			if err != nil {
 				return err

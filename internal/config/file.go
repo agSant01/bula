@@ -30,7 +30,7 @@ func (p Paths) ConfigFile() string {
 
 // File is the on-disk Bulla configuration.
 type File struct {
-	Mode      string    `json:"mode"`
+	Mode      string    `json:"mode"` // phone-join (Words and PIN) or token-handoff (Token and passphrase)
 	Provider  string    `json:"provider"`
 	Providers Providers `json:"providers"`
 	Network   Network   `json:"network"`

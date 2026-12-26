@@ -88,6 +88,37 @@ export function setButton(btn, iconName, text) {
   btn.replaceChildren(icon(iconName), text);
 }
 
+export function paintConnection(root, info) {
+  if (!root) return;
+  root.replaceChildren();
+  if (!info) return;
+  const rows = [
+    ["Profile", info.profile],
+    ["TLS", info.version],
+    ["Cipher", info.cipher],
+    ["Key exchange", info.kex],
+    ["Server preferred", (info.preferredKex || []).join(", ")],
+    ["Took preferred", info.preferredTaken === false ? "no" : info.preferredTaken ? "yes" : ""],
+    ["Certificate", [info.certAlgo, info.certCN].filter(Boolean).join(" · ")],
+    ["CNSA 2.0", info.cnsa ? "yes" : "no"],
+    ["PQC", info.pqc ? "yes" : "no"],
+  ];
+  if (info.terminating) rows.push(["Terminating TLS", info.terminatingVia || "yes"]);
+  if (info.quicInitialAes128) rows.push(["QUIC Initial", "AES-128-GCM (RFC 9001, not CNSA)"]);
+  if (info.note) rows.push(["Note", info.note]);
+  if (info.preferredTaken === false && info.preferredKex?.[0] && info.kex) {
+    rows.push(["Negotiated vs preferred", `this client took ${info.kex}; server preferred ${info.preferredKex[0]}`]);
+  }
+  for (const [label, value] of rows) {
+    if (!value) continue;
+    const dt = document.createElement("dt");
+    dt.textContent = label;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    root.append(dt, dd);
+  }
+}
+
 // fileRow builds the icon, name, and size part of a row, shared by both pages.
 export function fileRow(file) {
   const cut = file.name.lastIndexOf("/") + 1;

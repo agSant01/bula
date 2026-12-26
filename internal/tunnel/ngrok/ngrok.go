@@ -1,6 +1,7 @@
 // Package ngrok publishes the local origin through the user's ngrok agent.
 // Bula does not provide an ngrok account. Default ngrok http terminates TLS
-// in ngrok's cloud: they can see PIN and paths; file bytes stay mnemonic-encrypted.
+// in ngrok's cloud: not passthrough, not CNSA 2.0. They can see PIN and paths;
+// file bytes stay mnemonic-encrypted.
 package ngrok
 
 import (

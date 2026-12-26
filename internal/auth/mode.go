@@ -5,13 +5,15 @@ import (
 	"strings"
 )
 
-// Mode is how people sign in to a share.
+// Mode is the join mode: Words and PIN, or Token and passphrase.
 type Mode string
 
 const (
-	// PhoneJoin needs six words, which the link carries, and a typed PIN.
+	// PhoneJoin is the Words and PIN join mode. The QR and link carry the
+	// six words. The PIN is separate.
 	PhoneJoin Mode = "phone-join"
-	// TokenHandoff needs a long token and a passphrase sent another way.
+	// TokenHandoff is the Token and passphrase join mode. The QR and link
+	// carry the token. The passphrase is separate. Longer secrets.
 	TokenHandoff Mode = "token-handoff"
 )
 
@@ -23,14 +25,14 @@ func ParseMode(name string) (Mode, error) {
 	case string(TokenHandoff), "ticket-handoff":
 		return TokenHandoff, nil
 	default:
-		return "", fmt.Errorf("%q is not a way to join, use %s or %s", name, PhoneJoin, TokenHandoff)
+		return "", fmt.Errorf("%q is not a join mode, use %s (words and PIN) or %s (token and passphrase)", name, PhoneJoin, TokenHandoff)
 	}
 }
 
 // Label is the name people see.
 func (m Mode) Label() string {
 	if m == TokenHandoff {
-		return "Token handoff"
+		return "Token and passphrase"
 	}
-	return "Phone join"
+	return "Words and PIN"
 }

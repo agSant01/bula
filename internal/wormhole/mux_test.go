@@ -49,7 +49,11 @@ func TestHTTPMuxOnOneSplice(t *testing.T) {
 			errc <- err
 			return
 		}
-		tlsConn, err := Handshake(conn, hostID, mustPSK(t, secret), false)
+		if err := Shake(conn, mustPSK(t, secret), false); err != nil {
+			errc <- err
+			return
+		}
+		tlsConn, err := Handshake(conn, hostID, mustPSK(t, secret), false, "")
 		if err != nil {
 			errc <- err
 			return
@@ -120,7 +124,11 @@ func TestWrongPSKFailsHandshake(t *testing.T) {
 		if err != nil {
 			return
 		}
-		tlsConn, err := Handshake(conn, hostID, mustPSK(t, "abacus-bacon-circle-dagger-echo-falcon"), false)
+		if err := Shake(conn, mustPSK(t, "abacus-bacon-circle-dagger-echo-falcon"), false); err != nil {
+			conn.Close()
+			return
+		}
+		tlsConn, err := Handshake(conn, hostID, mustPSK(t, "abacus-bacon-circle-dagger-echo-falcon"), false, "")
 		if err != nil {
 			conn.Close()
 			return

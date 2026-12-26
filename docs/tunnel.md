@@ -54,9 +54,9 @@ The tunnel is driven as a `cloudflared` child process. It is not embedded.
 
 Opt-in transit **splice** for two native Bula processes (`bula ui` / `bula share` ↔ `bula ui` / CLI). It is not `wormhole send`/`receive`, not SPAKE2, not the mailbox, and not a phone QR path. One transit token is one pair.
 
-Both sides prefer the existing LAN path first (~2 seconds). If that connects, they never hit the relay. Otherwise each side TCP-connects to the helper, sends `please relay <64 hex> for side <16 hex>`, waits for `ok`, then starts Bula hybrid TLS with a PSK from a **different** HKDF label than the relay token. The sender stays the HTTP origin; the receiving Go process multiplexes the live share protocol over the splice. The PIN stays on the sender.
+Both sides prefer the existing LAN path first (~2 seconds). If that connects, they never hit the relay. Otherwise each side TCP-connects to the helper, sends `please relay <64 hex> for side <16 hex>`, waits for `ok`, then starts Bula hybrid TLS with a PSK from a **different** HKDF label than the relay token. Both the token and the PSK are derived from a PBKDF2 master of the share phrase, not from the raw phrase. After `ok`, client and server use distinct verify tags; an echo of the client tag fails. The sender stays the HTTP origin; the receiving Go process multiplexes the live share protocol over the splice. The PIN stays on the sender.
 
-Default helper: `tcp:transit.magic-wormhole.io:4001`. Override with `providers.wormhole.helper`. That public helper is volunteer best-effort. **Product bulk on it is against the operator's intent.** Self-host [magic-wormhole-transit-relay](https://github.com/magic-wormhole/magic-wormhole-transit-relay) for real use. The hop to `:4001` is plaintext TCP; the relay sees IPs, sizes, and timing. FIPS/CNSA 2.0/PQC still cover Bula TLS and files after `ok`.
+Default helper: `tcp:transit.magic-wormhole.io:4001`. Override with `providers.wormhole.helper`. That public helper is volunteer best-effort and is not an authenticated hop. **Product bulk on it is against the operator's intent.** Self-host [magic-wormhole-transit-relay](https://github.com/magic-wormhole/magic-wormhole-transit-relay) for real use. The hop to `:4001` is plaintext TCP; the relay sees IPs, sizes, and timing. FIPS-mode / CNSA-shaped Bula TLS and files start after `ok`.
 
 Phones still need Cloudflare, ngrok, or this Wi-Fi. Do not put a Wormhole URL in the phone QR.
 
@@ -80,7 +80,7 @@ bula receive --words "six words in order" --pin 123456
 
 Cloudflare-shaped: a phone can open `https://…`, enter the PIN, and several people can stay on the live share. **You must bring your own ngrok account and binary.** Bula does not resell ngrok and does not hide that it is ngrok. It is not the default WAN path.
 
-Default `ngrok http` terminates TLS in ngrok's cloud. They can see the PIN and paths. The mnemonic still covers file contents. Same trust class as Cloudflare public hostnames.
+Default `ngrok http` terminates TLS in ngrok's cloud. It is not passthrough and not CNSA 2.0. They can see the PIN and paths. The mnemonic still covers file contents. Same trust class as Cloudflare public hostnames.
 
 ```json
 {

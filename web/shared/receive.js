@@ -1,7 +1,7 @@
 import { bindChat, paintChat } from "./chat.js";
 import { deriveKeys, openSealed, sealBytes } from "./decrypt.js";
 import { createDownloads } from "./downloads.js";
-import { connectedFor } from "./format.js";
+import { connectedFor, paintConnection } from "./format.js";
 import { BadSecret, isToken, secretIn, showCodeField, splitWords, tokenPhrase, wordCount } from "./signin.js";
 
 const $ = (id) => document.getElementById(id);
@@ -86,6 +86,11 @@ async function openSheet() {
   showPeople(device);
   showPeople(list);
   paintChat("web-chat", chat || { msgs: [] });
+  try {
+    paintConnection($("connection"), await (await get("/connection")).json());
+  } catch {
+    paintConnection($("connection"), null);
+  }
   codeInput.value = "";
   downloads.update(list.files);
   gate.hidden = true;
