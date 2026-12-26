@@ -100,7 +100,11 @@ dmg: app
 	mkdir -p dist/dmg
 	cp -R $(APP) dist/dmg/
 	ln -s /Applications dist/dmg/Applications
-	hdiutil create -volname Bula -srcfolder dist/dmg -format UDZO $(DMG)
+	if diskutil help image create from >/dev/null 2>&1; then \
+		diskutil image create from --format UDZO --volumeName Bula dist/dmg $(DMG); \
+	else \
+		hdiutil create -volname Bula -srcfolder dist/dmg -format UDZO $(DMG); \
+	fi
 	rm -rf dist/dmg
 
 checksums: dmg
