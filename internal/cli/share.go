@@ -110,8 +110,8 @@ func newShareCmd(opts *options) *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&modeName, "mode", string(auth.PhoneJoin), "how people join: phone-join (six words and a PIN) or token-handoff (a token and a passphrase)")
-	cmd.Flags().StringVar(&tokenFile, "token-file", "", "also write the token to a new file, for token-handoff")
+	cmd.Flags().StringVar(&modeName, "mode", string(auth.PhoneJoin), "join mode: phone-join (words and PIN) or token-handoff (token and passphrase); both use a QR")
+	cmd.Flags().StringVar(&tokenFile, "token-file", "", "also write the token to a new file, for the token and passphrase join mode")
 	cmd.Flags().StringVar(&provider, "provider", "", "how people reach it: cloudflare, p2p, wormhole, or ngrok (default from config)")
 	cmd.Flags().IntVar(&port, "port", 0, "TCP origin and UDP P2P port, 0 to pick one")
 	cmd.Flags().StringVar(&iface, "interface", "", "network interface to bind, when this computer has more than one")
@@ -133,8 +133,8 @@ func shareMode(name, tokenFile string) (auth.Mode, error) {
 	if tokenFile != "" && mode != auth.TokenHandoff {
 		return "", problem{
 			what:    "could not start the share",
-			why:     "--token-file needs a token, and a Phone join share has none",
-			fix:     "Leave out --token-file, or switch to Token handoff:",
+			why:     "--token-file needs a token, and a Words and PIN share has none",
+			fix:     "Leave out --token-file, or switch to the Token and passphrase join mode:",
 			example: "bula share --mode token-handoff --token-file " + tokenFile,
 		}
 	}
@@ -166,13 +166,13 @@ func printInvite(out io.Writer, session *host.Session) {
 	if session.Mode == auth.TokenHandoff {
 		line("token", session.Token)
 		line("passphrase", session.Passphrase)
-		fmt.Fprint(out, "\nSend the token, the link, or the code. Send the passphrase separately, for example in a call. It is in none of them.\n")
+		fmt.Fprint(out, "\nScan the QR or send the link. The QR and link carry the token, not the passphrase. Send the passphrase separately.\n")
 		return
 	}
 	line("address", session.Address)
 	line("words", session.Words)
 	line("PIN", session.State().PIN)
-	fmt.Fprint(out, "\nScan the code and enter the PIN, or open the address and enter the words and the PIN.\n")
+	fmt.Fprint(out, "\nScan the QR and enter the PIN. The QR and link carry the words, not the PIN.\n")
 }
 
 // writeToken never replaces a file.
@@ -320,7 +320,7 @@ func shareInput(session *host.Session, words []string, out io.Writer) error {
 			return problem{
 				what:    "could not make a new PIN",
 				why:     err.Error(),
-				fix:     "Only Phone join uses a PIN. To use it, stop this share and start another:",
+				fix:     "Only the Words and PIN join mode uses a PIN. To use it, stop this share and start another:",
 				example: "bula share --mode phone-join",
 			}
 		}

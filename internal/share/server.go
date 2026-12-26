@@ -46,7 +46,7 @@ type Device struct {
 	Since int64  `json:"since,omitempty"`
 }
 
-// Unlock is the sign-in request. PIN is only for a Phone join share.
+// Unlock is the sign-in request. PIN is only for the Words and PIN join mode.
 type Unlock struct {
 	Proof string `json:"proof"`
 	PIN   string `json:"pin,omitempty"`

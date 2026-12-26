@@ -6,7 +6,7 @@ The native host window and the browser recipient page share one stylesheet, `web
 
 The window is a Wails v3 webview: **WKWebView** on macOS, **WebKitGTK** on Linux, **WebView2** on Windows. `bula` without a webview (`-tags noui` or `CGO_ENABLED=0` on Unix) still runs share, receive, doctor, and tunnel. `bula ui` then says this build has no window.
 
-- The product is called **Bula** on screens. The command is `bula`. The Go module is still `bulla`. Config lives under `~/.config/bula`.
+- The product is called **Bula** on screens. The command is `bula`. The Go module is still `bulla`. Config lives under `~/.config/bula` on macOS and Linux, and `%APPDATA%\bula` on Windows.
 - There is one dark theme. All colours are variables at the top of `app.css`. The QR code stays black on white so it scans.
 - Dark red is for the main action and the selected choice. It is too dim for text on obsidian, so errors are light text with a red edge, and focus is a titanium outline.
 - The hanging mark is one plate with a bail, a titanium ring, and a dark-red chevron. `mark.svg` is intact and `mark-open.svg` has an empty keyway. The plate never splits. Receive uses the plate-only crop: `mark-plate.svg` when sealed and `mark-plate-open.svg` when unlocked. The window header, favicon, and Mac app icon also use `mark-plate.svg`.
@@ -16,18 +16,18 @@ The window is a Wails v3 webview: **WKWebView** on macOS, **WebKitGTK** on Linux
 
 Sending and receiving run side by side in one window. The **Send** and **Receive** tabs are always there, and switching never stops a share or a download. A dark-red dot in a titanium ring marks a side that is live. Dropped files are used only on the Send tab.
 
-Send: drop or choose files, or start with none. Pick who can reach the share, **cloudflared**, **P2P**, **Magic Wormhole (Bula to Bula)**, or **ngrok**, and how people join, **Phone join** or **Token handoff**. The window remembers both choices. trycloudflare vs named comes from the config file; those buttons stay hidden until it loads, so they do not jump. A small green dot next to cloudflared means it is logged in. If cloudflared or ngrok does not start, the share falls back to this Wi-Fi and says so. Wormhole copy does not tell anyone to scan with a phone; the other computer must run Bula.
+Send: drop or choose files, or start with none. Pick who can reach the share, **cloudflared**, **P2P**, **Magic Wormhole (Bula to Bula)**, or **ngrok**, and the join mode, **Words and PIN** or **Token and passphrase**. Both modes have a QR; the difference is security. The window remembers both choices. trycloudflare vs named comes from the config file; those buttons stay hidden until it loads, so they do not jump. A small green dot next to cloudflared means it is logged in. If cloudflared or ngrok does not start, the share does not start. Wormhole hides phone-browser join and the join-mode radios; the other computer must run Bula.
 
-Settings (the sliders in the header) reads the config file before that screen opens, and writes `~/.config/bula/config.json`, so there is no need to edit that file. Providers are a left-nav list with **Apply**. Cloudflare, P2P, Magic Wormhole, and ngrok each have a pane; Wormhole and ngrok are opt-in, not the default. It toggles **trycloudflare** and a **named tunnel**, and it prompts when cloudflared is not logged in. The CLI and the file remain for developers. A named share will not start until login finishes or the hostname is set.
+Settings (the sliders in the header) reads the config file before that screen opens, and writes `config.json` in the config directory as fields change, so there is no need to edit that file. Providers are a left-nav list. Cloudflare, P2P, Magic Wormhole, and ngrok each have a pane; Wormhole and ngrok are opt-in, not the default. It toggles **trycloudflare** and a **named tunnel**, and it prompts when cloudflared is not logged in. The CLI and the file remain for developers. A named share will not start until login finishes or the hostname is set.
 
 This computer has a lasting ID, two words and four digits such as `amber-falcon-4821`. The window shows it in the top bar on both tabs, and `bula doctor` prints it. Connected devices still get their own ID when they sign in. The sender's list shows each device's ID, address, and how long it has been connected, and the sender can disconnect one without stopping the share. Recipients see only their own ID and the sender; they do not see other devices. A new PIN signs every device off. They sign in again with the new PIN.
 
 Chat is a bottom dock on the live share. It is **per recipient**, not a group room: the sender sees a private thread for each connected device, and each recipient only sees their thread with the sender. Other people on the share cannot read it. The same threads work for Bula-to-Bula and for a browser on the share.
 
-Live: the left side is for handing the share to a phone, with the QR code, **Copy link**, and the PIN or passphrase. The right side has the address and words, or the token, and then the files. Files can be added, dropped, and removed while devices are connected.
+Live: the left side has the QR (both join modes), **Copy link**, and the PIN or passphrase. The right side has the address and words, or the token, and then the files. Files can be added, dropped, and removed while devices are connected.
 
 Receive: one field takes an address, a link, or a token, and the form then asks only for what is missing. A token can also come from a file. New files can download as they are added.
 
-Browser recipient: the page asks the share how people join and shows the matching fields. A link or QR code already carries the words or the token, so a phone only asks for the PIN or the passphrase. A mistyped word is named before anything is sent. The list updates by itself, and `decrypt.js` rejects a file that was cut off.
+Browser recipient: the page asks the share which join mode it uses and shows the matching fields. A link or QR code already carries the words or the token, so a phone only asks for the PIN or the passphrase. A mistyped word is named before anything is sent. The list updates by itself, and `decrypt.js` rejects a file that was cut off.
 
 Theme examples for annotation (not the live app) are in `web/themes/`. Open `web/themes/index.html` in a browser.

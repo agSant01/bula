@@ -38,8 +38,8 @@ The product on screens is **Bula**. The command is `bula`. The Go module is stil
 
 That opens the native window (980×780). Sending and receiving run side by side.
 
-1. **Send** — drop files or start empty. Pick who can reach the share and how they join, then **Start sharing**.
-2. Hand the other person the QR code (or the address and six words) and, separately, the PIN. For token handoff, send the token one way and the passphrase another.
+1. **Send** — drop files or start empty. Pick who can reach the share and the join mode, then **Start sharing**.
+2. Hand the other person the QR (or the address and six words) and, separately, the PIN. For Token and passphrase, send the token one way and the passphrase another. Both modes have a QR; the difference is security.
 3. They scan, enter the PIN, and download. You can add or remove files while they are connected. Chat is a private thread with each device.
 
 Full walkthrough, with the window and the CLI: [docs/usage.md](docs/usage.md).
@@ -57,12 +57,14 @@ Full walkthrough, with the window and the CLI: [docs/usage.md](docs/usage.md).
 | <img src="docs/assets/icons/splice.svg" width="20" alt=""> | **Magic Wormhole** | Two native Bula processes. No phone, no public address. |
 | <img src="docs/assets/icons/ngrok.svg" width="20" alt=""> | **ngrok** | Any network, through your ngrok account. Phones open HTTPS. |
 
-### How they join
+### Join mode
+
+Both modes have a QR. The difference is security.
 
 | | Mode | What you hand over |
 | --- | --- | --- |
-| <img src="docs/assets/icons/phone.svg" width="20" alt=""> | **Phone join** (default) | Six words plus a 6-digit PIN. The QR and link carry the words, not the PIN. |
-| <img src="docs/assets/icons/token.svg" width="20" alt=""> | **Token handoff** | A long token plus a passphrase sent separately. The passphrase is never in the QR, link, or token file. |
+| <img src="docs/assets/icons/phone.svg" width="20" alt=""> | **Words and PIN** (default) | Six words plus a 6-digit PIN. The QR and link carry the words, not the PIN. |
+| <img src="docs/assets/icons/token.svg" width="20" alt=""> | **Token and passphrase** | A long token plus a passphrase sent separately. The QR and link carry the token, not the passphrase. |
 
 ### CLI
 

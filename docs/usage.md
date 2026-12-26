@@ -38,18 +38,18 @@ The window is 980×780. **Send** and **Receive** stay in the header. Switching t
 
    **Change Provider** opens Settings. The window remembers the last choice. If cloudflared or ngrok does not start, the share does not start; it does not silently fall back to this Wi-Fi.
 
-3. **How they join**:
+3. **Join mode**. Both have a QR. The difference is security:
 
-   | | Choice | What you hand over |
+   | | Mode | What you hand over |
    | --- | --- | --- |
-   | <img src="assets/icons/phone.svg" width="18" alt=""> | **Phone join** | Six words and a 6-digit PIN. Scan the QR, then type the PIN. |
-   | <img src="assets/icons/token.svg" width="18" alt=""> | **Token handoff** | A long token and a passphrase. Send them on different channels. |
+   | <img src="assets/icons/phone.svg" width="18" alt=""> | **Words and PIN** | Six words and a 6-digit PIN. Scan the QR, then type the PIN. |
+   | <img src="assets/icons/token.svg" width="18" alt=""> | **Token and passphrase** | A long token and a passphrase. Scan the QR for the token; send the passphrase another way. |
 
-   Wormhole always uses words and a PIN. The other Bula types both; there is nothing to scan.
+   Wormhole hides phone-browser join. Words and PIN only; the other Bula types both. There is nothing to scan.
 
 4. **Start sharing**.
 
-Live, the left pane is for a phone: QR, reach sentence, **Copy link**, PIN or passphrase. The right pane has the address and words (or the token), connected devices, and the file list. **Add files** / **Add a folder** updates every connected device. Chat is a bottom dock, one private thread per device.
+Live, the left pane has the QR (both join modes), reach sentence, **Copy link**, PIN or passphrase. The right pane has the address and words (or the token), connected devices, and the file list. **Add files** / **Add a folder** updates every connected device. Chat is a bottom dock, one private thread per device.
 
 ![Live share with QR, PIN, and files](assets/send-live.png)
 

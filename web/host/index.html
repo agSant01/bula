@@ -52,20 +52,20 @@
         <button id="change-provider" class="btn" type="button">Change Provider →</button>
       </div>
       <fieldset id="idle-join">
-        <legend>How they join</legend>
+        <legend>Join mode</legend>
         <label class="option" data-join="words">
           <input type="radio" name="mode" value="phone-join" checked>
           <svg class="icon" aria-hidden="true"><use data-join-icon href="/shared/sprite.svg#phone"></use></svg>
-          <span><strong data-join-title>Phone join</strong><small data-join-blurb>Scan a code or type six words, then enter a PIN.</small></span>
+          <span><strong data-join-title>Words and PIN</strong><small data-join-blurb>QR carries the six words. The PIN is separate.</small></span>
         </label>
         <label class="option" data-join="token">
           <input type="radio" name="mode" value="token-handoff">
           <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#token"></use></svg>
-          <span><strong>Token handoff</strong><small data-join-blurb>Send a long token, and its passphrase another way.</small></span>
+          <span><strong>Token and passphrase</strong><small data-join-blurb>QR carries the token. The passphrase is separate. Longer secrets.</small></span>
         </label>
       </fieldset>
       <p id="idle-wormhole-join" hidden>
-        <span class="choices-legend">How they join</span>
+        <span class="choices-legend">Join mode</span>
         Words and PIN. The other computer must run Bula and enter the six words and the PIN. No phone, no public address.
       </p>
     </div>
@@ -111,7 +111,7 @@
           <button id="new-pin" class="btn btn-bare" type="button">New PIN</button>
         </div>
         <p id="pin" class="secret"></p>
-        <p id="pin-note" class="soft small">The link doesn't contain the PIN.</p>
+        <p id="pin-note" class="soft small">The QR and link carry the words, not the PIN.</p>
       </div>
       <div data-mode="token-handoff">
         <div class="secret-head">
@@ -119,7 +119,7 @@
           <button class="btn btn-bare" type="button" data-copy="passphrase"><span>Copy</span></button>
         </div>
         <p id="passphrase" class="secret is-long"></p>
-        <p id="passphrase-note" class="soft small">Send this separately, for example in a call. It is not in the QR code, the link, or the token.</p>
+        <p id="passphrase-note" class="soft small">Send this separately. The QR and link carry the token, not the passphrase.</p>
       </div>
     </section>
 
@@ -279,7 +279,7 @@
           <span class="is-default" hidden>Default</span>
         </button>
         <button type="button" class="settings-more" data-pane="network" aria-pressed="false">Network</button>
-        <button type="button" class="settings-link" data-pane="join" aria-pressed="false">Join</button>
+        <button type="button" class="settings-link" data-pane="join" aria-pressed="false">Join mode</button>
       </nav>
 
       <div class="settings-body">
@@ -405,19 +405,19 @@
 
         <section data-settings="join" hidden>
           <fieldset id="settings-join" class="tunnel-mode">
-            <legend>How people join</legend>
+            <legend>Join mode</legend>
             <label class="option" data-join="words">
               <input type="radio" name="join-mode" value="phone-join" checked>
               <svg class="icon" aria-hidden="true"><use data-join-icon href="/shared/sprite.svg#phone"></use></svg>
-              <span><strong data-join-title>Phone join</strong><small data-join-blurb>Scan a code or type six words, then enter a PIN.</small></span>
+              <span><strong data-join-title>Words and PIN</strong><small data-join-blurb>QR carries the six words. The PIN is separate.</small></span>
             </label>
             <label class="option" data-join="token">
               <input type="radio" name="join-mode" value="token-handoff">
               <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#token"></use></svg>
-              <span><strong>Token handoff</strong><small data-join-blurb>Send a long token, and its passphrase another way.</small></span>
+              <span><strong>Token and passphrase</strong><small data-join-blurb>QR carries the token. The passphrase is separate. Longer secrets.</small></span>
             </label>
           </fieldset>
-          <p id="settings-wormhole-join" hidden>Words and PIN only. The other computer must run Bula. No phone, no public address.</p>
+          <p id="settings-wormhole-join" hidden>Join mode is Words and PIN only. The other computer must run Bula. No phone, no public address.</p>
         </section>
       </div>
     </div>

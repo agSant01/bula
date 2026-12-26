@@ -10,9 +10,9 @@ The LAN origin uses a self-signed certificate, so browsers show a warning. Accep
 
 ## Signing in
 
-The sender picks one of two ways to join when the share starts.
+The sender picks one of two join modes when the share starts. Both have a QR. The difference is security.
 
-### Phone join
+### Words and PIN
 
 Six random words and a six-digit PIN.
 
@@ -22,7 +22,7 @@ Six random words and a six-digit PIN.
 
 Send the PIN another way than the link when you can. The link alone does not open the share.
 
-### Token handoff
+### Token and passphrase
 
 A token and a passphrase, for when the two can travel separately.
 

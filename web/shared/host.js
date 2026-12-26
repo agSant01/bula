@@ -131,13 +131,13 @@ function showLive(next) {
   const pinNote = $("pin-note");
   if (pinNote) {
     pinNote.textContent = phoneReach
-      ? "The link doesn't contain the PIN."
+      ? "The QR and link carry the words, not the PIN."
       : "The other Bula needs the words and this PIN. There is no public address.";
   }
   const passNote = $("passphrase-note");
   if (passNote) {
     passNote.textContent = phoneReach
-      ? "Send this separately, for example in a call. It is not in the QR code, the link, or the token."
+      ? "Send this separately. The QR and link carry the token, not the passphrase."
       : "Send this separately. Paste the token into the other Bula under Receive. It is not in the token. There is no public address.";
   }
   const tokenNote = $("token-note");
