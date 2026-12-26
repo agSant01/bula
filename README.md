@@ -27,7 +27,7 @@
 
 You start Bula on your machine, drop the files you want to share, and hand over a way in. The other person scans, types the PIN, and downloads. They can only read. You can add or remove files while they are connected. Chat is a private thread with each device.
 
-The product on screens is **Bula**. The command is `bula`. The Go module is `github.com/gsantiago/bula`. The name alludes to Latin *bulla*: a seal, a papal bull, a bubble. Config lives under `~/.config/bula` on macOS and Linux, and `%APPDATA%\bula` on Windows.
+Open the window, or run `bula`. Config lives under `~/.config/bula` on macOS and Linux, and `%APPDATA%\bula` on Windows.
 
 ## Quick start
 
