@@ -8,14 +8,6 @@ Bula is a read-only share. You start it, hand someone a code, and they download.
 
 The window is the usual way. The CLI does the same share from a terminal.
 
-Scripted captures of the live host and receive screens (demo secrets, not a live share).
-
-| Video | What it shows |
-| --- | --- |
-| [Send and receive](assets/usage.mp4) | Start a share, then open it |
-| [Join modes](assets/usage-join.mp4) | Words and PIN, then token handoff |
-| [Settings and providers](assets/usage-settings.mp4) | cloudflared, P2P, Magic Wormhole, ngrok |
-
 ![Idle Send tab](assets/send-idle.png)
 
 ## Window
@@ -53,8 +45,6 @@ The window is 980×780. **Send** and **Receive** stay in the header. Switching t
 
    Wormhole hides phone-browser join. Words and PIN only; the other Bula types both. There is nothing to scan. CLI: `--mode phone-join` or `--mode token-handoff`.
 
-   [Join-modes video](assets/usage-join.mp4)
-
 4. **Start sharing**.
 
 Live, the left pane has the QR (both join modes), reach sentence, **Copy link**, PIN or passphrase. The right pane has the address and words (or the token), connected devices, and the file list. **Add files** / **Add a folder** updates every connected device. Chat is a bottom dock, one private thread per device.
@@ -84,8 +74,6 @@ The share origin serves a recipient page. A QR or link already carries the words
 ### Settings
 
 The sliders in the header edit `~/.config/bula/config.json`. Providers are a left-nav list. Cloudflare, P2P, Magic Wormhole, and ngrok each have a pane, with **Use as default** and **Test reachability**. It toggles trycloudflare vs a named tunnel, and it prompts when cloudflared is not logged in. A named share will not start until login finishes or the hostname is set. **Join mode** in that list is the same Words and PIN / Token and passphrase choice as on Send. **Identity** shows this computer’s ML-DSA fingerprint and can rotate it. That is not a login. A live share keeps the old identity until you stop it; after one hour, old fingerprints stop matching.
-
-[Settings and providers video](assets/usage-settings.mp4)
 
 ![Settings, cloudflared](assets/settings.png)
 

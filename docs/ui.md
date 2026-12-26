@@ -1,6 +1,6 @@
 # UI
 
-<img src="assets/icons/window.svg" width="20" alt=""> How to send and receive: [usage.md](usage.md). Videos: [send and receive](assets/usage.mp4), [join modes](assets/usage-join.mp4), [settings and providers](assets/usage-settings.mp4).
+<img src="assets/icons/window.svg" width="20" alt=""> How to send and receive: [usage.md](usage.md).
 
 The native host window and the browser recipient page share one stylesheet, `web/shared/app.css`. The look is **monolith signet**: obsidian surfaces, titanium edges, and dark red for what acts. It comes from `web/themes/monolith-signet`.
 

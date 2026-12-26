@@ -45,9 +45,9 @@ That opens the native window (980×780). Sending and receiving run side by side.
 
 Full walkthrough, with the window and the CLI: [docs/usage.md](docs/usage.md).
 
-[![Bula Send tab, idle](docs/assets/send-idle.png)](docs/assets/usage.mp4)
+![Bula Send tab, idle](docs/assets/send-idle.png)
 
-[Send and receive](docs/assets/usage.mp4) · [Join modes](docs/assets/usage-join.mp4) · [Settings and providers](docs/assets/usage-settings.mp4) · [send live](docs/assets/send-live.png) · [receive](docs/assets/receive.png)
+[send live](docs/assets/send-live.png) · [receive](docs/assets/receive.png)
 
 ### Who can reach it
 
