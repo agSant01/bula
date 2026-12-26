@@ -113,14 +113,31 @@ function pickAndAdd(method) {
   });
 }
 
+// CSP default-src 'self' blocks data: images, so draw the QR inline.
+function paintQR(svg) {
+  const el = $("qr");
+  if (!el) return;
+  el.replaceChildren();
+  if (!svg) return;
+  const parsed = new DOMParser().parseFromString(svg, "image/svg+xml");
+  const node = parsed.documentElement;
+  if (node?.localName !== "svg") return;
+  node.setAttribute("width", "100%");
+  node.removeAttribute("height");
+  node.style.display = "block";
+  node.style.height = "auto";
+  node.style.aspectRatio = "1";
+  el.style.overflow = "hidden";
+  el.append(document.importNode(node, true));
+}
+
 function showLive(next) {
   session = next;
   const phoneReach = next.reach !== "wormhole";
   const joinMode = phoneReach ? next.mode : "phone-join";
   for (const part of document.querySelectorAll("[data-mode]")) part.hidden = part.dataset.mode !== joinMode;
   for (const el of document.querySelectorAll("[data-phone-reach]")) el.hidden = !phoneReach;
-  if (phoneReach && next.qrSVG) $("qr").src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(next.qrSVG);
-  else if ($("qr")) $("qr").removeAttribute("src");
+  paintQR(phoneReach ? next.qrSVG : "");
   $("reach").textContent = reachText[next.reach] || "";
   const other = $("other-computer");
   if (other) {
