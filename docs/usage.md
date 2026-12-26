@@ -8,7 +8,7 @@ Bula is a read-only share. You start it, hand someone a code, and they download.
 
 The window is the usual way. The CLI does the same share from a terminal.
 
-Scripted captures of the live host and receive screens (demo secrets, not a live share). Each clip has on-screen titles.
+Scripted captures of the live host and receive screens (demo secrets, not a live share).
 
 | Video | What it shows |
 | --- | --- |
