@@ -17,6 +17,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -116,8 +117,6 @@ func (t *Tunnel) wait(ctx context.Context, started <-chan result) (string, error
 	}
 }
 
-var installDirs = []string{"/opt/homebrew/bin", "/usr/local/bin"}
-
 // Look returns the ngrok binary path, or ErrNotInstalled.
 func Look(name string) (string, error) {
 	if name == "" {
@@ -129,10 +128,8 @@ func Look(name string) (string, error) {
 	if filepath.Base(name) != name {
 		return "", ErrNotInstalled
 	}
-	for _, dir := range installDirs {
-		if path, err := exec.LookPath(filepath.Join(dir, name)); err == nil {
-			return path, nil
-		}
+	if path := tunnel.LookExtra(name, tunnel.ExtraDirs()); path != "" {
+		return path, nil
 	}
 	return "", ErrNotInstalled
 }
@@ -184,11 +181,21 @@ func ngrokConfigPaths() []string {
 	if err != nil || home == "" {
 		return paths
 	}
-	return append(paths,
-		filepath.Join(home, "Library", "Application Support", "ngrok", "ngrok.yml"),
+	paths = append(paths,
 		filepath.Join(home, ".config", "ngrok", "ngrok.yml"),
 		filepath.Join(home, ".ngrok2", "ngrok.yml"),
 	)
+	switch runtime.GOOS {
+	case "windows":
+		if local := os.Getenv("LOCALAPPDATA"); local != "" {
+			paths = append(paths, filepath.Join(local, "ngrok", "ngrok.yml"))
+		} else {
+			paths = append(paths, filepath.Join(home, "AppData", "Local", "ngrok", "ngrok.yml"))
+		}
+	case "darwin":
+		paths = append(paths, filepath.Join(home, "Library", "Application Support", "ngrok", "ngrok.yml"))
+	}
+	return paths
 }
 
 func authtokenSet(data []byte) bool {

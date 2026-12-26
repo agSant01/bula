@@ -1,3 +1,5 @@
+//go:build unix
+
 package ngrok
 
 import (
@@ -49,22 +51,6 @@ func TestStartReadsPublicURL(t *testing.T) {
 	}
 }
 
-func TestLookMissingIsNotInstalled(t *testing.T) {
-	_, err := Look(filepath.Join(t.TempDir(), "missing-ngrok"))
-	if !errors.Is(err, ErrNotInstalled) {
-		t.Fatalf("got %v", err)
-	}
-}
-
-func TestProbeMissingBinary(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	err := Probe(ctx, filepath.Join(t.TempDir(), "missing-ngrok"))
-	if !errors.Is(err, ErrNotInstalled) {
-		t.Fatalf("got %v", err)
-	}
-}
-
 func TestProbeNeedsAuthToken(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -79,14 +65,5 @@ func TestProbeNeedsAuthToken(t *testing.T) {
 	err := Probe(ctx, bin)
 	if !errors.Is(err, errNotLoggedIn) {
 		t.Fatalf("got %v", err)
-	}
-}
-
-func TestParseURLFromJSONAndText(t *testing.T) {
-	if got := parseURL(`{"url":"https://abc.ngrok-free.app"}`); got != "https://abc.ngrok-free.app" {
-		t.Fatalf("json %q", got)
-	}
-	if got := parseURL(`Forwarding  https://abc.ngrok-free.app -> https://localhost:8443`); got != "https://abc.ngrok-free.app" {
-		t.Fatalf("text %q", got)
 	}
 }

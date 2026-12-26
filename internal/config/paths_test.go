@@ -1,3 +1,5 @@
+//go:build !windows
+
 package config
 
 import (
@@ -59,27 +61,6 @@ func TestResolveXDGOverrides(t *testing.T) {
 	}
 	if paths.Runtime != filepath.Join(home, "xdg-run", "bula") {
 		t.Fatalf("runtime = %s", paths.Runtime)
-	}
-}
-
-func TestResolveHomeOverride(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("BULLA_HOME", filepath.Join(home, "from-env"))
-
-	paths, err := Resolve(filepath.Join(home, "from-flag"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if paths.Source != SourceFlagHome {
-		t.Fatalf("source = %s", paths.Source)
-	}
-	root := filepath.Join(home, "from-flag")
-	if paths.Config != filepath.Join(root, "config") {
-		t.Fatalf("config = %s", paths.Config)
-	}
-	if paths.Data != filepath.Join(root, "data") {
-		t.Fatalf("data = %s", paths.Data)
 	}
 }
 

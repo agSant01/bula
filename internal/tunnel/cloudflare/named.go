@@ -7,6 +7,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/gsantiago/bulla/internal/tunnel"
 )
 
 func (t *Tunnel) namedName() string {
@@ -34,7 +36,7 @@ func (t *Tunnel) ensureNamed() error {
 		return err
 	}
 	name := t.namedName()
-	bin := findBinary(t.cfg.Binary, installDirs)
+	bin := findBinary(t.cfg.Binary, tunnel.ExtraDirs())
 	has, err := namedExists(bin, name)
 	if err != nil {
 		return err

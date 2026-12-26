@@ -3,14 +3,20 @@ GOFLAGS ?=
 BIN ?= bin/bula
 # Go's darwin/arm64 linker defaults to macOS 11.0. Wails CGO objects are
 # built for a newer SDK, which produces ld warnings unless the versions match.
+# Darwin-only CGO version flags. Linux/Windows jobs stay with the git/CI worker.
+UNAME_S := $(shell uname -s)
+ifeq ($(UNAME_S),Darwin)
 MACOSX_DEPLOYMENT_TARGET ?= 13.0
 CGO_VERSION_FLAGS = -mmacosx-version-min=$(MACOSX_DEPLOYMENT_TARGET)
-# checklinkname=0 lets internal/crypto/suites.go limit TLS to AES-256.
 LDFLAGS = -checklinkname=0 -extldflags=$(CGO_VERSION_FLAGS)
 GOENV = MACOSX_DEPLOYMENT_TARGET=$(MACOSX_DEPLOYMENT_TARGET) \
 	CGO_CFLAGS="$(CGO_VERSION_FLAGS)" \
 	CGO_LDFLAGS="$(CGO_VERSION_FLAGS)" \
 	GOFIPS140=$(GOFIPS140)
+else
+LDFLAGS = -checklinkname=0
+GOENV = GOFIPS140=$(GOFIPS140)
+endif
 
 VERSION ?= 0.1.0
 APP = dist/Bula.app

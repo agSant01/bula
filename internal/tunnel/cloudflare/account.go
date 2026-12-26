@@ -6,6 +6,8 @@ import (
 	"os/exec"
 	"strings"
 	"time"
+
+	"github.com/gsantiago/bulla/internal/tunnel"
 )
 
 // ErrNotLoggedIn means named tunnels cannot run until cloudflared login finishes.
@@ -44,7 +46,7 @@ func Ready(acc Account, mode string) error {
 // AccountStatus reports whether the binary is present and logged in.
 // A quick tunnel does not need a login. A named tunnel does.
 func AccountStatus(binary string) Account {
-	bin := findBinary(binary, installDirs)
+	bin := findBinary(binary, tunnel.ExtraDirs())
 	if _, err := exec.LookPath(bin); err != nil {
 		return Account{Detail: "cloudflared is not installed"}
 	}
@@ -66,7 +68,7 @@ func Login(ctx context.Context, binary string) error {
 		ctx, cancel = context.WithTimeout(ctx, loginTime)
 		defer cancel()
 	}
-	bin := findBinary(binary, installDirs)
+	bin := findBinary(binary, tunnel.ExtraDirs())
 	if _, err := exec.LookPath(bin); err != nil {
 		return errors.New("cloudflared is not installed")
 	}
