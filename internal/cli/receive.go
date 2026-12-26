@@ -149,8 +149,6 @@ func (s secrets) login(place receive.Place, in *bufio.Reader) (receive.Login, er
 	return place.PhoneLogin(s.words, s.pin)
 }
 
-const receiveExample = "bula receive example-name.trycloudflare.com"
-
 func receiveArgs(cmd *cobra.Command, args []string) error {
 	switch len(args) {
 	case 0:

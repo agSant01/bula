@@ -1,0 +1,24 @@
+version: "2"
+
+linters:
+  default: standard
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - std-error-handling
+      - common-false-positives
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
+      - path: internal/crypto/suites.go
+        linters:
+          - unused
+      - path: internal/wormhole/http2.go
+        linters:
+          - staticcheck
+        text: "SA1019:"
+
+run:
+  timeout: 5m

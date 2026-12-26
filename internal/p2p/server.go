@@ -71,7 +71,7 @@ func (s *Server) Close() error { return s.ln.Close() }
 // handle signs a peer in on its first stream, then answers one request per
 // stream so that waiting for changes does not hold up downloads.
 func (s *Server) handle(ctx context.Context, conn *quic.Conn) {
-	defer conn.CloseWithError(0, "")
+	defer func() { _ = conn.CloseWithError(0, "") }()
 	session, err := s.signIn(ctx, conn)
 	if err != nil {
 		return

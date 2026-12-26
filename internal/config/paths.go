@@ -7,8 +7,10 @@ import (
 	"strings"
 )
 
-const appName = "bula"
-const legacyAppName = "bulla"
+const (
+	appName       = "bula"
+	legacyAppName = "bulla"
+)
 
 // Source describes how the home layout was chosen.
 type Source string

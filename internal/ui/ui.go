@@ -39,19 +39,19 @@ type HostService struct {
 
 // SessionView is what the share screen shows.
 type SessionView struct {
-	Mode        auth.Mode       `json:"mode"`
-	Address     string          `json:"address"`
-	Link        string          `json:"link"`
-	Words       string          `json:"words"`
-	Token       string          `json:"token"`
-	Passphrase  string          `json:"passphrase"`
-	QRSVG       string          `json:"qrSVG"`
+	Mode       auth.Mode       `json:"mode"`
+	Address    string          `json:"address"`
+	Link       string          `json:"link"`
+	Words      string          `json:"words"`
+	Token      string          `json:"token"`
+	Passphrase string          `json:"passphrase"`
+	QRSVG      string          `json:"qrSVG"`
 	Reach      host.Reach      `json:"reach"`
 	PIN        string          `json:"pin"`
-	Locked      bool            `json:"locked"`
-	Devices     []auth.Peer     `json:"devices"`
-	Files       []share.Entry   `json:"files"`
-	Chat        share.ChatInbox `json:"chat"`
+	Locked     bool            `json:"locked"`
+	Devices    []auth.Peer     `json:"devices"`
+	Files      []share.Entry   `json:"files"`
+	Chat       share.ChatInbox `json:"chat"`
 }
 
 var errNotSharing = errors.New("nothing is being shared")
@@ -71,19 +71,19 @@ func (s *HostService) Current() *SessionView {
 	}
 	state := s.session.State()
 	return &SessionView{
-		Mode:        s.session.Mode,
-		Address:     s.session.Address,
-		Link:        s.session.Link,
-		Words:       s.session.Words,
-		Token:       s.session.Token,
-		Passphrase:  s.session.Passphrase,
-		QRSVG:       s.session.QRSVG,
+		Mode:       s.session.Mode,
+		Address:    s.session.Address,
+		Link:       s.session.Link,
+		Words:      s.session.Words,
+		Token:      s.session.Token,
+		Passphrase: s.session.Passphrase,
+		QRSVG:      s.session.QRSVG,
 		Reach:      s.session.Reach,
 		PIN:        state.PIN,
-		Locked:      state.Locked,
-		Devices:     state.Devices,
-		Files:       state.Files,
-		Chat:        s.session.Chat(),
+		Locked:     state.Locked,
+		Devices:    state.Devices,
+		Files:      state.Files,
+		Chat:       s.session.Chat(),
 	}
 }
 
@@ -166,7 +166,7 @@ func (s *HostService) WaitChat(after uint64) (share.ChatInbox, error) {
 	if err != nil {
 		return share.ChatInbox{}, err
 	}
-	return session.WaitChat(nil, after), nil
+	return session.WaitChat(context.TODO(), after), nil
 }
 
 // Say posts a chat message from the sender into one recipient's thread.

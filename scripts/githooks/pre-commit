@@ -1,0 +1,5 @@
+#!/bin/sh
+# Fast local gates. Lint, vulncheck, and tests run on pre-push / make ci.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+make fmt-check tidy-check vet

@@ -29,8 +29,9 @@ The icon is `internal/ui/bula.icns`, drawn from `packaging/macos/icon.svg` (the 
 ### CI
 
 ```sh
-make ci       # test then build
-make release  # dist/Bula.dmg, same as make dmg
+make ci       # fmt, tidy, vet, lint, vulncheck, test, build
+make hooks    # install pre-commit / pre-push (see docs/ci.md)
+make release  # DMG, binary, SHA256SUMS, release notes
 ```
 
 `make ci` is what the macOS GitHub Actions job runs. `make release` is what the release job runs on a `v*` tag. There is no public remote yet; hosted CI starts after a GitHub remote exists. Linux and Windows builds are future work. See `docs/ci.md`.

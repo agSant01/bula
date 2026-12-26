@@ -90,10 +90,8 @@ func verifyProfile(profile Profile) func(tls.ConnectionState) error {
 }
 
 func requireMLDSACerts(cs tls.ConnectionState) error {
+	// Local certificates are checked by pinning SupportedSignatureAlgorithms.
 	certs := cs.PeerCertificates
-	if len(cs.LocalCertificate) > 0 {
-		// Local certificate is checked by pinning SupportedSignatureAlgorithms.
-	}
 	if len(certs) == 0 {
 		return fmt.Errorf("missing peer certificate")
 	}

@@ -9,21 +9,21 @@ import (
 
 func TestMistakesSayWhatWhyAndFix(t *testing.T) {
 	for line, want := range map[string]string{
-		"receive":              "no sender address was given",
-		"receive a b":          "got 2 values",
-		"receive --pni 1 a":    "unknown flag: --pni",
-		"receive --pin":        "flag needs an argument",
-		"share --mode fast":    `"fast" is not a way to join`,
+		"receive":                                "no sender address was given",
+		"receive a b":                            "got 2 values",
+		"receive --pni 1 a":                      "unknown flag: --pni",
+		"receive --pin":                          "flag needs an argument",
+		"share --mode fast":                      `"fast" is not a way to join`,
 		"share --mode phone-join --token-file x": "a Phone join share has none",
-		"completion":           "no shell was given",
-		"completion pwsh":      `"pwsh" is not a shell`,
-		"completion bash fish": "got 2",
-		"ui now":               `got "now"`,
-		"doctor now":           `got "now"`,
-		"tunnel status now":    `got "now"`,
-		"tunnel stats":         "bula tunnel status",
-		"recieve":              "bula receive",
-		"zzz":                  "bula --help",
+		"completion":                             "no shell was given",
+		"completion pwsh":                        `"pwsh" is not a shell`,
+		"completion bash fish":                   "got 2",
+		"ui now":                                 `got "now"`,
+		"doctor now":                             `got "now"`,
+		"tunnel status now":                      `got "now"`,
+		"tunnel stats":                           "bula tunnel status",
+		"recieve":                                "bula receive",
+		"zzz":                                    "bula --help",
 	} {
 		cmd := newRoot()
 		cmd.SetArgs(strings.Fields(line))

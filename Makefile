@@ -7,26 +7,77 @@ MACOSX_DEPLOYMENT_TARGET ?= 13.0
 CGO_VERSION_FLAGS = -mmacosx-version-min=$(MACOSX_DEPLOYMENT_TARGET)
 # checklinkname=0 lets internal/crypto/suites.go limit TLS to AES-256.
 LDFLAGS = -checklinkname=0 -extldflags=$(CGO_VERSION_FLAGS)
+GOENV = MACOSX_DEPLOYMENT_TARGET=$(MACOSX_DEPLOYMENT_TARGET) \
+	CGO_CFLAGS="$(CGO_VERSION_FLAGS)" \
+	CGO_LDFLAGS="$(CGO_VERSION_FLAGS)" \
+	GOFIPS140=$(GOFIPS140)
 
 VERSION ?= 0.1.0
 APP = dist/Bula.app
 DMG = dist/Bula.dmg
+BINARY_DIST = dist/bula-darwin-arm64
 
-.PHONY: build test tidy tidy-check doctor ui app dmg ci release
+GOFUMPT_VERSION ?= v0.12.0
+GOLANGCI_LINT_VERSION ?= v2.16.0
+GOVULNCHECK_VERSION ?= v1.11.0
+TOOLS = $(CURDIR)/bin/tools
+
+.PHONY: build test tidy tidy-check doctor ui app dmg ci release \
+	tools fmt fmt-check vet lint vulncheck hooks checksums release-notes
 
 build:
-	MACOSX_DEPLOYMENT_TARGET=$(MACOSX_DEPLOYMENT_TARGET) \
-	CGO_CFLAGS="$(CGO_VERSION_FLAGS)" \
-	CGO_LDFLAGS="$(CGO_VERSION_FLAGS)" \
-	GOFIPS140=$(GOFIPS140) \
-	go build $(GOFLAGS) -ldflags="$(LDFLAGS)" -o $(BIN) ./cmd/bula
+	$(GOENV) go build $(GOFLAGS) -ldflags="$(LDFLAGS)" -o $(BIN) ./cmd/bula
 
 test:
-	MACOSX_DEPLOYMENT_TARGET=$(MACOSX_DEPLOYMENT_TARGET) \
-	CGO_CFLAGS="$(CGO_VERSION_FLAGS)" \
-	CGO_LDFLAGS="$(CGO_VERSION_FLAGS)" \
-	GOFIPS140=$(GOFIPS140) \
-	go test -ldflags="$(LDFLAGS)" ./...
+	$(GOENV) go test -ldflags="$(LDFLAGS)" ./...
+
+vet:
+	$(GOENV) go vet ./...
+
+fmt: tools
+	$(TOOLS)/gofumpt -w .
+
+fmt-check: tools
+	@files=$$($(TOOLS)/gofumpt -l .); \
+	if [ -n "$$files" ]; then \
+		echo "$$files"; \
+		echo "gofumpt: run make fmt"; \
+		exit 1; \
+	fi
+
+lint: tools
+	$(GOENV) $(TOOLS)/golangci-lint run ./...
+
+vulncheck: tools
+	$(GOENV) $(TOOLS)/govulncheck ./...
+
+tidy:
+	go mod tidy
+
+tidy-check: tidy
+	git diff --exit-code -- go.mod go.sum
+
+# What the macOS CI job runs. Same commands locally: make ci
+ci: fmt-check tidy-check vet lint vulncheck test build
+
+TOOLS_STAMP = $(TOOLS)/.stamp-$(GOFUMPT_VERSION)-$(GOLANGCI_LINT_VERSION)-$(GOVULNCHECK_VERSION)
+
+tools: $(TOOLS_STAMP)
+
+$(TOOLS_STAMP):
+	mkdir -p $(TOOLS)
+	GOBIN=$(TOOLS) go install mvdan.cc/gofumpt@$(GOFUMPT_VERSION)
+	GOBIN=$(TOOLS) go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
+	GOBIN=$(TOOLS) go install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION)
+	rm -f $(TOOLS)/.stamp-*
+	touch $(TOOLS_STAMP)
+
+hooks:
+	git config core.hooksPath scripts/githooks
+	@echo "Installed git hooks (core.hooksPath=scripts/githooks)."
+	@echo "pre-commit: fmt-check tidy-check vet"
+	@echo "pre-push: lint vulncheck"
+	@echo "Skip with git commit --no-verify / git push --no-verify."
 
 # The "-" signature is ad hoc: free and enough for this Mac, but not notarized.
 app:
@@ -46,19 +97,15 @@ dmg: app
 	hdiutil create -volname Bula -srcfolder dist/dmg -format UDZO $(DMG)
 	rm -rf dist/dmg
 
-tidy:
-	go mod tidy
+checksums: dmg
+	cp $(APP)/Contents/MacOS/bula $(BINARY_DIST)
+	cd dist && shasum -a 256 Bula.dmg bula-darwin-arm64 > SHA256SUMS
 
-# Fails if go.mod or go.sum would change. Used by CI after git is initialized.
-tidy-check: tidy
-	git diff --exit-code -- go.mod go.sum
-
-# What the macOS CI job runs. Same commands locally:
-#   make ci
-ci: test build
+release-notes: checksums
+	scripts/release-notes.sh
 
 # What the macOS release job runs on a version tag (v0.1.0 → VERSION=0.1.0).
-release: dmg
+release: release-notes
 
 doctor: build
 	$(BIN) doctor

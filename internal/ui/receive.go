@@ -30,14 +30,14 @@ type ReceiveService struct {
 
 // ReceiveView is what the receive screen shows.
 type ReceiveView struct {
-	Device    string     `json:"device"`
-	Host      string     `json:"host"`
-	Addr      string     `json:"addr,omitempty"`
-	Since     int64      `json:"since,omitempty"`
-	Direct    bool       `json:"direct"`
-	SignedOut bool       `json:"signedOut"`
-	List      share.List     `json:"list"`
-	Chat      share.ChatLog  `json:"chat,omitempty"`
+	Device    string        `json:"device"`
+	Host      string        `json:"host"`
+	Addr      string        `json:"addr,omitempty"`
+	Since     int64         `json:"since,omitempty"`
+	Direct    bool          `json:"direct"`
+	SignedOut bool          `json:"signedOut"`
+	List      share.List    `json:"list"`
+	Chat      share.ChatLog `json:"chat,omitempty"`
 }
 
 // Progress reports how much of a file has arrived.

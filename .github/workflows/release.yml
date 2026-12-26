@@ -1,4 +1,4 @@
-# macOS release. On a v* tag, tests then builds dist/Bula.dmg via `make release`.
+# macOS release. On a v* tag: make ci, then DMG, binary, checksums, notes.
 # Hosted runs start only after this repo has a GitHub remote.
 # The DMG is ad hoc signed, not notarized. See docs/ci.md.
 
@@ -21,9 +21,12 @@ jobs:
   macos-dmg:
     name: macOS DMG
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
 
       - uses: actions/setup-go@v5
         with:
@@ -44,22 +47,30 @@ jobs:
           echo "VERSION=${version}" >> "$GITHUB_ENV"
           echo "Building VERSION=${version}"
 
-      - name: Test
-        run: make test
+      - name: Checks
+        run: make ci
 
-      - name: Build DMG
+      - name: Release artifacts
         run: make release VERSION="$VERSION"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Bula-${{ env.VERSION }}.dmg
-          path: dist/Bula.dmg
+          name: Bula-${{ env.VERSION }}-macos
+          path: |
+            dist/Bula.dmg
+            dist/bula-darwin-arm64
+            dist/SHA256SUMS
+            dist/RELEASE_NOTES.md
           if-no-files-found: error
 
       - name: GitHub Release
         if: github.event_name == 'push' && github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/Bula.dmg
-          generate_release_notes: true
+          body_path: dist/RELEASE_NOTES.md
+          files: |
+            dist/Bula.dmg
+            dist/bula-darwin-arm64
+            dist/SHA256SUMS
+          fail_on_unmatched_files: true
