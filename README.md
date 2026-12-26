@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Go 1.27.5" src="https://img.shields.io/badge/Go-1.27.5-00ADD8?logo=go&amp;logoColor=white">
-  <img alt="FIPS 140-3" src="https://img.shields.io/badge/FIPS_140--3-v1.26.0-7A1A1A">
+  <img alt="FIPS-mode v1.26.0, not certified" src="https://img.shields.io/badge/FIPS--mode-v1.26.0_not_certified-7A1A1A">
   <img alt="TLS 1.3 AES-256" src="https://img.shields.io/badge/TLS-1.3_AES--256-8e949e">
   <img alt="macOS 13+ Apple silicon" src="https://img.shields.io/badge/macOS-13%2B_Apple_silicon-111315?logo=apple&amp;logoColor=white">
 </p>
@@ -22,9 +22,10 @@
   · <a href="docs/ui.md">UI</a>
   · <a href="docs/security.md">Security</a>
   · <a href="docs/architecture.md">Architecture</a>
+  · <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-Two Bula processes connect directly over FIPS QUIC/TLS by default. A browser path exists for devices that cannot run Bula, such as Android.
+Two Bula processes connect directly over TLS 1.3 by default. Native TCP is the CNSA-shaped path (AES-256, ML-KEM-1024, ML-DSA-87). QUIC may fall back; its Initial packets are AES-128-GCM (RFC 9001), so that hop is not CNSA 2.0. FIPS-mode uses Go Cryptographic Module v1.26.0 in-process (`GOFIPS140=v1.26.0`); that is not a CMVP-certified-module claim. A browser path exists for devices that cannot run Bula, such as Android; that path is hybrid PQC and not CNSA 2.0.
 
 oneflare is a separate tool and is not replaced by this program.
 
@@ -97,12 +98,14 @@ The word list in `internal/auth/words.txt` is the EFF large word list without it
 | [Config](docs/config.md) | XDG and AppData paths, `config.json` |
 | [Tunnels](docs/tunnel.md) | cloudflared, ngrok, Wormhole |
 | [Architecture](docs/architecture.md) | Share, P2P, chat, origin |
-| [FIPS](docs/fips.md) | Go Cryptographic Module, AES-256 |
-| [CI](docs/ci.md) | `make ci`, macOS release |
+| [FIPS](docs/fips.md) | FIPS-mode v1.26.0 (not certified), AES-256 |
+| [CI](docs/ci.md) | `make ci` on Linux, Windows, and macOS |
+| [Contributing](CONTRIBUTING.md) | Checks, hooks, FIPS wording |
+| [Security policy](SECURITY.md) | Vulnerability reports |
 
 ## Build
 
-Needs Go 1.27.5. The Mac GUI needs macOS 13 or later on Apple silicon and the Xcode command-line tools. Bulla refuses to start unless FIPS 140-3 mode is on (`GOFIPS140=v1.26.0`). The window uses WKWebView (macOS), WebKitGTK (Linux), or WebView2 (Windows).
+Needs Go 1.27.5. The Mac GUI needs macOS 13 or later on Apple silicon and the Xcode command-line tools. Bulla refuses to start unless FIPS-mode is on (`GOFIPS140=v1.26.0`). That is the in-process Go module, not a CMVP-certified artifact. The window uses WKWebView (macOS), WebKitGTK (Linux), or WebView2 (Windows).
 
 ```sh
 make build
@@ -134,4 +137,4 @@ make hooks    # install pre-commit / pre-push (see docs/ci.md)
 make release  # DMG, binary, SHA256SUMS, release notes
 ```
 
-`make ci` is what the macOS GitHub Actions job runs. `make release` is what the release job runs on a `v*` tag. There is no public remote yet; hosted CI starts after a GitHub remote exists. Linux and Windows GUI packaging is still future work; the Go CLI can already be compile-checked with `GOOS=linux` or `GOOS=windows` and `CGO_ENABLED=0`. See [docs/ci.md](docs/ci.md).
+`make ci` is what the Linux, Windows, and macOS GitHub Actions jobs run. Linux GUI compile uses WebKitGTK under Xvfb. `make release` is what the macOS release job runs on a `v*` tag (ad hoc DMG). There is no public remote yet; hosted CI starts after a GitHub remote exists. See [docs/ci.md](docs/ci.md). License: [MIT](LICENSE).

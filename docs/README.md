@@ -15,6 +15,6 @@ Start here: **[usage.md](usage.md)** · [send and receive](assets/usage.mp4) · 
 | | [config.md](config.md) | XDG and AppData paths, `config.json` |
 | <img src="assets/icons/cloud.svg" width="18" alt=""> | [tunnel.md](tunnel.md) | cloudflared, P2P, Wormhole, ngrok |
 | | [architecture.md](architecture.md) | Share, P2P, chat, origin |
-| | [fips.md](fips.md) | Go Cryptographic Module, AES-256 |
-| | [ci.md](ci.md) | `make ci`, macOS release |
+| | [fips.md](fips.md) | FIPS-mode v1.26.0 (not certified), AES-256 |
+| | [ci.md](ci.md) | `make ci` on Linux, Windows, and macOS |
 | <img src="assets/icons/token.svg" width="18" alt=""> | [token-handoff.md](token-handoff.md) | Why the artifact is a token |

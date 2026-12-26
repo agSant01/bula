@@ -1,5 +1,5 @@
-# macOS CI. Hosted runs start only after this repo has a GitHub remote.
-# Linux and Windows app builds are not product yet; see docs/ci.md.
+# CI on Linux, Windows, and macOS. Hosted runs start only after a GitHub remote exists.
+# Each job runs make ci (fmt, tidy, vet, lint, vulncheck, test, build) with GOFIPS140=v1.26.0.
 
 name: CI
 
@@ -31,3 +31,59 @@ jobs:
 
       - name: CI
         run: make ci
+
+      - name: Doctor
+        run: ./bin/bula doctor
+
+  linux:
+    name: Linux checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install WebKitGTK, GTK 4, and Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            pkg-config \
+            xvfb \
+            libgtk-4-dev \
+            libwebkitgtk-6.0-dev
+
+      - name: CI
+        run: xvfb-run --auto-servernum make ci
+
+      - name: Doctor
+        run: xvfb-run --auto-servernum ./bin/bula doctor
+
+  windows:
+    name: Windows checks
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install make
+        shell: powershell
+        run: choco install make --yes --no-progress
+
+      - name: CI
+        run: make ci
+
+      - name: Doctor
+        run: ./bin/bula doctor

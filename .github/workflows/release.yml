@@ -1,6 +1,7 @@
 # macOS release. On a v* tag: make ci, then DMG, binary, checksums, notes.
 # Hosted runs start only after this repo has a GitHub remote.
-# The DMG is ad hoc signed, not notarized. See docs/ci.md.
+# The DMG is ad hoc signed, not notarized. Linux/Windows packaging is not in this job.
+# diskutil image create, with hdiutil fallback (see Makefile). See docs/ci.md.
 
 name: Release
 

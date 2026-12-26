@@ -9,3 +9,7 @@
 coverage.txt
 vendor/
 node_modules/
+.env
+.env.*
+*.pem
+*.key

@@ -1,9 +1,14 @@
 GOFIPS140 ?= v1.26.0
 GOFLAGS ?=
 BIN ?= bin/bula
+# GitHub Windows runners use Git Bash for make recipes.
+ifeq ($(OS),Windows_NT)
+SHELL := bash
+EXE := .exe
+endif
 # Go's darwin/arm64 linker defaults to macOS 11.0. Wails CGO objects are
 # built for a newer SDK, which produces ld warnings unless the versions match.
-# Darwin-only CGO version flags. Linux/Windows jobs stay with the git/CI worker.
+# Darwin-only CGO version flags. Linux/Windows CI jobs use the else branch.
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S),Darwin)
 MACOSX_DEPLOYMENT_TARGET ?= 13.0
@@ -27,6 +32,9 @@ GOFUMPT_VERSION ?= v0.12.0
 GOLANGCI_LINT_VERSION ?= v2.16.0
 GOVULNCHECK_VERSION ?= v1.11.0
 TOOLS = $(CURDIR)/bin/tools
+GOFUMPT = $(TOOLS)/gofumpt$(EXE)
+GOLANGCI_LINT = $(TOOLS)/golangci-lint$(EXE)
+GOVULNCHECK = $(TOOLS)/govulncheck$(EXE)
 
 .PHONY: build test tidy tidy-check doctor ui app dmg ci release \
 	tools fmt fmt-check vet lint vulncheck hooks checksums release-notes
@@ -41,10 +49,10 @@ vet:
 	$(GOENV) go vet ./...
 
 fmt: tools
-	$(TOOLS)/gofumpt -w .
+	$(GOFUMPT) -w .
 
 fmt-check: tools
-	@files=$$($(TOOLS)/gofumpt -l .); \
+	@files=$$($(GOFUMPT) -l .); \
 	if [ -n "$$files" ]; then \
 		echo "$$files"; \
 		echo "gofumpt: run make fmt"; \
@@ -52,10 +60,10 @@ fmt-check: tools
 	fi
 
 lint: tools
-	$(GOENV) $(TOOLS)/golangci-lint run ./...
+	$(GOENV) $(GOLANGCI_LINT) run ./...
 
 vulncheck: tools
-	$(GOENV) $(TOOLS)/govulncheck ./...
+	$(GOENV) $(GOVULNCHECK) ./...
 
 tidy:
 	go mod tidy
@@ -63,7 +71,7 @@ tidy:
 tidy-check: tidy
 	git diff --exit-code -- go.mod go.sum
 
-# What the macOS CI job runs. Same commands locally: make ci
+# What GitHub Actions runs on Linux, Windows, and macOS. Same commands locally: make ci
 ci: fmt-check tidy-check vet lint vulncheck test build
 
 TOOLS_STAMP = $(TOOLS)/.stamp-$(GOFUMPT_VERSION)-$(GOLANGCI_LINT_VERSION)-$(GOVULNCHECK_VERSION)
