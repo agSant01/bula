@@ -8,8 +8,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/wailsapp/wails/v3/pkg/application"
-
 	"github.com/gsantiago/bulla/internal/config"
 	"github.com/gsantiago/bulla/internal/receive"
 	"github.com/gsantiago/bulla/internal/share"
@@ -19,8 +17,8 @@ const progressEvery = 100 * time.Millisecond
 
 // ReceiveService downloads from another Bulla.
 type ReceiveService struct {
-	paths config.Paths
-	app   *application.App
+	paths  config.Paths
+	native native
 
 	mu     sync.Mutex
 	client *receive.Client
@@ -30,14 +28,14 @@ type ReceiveService struct {
 
 // ReceiveView is what the receive screen shows.
 type ReceiveView struct {
-	Device    string     `json:"device"`
-	Host      string     `json:"host"`
-	Addr      string     `json:"addr,omitempty"`
-	Since     int64      `json:"since,omitempty"`
-	Direct    bool       `json:"direct"`
-	SignedOut bool       `json:"signedOut"`
-	List      share.List     `json:"list"`
-	Chat      share.ChatLog  `json:"chat,omitempty"`
+	Device    string        `json:"device"`
+	Host      string        `json:"host"`
+	Addr      string        `json:"addr,omitempty"`
+	Since     int64         `json:"since,omitempty"`
+	Direct    bool          `json:"direct"`
+	SignedOut bool          `json:"signedOut"`
+	List      share.List    `json:"list"`
+	Chat      share.ChatLog `json:"chat,omitempty"`
 }
 
 // Progress reports how much of a file has arrived.
@@ -78,11 +76,10 @@ func parseLogin(place receive.Place, words, code string) (receive.Login, error) 
 // OpenToken returns the token in a file the person picks, or an empty string
 // when they cancel.
 func (s *ReceiveService) OpenToken() (string, error) {
-	path, err := s.app.Dialog.OpenFile().
-		SetTitle("Open a token file").
-		CanChooseFiles(true).
-		CanChooseDirectories(false).
-		PromptForSingleSelection()
+	if s.native == nil {
+		return "", ErrNoUI
+	}
+	path, err := s.native.openFile("Open a token file")
 	if err != nil || path == "" {
 		return "", err
 	}
@@ -145,9 +142,9 @@ func (s *ReceiveService) Save(file share.Entry, dir string) (string, error) {
 	var last time.Time
 	return client.Save(ctx, file, dir, func(n int) {
 		progress.Done += int64(n)
-		if s.app != nil && time.Since(last) > progressEvery {
+		if s.native != nil && time.Since(last) > progressEvery {
 			last = time.Now()
-			s.app.Event.Emit("bulla:progress", progress)
+			s.native.emit("bulla:progress", progress)
 		}
 	})
 }
@@ -178,12 +175,10 @@ func (s *ReceiveService) DefaultFolder() (string, error) {
 
 // PickFolder returns an empty path when the person cancels.
 func (s *ReceiveService) PickFolder() (string, error) {
-	return s.app.Dialog.OpenFile().
-		SetTitle("Save downloads in").
-		CanChooseFiles(false).
-		CanChooseDirectories(true).
-		CanCreateDirectories(true).
-		PromptForSingleSelection()
+	if s.native == nil {
+		return "", ErrNoUI
+	}
+	return s.native.openFolder("Save downloads in", true)
 }
 
 func (s *ReceiveService) open() (*receive.Client, context.Context, error) {

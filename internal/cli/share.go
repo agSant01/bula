@@ -10,7 +10,6 @@ import (
 	"os/signal"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -73,7 +72,7 @@ func newShareCmd(opts *options) *cobra.Command {
 			if cfg.Provider == config.ProviderP2P {
 				localOnly = true
 			}
-			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+			ctx, stop := signal.NotifyContext(context.Background(), stopSignals...)
 			defer stop()
 			session, err := host.Start(ctx, host.Options{
 				Paths:     paths,

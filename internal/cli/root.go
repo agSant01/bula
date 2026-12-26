@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"os"
+	"runtime"
 	"slices"
 	"strings"
 
@@ -22,7 +23,7 @@ func Run(args []string) int {
 		printError(os.Stderr, err)
 		return 1
 	}
-	if len(args) == 0 && inAppBundle() {
+	if len(args) == 0 && openUIByDefault() {
 		args = []string{"ui"}
 	}
 	cmd := newRoot()
@@ -32,6 +33,13 @@ func Run(args []string) int {
 		return 1
 	}
 	return 0
+}
+
+func openUIByDefault() bool {
+	if inAppBundle() {
+		return true
+	}
+	return runtime.GOOS == "windows"
 }
 
 // inAppBundle reports whether this is Bula.app, which macOS starts without
@@ -86,7 +94,7 @@ func readRuntime(opts *options) (config.Paths, config.File, error) {
 
 func newCompletionCmd(root *cobra.Command) *cobra.Command {
 	return &cobra.Command{
-		Use:   "completion [bash|zsh|fish]",
+		Use:   "completion [bash|zsh|fish|powershell]",
 		Short: "Generate shell completions",
 		Args:  completionArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -95,6 +103,8 @@ func newCompletionCmd(root *cobra.Command) *cobra.Command {
 				return root.GenBashCompletion(os.Stdout)
 			case "zsh":
 				return root.GenZshCompletion(os.Stdout)
+			case "powershell":
+				return root.GenPowerShellCompletion(os.Stdout)
 			default:
 				return root.GenFishCompletion(os.Stdout, true)
 			}
@@ -105,7 +115,7 @@ func newCompletionCmd(root *cobra.Command) *cobra.Command {
 func completionArgs(_ *cobra.Command, args []string) error {
 	p := problem{
 		what:    "could not make shell completions",
-		fix:     "Name one shell: bash, zsh, or fish.",
+		fix:     "Name one shell: bash, zsh, fish, or powershell.",
 		example: "bula completion zsh",
 	}
 	switch {
@@ -113,7 +123,7 @@ func completionArgs(_ *cobra.Command, args []string) error {
 		p.why = "no shell was given"
 	case len(args) > 1:
 		p.why = fmt.Sprintf("it takes one shell, but got %d", len(args))
-	case !slices.Contains([]string{"bash", "zsh", "fish"}, args[0]):
+	case !slices.Contains([]string{"bash", "zsh", "fish", "powershell"}, args[0]):
 		p.why = fmt.Sprintf("%q is not a shell Bulla supports", args[0])
 	default:
 		return nil

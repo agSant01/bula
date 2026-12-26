@@ -6,7 +6,7 @@ There is no public git remote yet. The workflow files sit in `.github/workflows/
 
 Origin CI is Linux-only (`origin.ci.ts` jobs run in a Linux amd64 sandbox). It cannot build `Bula.app` or a DMG, so it is not used here.
 
-Linux and Windows builds are future work. Do not add those jobs until those products exist.
+Linux and Windows GUI packaging is future work. Do not add those jobs until those products exist. The Makefile already drops Darwin-only CGO version flags on other kernels so `make test` / `make build` can compile a CLI on Linux. Full GUI still needs WebKitGTK (Linux) or WebView2 (Windows) on that OS.
 
 ## Local
 
@@ -59,5 +59,5 @@ Do not invent a remote or a public repository name until one is chosen.
 | Platform | Status |
 | --- | --- |
 | macOS (Apple silicon) | Current product: test, build, DMG |
-| Linux | Future. Origin CI could run Go tests later if the Makefile stops assuming Darwin CGO flags and Wails has a Linux build |
-| Windows | Future. No packaging yet |
+| Linux | CLI compile with `CGO_ENABLED=0` (or `-tags noui`). GUI needs WebKitGTK + CGO on a Linux machine. No packaging yet |
+| Windows | CLI and GUI can cross-compile without CGO (WebView2 at run time). No installer yet |

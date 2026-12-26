@@ -2,36 +2,22 @@ package ui
 
 import (
 	"context"
-	_ "embed"
 	"errors"
-	"io/fs"
-	"net/http"
 	"os"
-	"strings"
 	"sync"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"github.com/gsantiago/bulla/internal/auth"
 	"github.com/gsantiago/bulla/internal/config"
 	"github.com/gsantiago/bulla/internal/host"
 	"github.com/gsantiago/bulla/internal/share"
 	"github.com/gsantiago/bulla/internal/tunnel/ngrok"
-	"github.com/gsantiago/bulla/web"
 )
-
-// icon is also the icon of Bula.app. Setting it here covers `bula ui` started
-// from a terminal, where there is no app bundle to take it from.
-//
-//go:embed bula.icns
-var icon []byte
 
 // HostService is bound to the native window.
 type HostService struct {
-	paths config.Paths
-	cfg   config.File
-	app   *application.App
+	paths  config.Paths
+	cfg    config.File
+	native native
 
 	mu      sync.Mutex
 	session *host.Session
@@ -39,19 +25,19 @@ type HostService struct {
 
 // SessionView is what the share screen shows.
 type SessionView struct {
-	Mode        auth.Mode       `json:"mode"`
-	Address     string          `json:"address"`
-	Link        string          `json:"link"`
-	Words       string          `json:"words"`
-	Token       string          `json:"token"`
-	Passphrase  string          `json:"passphrase"`
-	QRSVG       string          `json:"qrSVG"`
+	Mode       auth.Mode       `json:"mode"`
+	Address    string          `json:"address"`
+	Link       string          `json:"link"`
+	Words      string          `json:"words"`
+	Token      string          `json:"token"`
+	Passphrase string          `json:"passphrase"`
+	QRSVG      string          `json:"qrSVG"`
 	Reach      host.Reach      `json:"reach"`
 	PIN        string          `json:"pin"`
-	Locked      bool            `json:"locked"`
-	Devices     []auth.Peer     `json:"devices"`
-	Files       []share.Entry   `json:"files"`
-	Chat        share.ChatInbox `json:"chat"`
+	Locked     bool            `json:"locked"`
+	Devices    []auth.Peer     `json:"devices"`
+	Files      []share.Entry   `json:"files"`
+	Chat       share.ChatInbox `json:"chat"`
 }
 
 var errNotSharing = errors.New("nothing is being shared")
@@ -71,19 +57,19 @@ func (s *HostService) Current() *SessionView {
 	}
 	state := s.session.State()
 	return &SessionView{
-		Mode:        s.session.Mode,
-		Address:     s.session.Address,
-		Link:        s.session.Link,
-		Words:       s.session.Words,
-		Token:       s.session.Token,
-		Passphrase:  s.session.Passphrase,
-		QRSVG:       s.session.QRSVG,
+		Mode:       s.session.Mode,
+		Address:    s.session.Address,
+		Link:       s.session.Link,
+		Words:      s.session.Words,
+		Token:      s.session.Token,
+		Passphrase: s.session.Passphrase,
+		QRSVG:      s.session.QRSVG,
 		Reach:      s.session.Reach,
 		PIN:        state.PIN,
-		Locked:      state.Locked,
-		Devices:     state.Devices,
-		Files:       state.Files,
-		Chat:        s.session.Chat(),
+		Locked:     state.Locked,
+		Devices:    state.Devices,
+		Files:      state.Files,
+		Chat:       s.session.Chat(),
 	}
 }
 
@@ -185,7 +171,10 @@ func (s *HostService) SaveToken() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	path, err := s.app.Dialog.SaveFile().SetFilename("bula.token").PromptForSingleSelection()
+	if s.native == nil {
+		return "", ErrNoUI
+	}
+	path, err := s.native.saveFile("bula.token")
 	if err != nil || path == "" {
 		return "", err
 	}
@@ -223,20 +212,18 @@ func (s *HostService) stop() {
 
 // PickFiles opens a native file dialog.
 func (s *HostService) PickFiles() ([]string, error) {
-	return s.app.Dialog.OpenFile().
-		SetTitle("Share files").
-		CanChooseFiles(true).
-		CanChooseDirectories(false).
-		PromptForMultipleSelection()
+	if s.native == nil {
+		return nil, ErrNoUI
+	}
+	return s.native.openFiles("Share files")
 }
 
 // PickFolder opens a native folder dialog.
 func (s *HostService) PickFolder() ([]string, error) {
-	path, err := s.app.Dialog.OpenFile().
-		SetTitle("Share folder").
-		CanChooseFiles(false).
-		CanChooseDirectories(true).
-		PromptForSingleSelection()
+	if s.native == nil {
+		return nil, ErrNoUI
+	}
+	path, err := s.native.openFolder("Share folder", false)
 	if err != nil {
 		return nil, err
 	}
@@ -244,63 +231,4 @@ func (s *HostService) PickFolder() ([]string, error) {
 		return nil, nil
 	}
 	return []string{path}, nil
-}
-
-// Run opens the native host window.
-func Run(paths config.Paths, cfg config.File) error {
-	svc := &HostService{paths: paths, cfg: cfg}
-	recv := &ReceiveService{paths: paths}
-	app := application.New(application.Options{
-		Name:        "Bula",
-		Description: "Read-only file share",
-		Icon:        icon,
-		Services: []application.Service{
-			application.NewService(svc),
-			application.NewService(recv),
-		},
-		Assets: application.AssetOptions{
-			Handler: assetHandler(),
-		},
-		Mac: application.MacOptions{
-			ApplicationShouldTerminateAfterLastWindowClosed: true,
-		},
-	})
-	svc.app = app
-	recv.app = app
-
-	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:            "Bula",
-		Width:            980,
-		Height:           780,
-		MinWidth:         760,
-		MinHeight:        640,
-		EnableFileDrop:   true,
-		URL:              "/",
-		BackgroundColour: application.NewRGB(17, 19, 21),
-		Mac:              application.MacWindow{Appearance: application.NSAppearanceNameDarkAqua},
-	})
-	win.OnWindowEvent(events.Common.WindowFilesDropped, func(event *application.WindowEvent) {
-		files := event.Context().DroppedFiles()
-		app.Event.Emit("bulla:files-dropped", files)
-	})
-	return app.Run()
-}
-
-func assetHandler() http.Handler {
-	bundled := application.BundledAssetFileServer(web.FS)
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/wails/") {
-			bundled.ServeHTTP(w, r)
-			return
-		}
-		name := strings.TrimPrefix(r.URL.Path, "/")
-		if name == "" {
-			name = "host/index.html"
-		}
-		if _, err := fs.Stat(web.FS, name); err != nil {
-			http.NotFound(w, r)
-			return
-		}
-		http.ServeFileFS(w, r, web.FS, name)
-	})
 }

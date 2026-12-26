@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
@@ -15,6 +16,7 @@ type Source string
 
 const (
 	SourceXDG       Source = "XDG"
+	SourceAppData   Source = "AppData"
 	SourceBullaHome Source = "BULLA_HOME"
 	SourceFlagHome  Source = "--home"
 )
@@ -44,6 +46,9 @@ func Resolve(flagHome string) (Paths, error) {
 	if env := strings.TrimSpace(os.Getenv("BULLA_HOME")); env != "" {
 		return homeLayout(SourceBullaHome, expandHome(env, home)), nil
 	}
+	if runtime.GOOS == "windows" {
+		return appDataLayout(home), nil
+	}
 	return xdgLayout(home), nil
 }
 
@@ -57,6 +62,19 @@ func homeLayout(source Source, root string) Paths {
 		State:   filepath.Join(root, "state"),
 		Cache:   filepath.Join(root, "cache"),
 		Runtime: filepath.Join(root, "runtime"),
+	}
+}
+
+func appDataLayout(userHome string) Paths {
+	configRoot := envOr("APPDATA", filepath.Join(userHome, "AppData", "Roaming"))
+	local := envOr("LOCALAPPDATA", filepath.Join(userHome, "AppData", "Local"))
+	return Paths{
+		Source:  SourceAppData,
+		Config:  filepath.Join(configRoot, appName),
+		Data:    filepath.Join(local, appName, "data"),
+		State:   filepath.Join(local, appName, "state"),
+		Cache:   filepath.Join(local, appName, "cache"),
+		Runtime: filepath.Join(local, appName, "runtime"),
 	}
 }
 

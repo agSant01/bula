@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/signal"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -46,7 +45,7 @@ func newReceiveCmd(opts *options) *cobra.Command {
 			if err != nil {
 				return receiveProblem(err)
 			}
-			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+			ctx, stop := signal.NotifyContext(context.Background(), stopSignals...)
 			defer stop()
 			client, err := receive.Connect(ctx, paths, login)
 			if err != nil {

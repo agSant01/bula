@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"errors"
+
 	"github.com/spf13/cobra"
 
 	"github.com/gsantiago/bulla/internal/ui"
@@ -16,7 +18,15 @@ func newUICmd(opts *options) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return ui.Run(paths, cfg)
+			err = ui.Run(paths, cfg)
+			if errors.Is(err, ui.ErrNoUI) {
+				return problem{
+					what: "could not open the window",
+					why:  err.Error(),
+					fix:  "Rebuild without -tags noui. macOS needs CGO and WKWebView, Linux needs CGO and WebKitGTK, Windows needs the WebView2 Runtime.",
+				}
+			}
+			return err
 		},
 	}
 }

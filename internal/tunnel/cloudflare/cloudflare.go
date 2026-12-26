@@ -74,7 +74,7 @@ func (t *Tunnel) Start(ctx context.Context, localURL string) error {
 	if err != nil {
 		return err
 	}
-	cmd := exec.CommandContext(ctx, findBinary(t.cfg.Binary, installDirs), args...)
+	cmd := exec.CommandContext(ctx, findBinary(t.cfg.Binary, tunnel.ExtraDirs()), args...)
 	stderr, err := cmd.StderrPipe()
 	if err != nil {
 		return err
@@ -127,20 +127,17 @@ func (t *Tunnel) wait(ctx context.Context, started <-chan result) (string, error
 	}
 }
 
-// installDirs are where Homebrew and Cloudflare's installer put cloudflared. An
-// app opened from Finder does not have them in its PATH.
-var installDirs = []string{"/opt/homebrew/bin", "/usr/local/bin"}
-
 // findBinary returns name unchanged when it is nowhere, so that starting it
 // reports the usual error.
 func findBinary(name string, dirs []string) string {
+	if name == "" {
+		name = "cloudflared"
+	}
 	if _, err := exec.LookPath(name); err == nil || filepath.Base(name) != name {
 		return name
 	}
-	for _, dir := range dirs {
-		if path, err := exec.LookPath(filepath.Join(dir, name)); err == nil {
-			return path
-		}
+	if path := tunnel.LookExtra(name, dirs); path != "" {
+		return path
 	}
 	return name
 }
