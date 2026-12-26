@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 72" role="img" aria-label="Hinged locket, open">
+  <defs>
+    <filter id="grit" x="-10%" y="-20%" width="120%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" seed="9" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.55  0 0 0 0 0.55  0 0 0 0.38 0" result="g"/>
+      <feBlend in="SourceGraphic" in2="g" mode="multiply"/>
+    </filter>
+    <linearGradient id="left-shell" x1="12" y1="8" x2="80" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c5cad1"/>
+      <stop offset="1" stop-color="#6a7078"/>
+    </linearGradient>
+    <linearGradient id="right-shell" x1="80" y1="8" x2="148" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8E949E"/>
+      <stop offset="1" stop-color="#3a3f45"/>
+    </linearGradient>
+    <clipPath id="left-half">
+      <path d="M36 8 H80 V64 H36 A28 28 0 0 1 36 8 Z"/>
+    </clipPath>
+    <clipPath id="right-half">
+      <path d="M80 8 H124 A28 28 0 0 1 124 64 H80 Z"/>
+    </clipPath>
+  </defs>
+  <g transform="translate(-11 2) rotate(-6 58 36)">
+    <g clip-path="url(#left-half)" filter="url(#grit)">
+      <path fill="url(#left-shell)" d="M36 8 H124 A28 28 0 0 1 124 64 H36 A28 28 0 0 1 36 8 Z"/>
+    </g>
+    <path fill="none" stroke="#8E949E" stroke-width="1.5" d="M36 8 H80 V64 H36 A28 28 0 0 1 36 8 Z"/>
+  </g>
+  <g transform="translate(11 -2) rotate(6 102 36)">
+    <g clip-path="url(#right-half)" filter="url(#grit)">
+      <path fill="url(#right-shell)" d="M36 8 H124 A28 28 0 0 1 124 64 H36 A28 28 0 0 1 36 8 Z"/>
+    </g>
+    <path fill="none" stroke="#8E949E" stroke-width="1.5" d="M80 8 H124 A28 28 0 0 1 124 64 H80 Z"/>
+  </g>
+  <g transform="translate(2 -8) rotate(-22 80 36)">
+    <rect x="70" y="26" width="20" height="20" rx="2" fill="#7A1A1A"/>
+    <path fill="#9A2C2C" d="M70 26 h20 v7 H70 Z"/>
+    <rect x="70" y="26" width="20" height="20" rx="2" fill="none" stroke="#2a0c0c" stroke-width="0.7"/>
+  </g>
+</svg>

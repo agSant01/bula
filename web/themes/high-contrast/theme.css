@@ -1,0 +1,109 @@
+:root {
+  color-scheme: light;
+
+  --ground: #fff;
+  --surface: #fff;
+  --ink: #000;
+  --soft: #1a1a1a;
+  --line: #000;
+  --hover: #f2f2f2;
+  --well: #000;
+  --well-ink: #fff;
+  --brand: #000;
+  --brand-hover: #222;
+  --brand-ink: #000;
+  --brand-on: #fff;
+  --ok: #000;
+  --warn-ground: #fff;
+  --warn-ink: #000;
+  --meter: #000;
+  --hatch-a: #fff;
+  --hatch-b: #000;
+  --mark-plate: #000;
+  --mark-glyph: #fff;
+
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-s: 0.75rem;
+  --text-m: 0.8125rem;
+  --text-l: 0.9375rem;
+  --text-xl: 1.25rem;
+
+  --radius: 0;
+  --radius-l: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #000;
+    --surface: #000;
+    --ink: #fff;
+    --soft: #eee;
+    --line: #fff;
+    --hover: #1a1a1a;
+    --well: #fff;
+    --well-ink: #000;
+    --brand: #fff;
+    --brand-hover: #ddd;
+    --brand-ink: #fff;
+    --brand-on: #000;
+    --ok: #fff;
+    --warn-ground: #000;
+    --warn-ink: #fff;
+    --meter: #fff;
+    --hatch-a: #000;
+    --hatch-b: #fff;
+    --mark-plate: #fff;
+    --mark-glyph: #000;
+  }
+}
+
+.bar, .drop, .panel, .files, .notice, .form input, .form textarea, .btn, .bucket-btn {
+  border-width: 2px;
+}
+
+.tabs {
+  padding: 0;
+  background: transparent;
+  border: 2px solid var(--line);
+}
+
+.tabs button { border-radius: 0; }
+
+.tabs [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: none;
+}
+
+.icon-well, .meter, .xfer-track { border-radius: 0; }
+.mark-plate { rx: 0; }
+
+.option:has(:checked) {
+  background: var(--ink);
+  color: var(--ground);
+  border-color: var(--ink);
+}
+
+.option:has(:checked) small { color: var(--ground); }
+
+.bucket-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.bucket-btn[aria-pressed="true"] small { color: var(--ground); }
+
+.status::before { border-radius: 0; background: var(--ink); }
+
+.notice { border: 2px solid var(--line); }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.qr { border: 2px solid #000; border-radius: 0; }
+
+.xfer-track {
+  background: repeating-linear-gradient(-52deg, var(--hatch-a) 0 8px, var(--hatch-b) 8px 16px);
+}

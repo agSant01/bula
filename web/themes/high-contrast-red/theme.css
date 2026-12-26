@@ -1,0 +1,53 @@
+:root {
+  color-scheme: dark;
+
+  --ground: #161314;
+  --surface: #221c1e;
+  --ink: #f3eee8;
+  --soft: #c4b8b4;
+  --line: #4a3a3c;
+  --hover: #2c2426;
+  --well: #2c2426;
+  --well-ink: #f3eee8;
+  --brand: #c11f3a;
+  --brand-hover: #d12a4a;
+  --brand-ink: #ff8ba0;
+  --brand-on: #fff;
+  --ok: #5fd0a0;
+  --warn-ground: #3a3018;
+  --warn-ink: #f3d48a;
+  --meter: #c11f3a;
+  --hatch-a: #2c2426;
+  --hatch-b: #2c2426;
+  --mark-plate: #c11f3a;
+  --mark-glyph: #fff;
+
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-s: 0.75rem;
+  --text-m: 0.8125rem;
+  --text-l: 0.9375rem;
+  --text-xl: 1.25rem;
+
+  --radius: 10px;
+  --radius-l: 16px;
+}
+
+.bar {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.tabs { background: #2c2426; }
+
+.tabs [aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.meter, .xfer-track { background: #2c2426; }
+
+.secret { color: var(--ink); }
+
+:focus-visible { outline-color: #ff8ba0; }

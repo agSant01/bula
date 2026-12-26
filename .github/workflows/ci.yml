@@ -1,0 +1,36 @@
+# macOS CI. Hosted runs start only after this repo has a GitHub remote.
+# Linux and Windows app builds are not product yet; see docs/ci.md.
+
+name: CI
+
+on:
+  push:
+    tags-ignore:
+      - "v*"
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS test and build
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Test and build
+        run: make ci
+
+      - name: Modules tidy
+        run: make tidy-check

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 34 100 118" role="img" aria-label="Monolith signet plate, open">
+  <defs>
+    <filter id="grit-po" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.52  0 0 0 0 0.52  0 0 0 0 0.52  0 0 0 0.28 0" result="g"/>
+      <feBlend in="SourceGraphic" in2="g" mode="multiply"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <linearGradient id="face-po" x1="22" y1="36" x2="106" y2="152" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1c1f23"/>
+      <stop offset="1" stop-color="#111315"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#grit-po)">
+    <rect x="16" y="36" width="96" height="114" rx="16" fill="url(#face-po)"/>
+  </g>
+  <rect x="16" y="36" width="96" height="114" rx="16" fill="none" stroke="#8E949E" stroke-width="1.6"/>
+  <circle cx="64" cy="100" r="28" fill="#0a0b0c"/>
+  <circle cx="64" cy="100" r="28" fill="none" stroke="#8E949E" stroke-width="2.2"
+          stroke-dasharray="148 28" stroke-dashoffset="29.5" stroke-linecap="butt" opacity="0.7"/>
+  <path fill="#0a0b0c" stroke="#8E949E" stroke-width="1.1" d="M57 36 h14 v12 h-14 Z"/>
+  <path fill="#0a0b0c" stroke="#8E949E" stroke-width="1.25" d="M64 82 L84 114 H73.2 L64 98.5 L54.8 114 H44 Z"/>
+  <path fill="none" stroke="#7A1A1A" stroke-width="1.35" d="M64 88 L78 112 M64 88 L50 112"/>
+</svg>

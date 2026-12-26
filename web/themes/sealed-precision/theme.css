@@ -1,0 +1,211 @@
+:root {
+  color-scheme: dark;
+
+  --ground: #111315;
+  --surface: #181b1e;
+  --ink: #F2F4F7;
+  --soft: #8E949E;
+  --line: #2a2e33;
+  --hover: #1e2226;
+  --well: #1e2226;
+  --well-ink: #8E949E;
+  --brand: #7A1A1A;
+  --brand-hover: #641515;
+  --brand-ink: #7A1A1A;
+  --brand-on: #F2F4F7;
+  --ok: #7A1A1A;
+  --warn-ground: #1c1414;
+  --warn-ink: #F2F4F7;
+  --meter: #7A1A1A;
+  --hatch-a: #1e2226;
+  --hatch-b: #1e2226;
+  --mark-plate: #111315;
+  --mark-glyph: #F2F4F7;
+
+  --sans: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-s: 0.6875rem;
+  --text-m: 0.75rem;
+  --text-l: 0.8125rem;
+  --text-xl: 1.0625rem;
+
+  --radius: 2px;
+  --radius-l: 3px;
+}
+
+body {
+  font-family: var(--sans);
+  letter-spacing: 0.012em;
+  line-height: 1.4;
+}
+
+.ex-stage.is-host { min-height: 34rem; }
+.ex-stage.is-phone { min-height: 32rem; }
+
+.icon { width: 0.75rem; height: 0.75rem; }
+.btn .icon { width: 0.7rem; height: 0.7rem; }
+.icon-well { width: 1.1rem; height: 1.1rem; }
+.drop > .icon-well { width: 1.2rem; height: 1.2rem; }
+
+.bar {
+  min-height: 2.15rem;
+  padding: 0 0.7rem;
+  gap: 0.45rem;
+  background: #0c0e10;
+  border-bottom: 1px solid #2a2e33;
+}
+
+.brand {
+  gap: 0.3rem;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.brand-mark.is-img { width: 0.82rem; height: 1.05rem; }
+
+.tabs {
+  background: #111315;
+  border: 1px solid #2a2e33;
+  padding: 1px;
+}
+
+.tabs button { min-height: 1.35rem; padding: 0 0.45rem; }
+
+.tabs [aria-pressed="true"] {
+  background: #181b1e;
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.btn { min-height: 1.6rem; padding: 0 0.5rem; }
+.btn-big { min-height: 1.85rem; }
+
+.page.is-wide { padding: 0.85rem 1rem 1.5rem; }
+.page h1 + p { margin-top: 0.3rem; }
+.choices { gap: 0.55rem; margin: 0.7rem 0; }
+.choices legend { margin-bottom: 0.35rem; }
+.option { padding: 0.38rem 0.5rem; gap: 0 0.45rem; }
+.drop { margin-top: 0.7rem; padding: 0.5rem 0.6rem; gap: 0.4rem 0.55rem; }
+.live { grid-template-columns: 13rem minmax(0, 1fr); gap: 0.6rem; padding: 0 0.7rem 0.7rem; }
+.panel { padding: 0.6rem; }
+.handoff { gap: 0.5rem; }
+.work > * + * { margin-top: 0.65rem; }
+.file { padding: 0.35rem 0.5rem; }
+.qr { width: min(100%, 7rem); }
+.secret { font-size: 1.05rem; }
+.secret-head { min-height: 1.6rem; }
+.xfer.is-compact { padding: 0.4rem 0.5rem; }
+.bucket-btn { min-height: 1.85rem; padding: 0.28rem 0.4rem; gap: 0.4rem; }
+.form { gap: 0.65rem; }
+.form input, .form textarea { min-height: 1.9rem; padding: 0.3rem 0.5rem; }
+.form .code.is-pin { min-height: 2rem; font-size: 1rem; letter-spacing: 0.12em; }
+
+.panel, .files, .drop, .xfer, .option, .bucket-btn, .form input, .form textarea {
+  background: #15181b;
+  border-color: #2a2e33;
+  box-shadow: inset 0 1px 0 #1c2024;
+}
+
+.drop { border-style: solid; }
+
+/* Enclosure: a rim around the invite chamber */
+.handoff {
+  box-shadow:
+    inset 0 0 0 1px #2a2e33,
+    inset 0 0 0 3px #121416;
+}
+
+.qr {
+  border: 1px solid #2a2e33;
+  border-radius: 2px;
+  box-shadow: 0 0 0 3px #121416, 0 0 0 4px #3a3f45;
+}
+
+.live .status::before {
+  width: 0.35rem;
+  height: 0.35rem;
+  background: #7A1A1A;
+  box-shadow: 0 0 0 2px #0c0e10, 0 0 0 3px #8E949E;
+}
+
+/* Imprint: pressed-in selected state; dark red is the core */
+.option:has(:checked),
+.bucket-btn[aria-pressed="true"] {
+  border-color: #3a3f45;
+  background: #101214;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.55);
+}
+
+.option:has(:checked) .icon-well,
+.bucket-btn[aria-pressed="true"] .icon-well {
+  background: #7A1A1A;
+  color: #F2F4F7;
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.45);
+}
+
+.meter, .xfer-track, .xfer.is-compact .xfer-track { background: #1e2226; height: 0.22rem; }
+
+.secret, .form .code, code {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.secret,
+.gate .form input {
+  background: #0c0e10;
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.65), inset 0 0 0 1px #2a2e33;
+  border-color: #1c2024;
+}
+
+.btn { box-shadow: none; }
+
+:focus-visible { outline-color: #7A1A1A; }
+
+/* Broken enclosure on unlock: two offset rims */
+.gate {
+  position: relative;
+  z-index: 0;
+  padding-top: 2rem;
+}
+
+.gate > * { position: relative; z-index: 1; }
+
+.gate::before,
+.gate::after {
+  content: "";
+  position: absolute;
+  top: 1.15rem;
+  height: 8.75rem;
+  border: 1px solid #3a3f45;
+  background: transparent;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.gate::before {
+  left: 0.8rem;
+  right: calc(50% + 4px);
+  transform: translate(-5px, 4px) rotate(-1.4deg);
+}
+
+.gate::after {
+  left: calc(50% + 4px);
+  right: 0.8rem;
+  transform: translate(5px, -4px) rotate(1.4deg);
+}
+
+.gate-mark.is-img {
+  width: 2.05rem;
+  height: 2.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.state-note {
+  margin-top: 0.15rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.625rem;
+  color: #8E949E;
+}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 164" role="img" aria-label="Monolith signet, intact">
+  <defs>
+    <filter id="grit" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.52  0 0 0 0 0.52  0 0 0 0 0.52  0 0 0 0.28 0" result="g"/>
+      <feBlend in="SourceGraphic" in2="g" mode="multiply"/>
+    </filter>
+    <linearGradient id="face" x1="22" y1="36" x2="106" y2="152" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1c1f23"/>
+      <stop offset="1" stop-color="#111315"/>
+    </linearGradient>
+    <linearGradient id="bale" x1="48" y1="6" x2="82" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c5cad1"/>
+      <stop offset="1" stop-color="#6f767f"/>
+    </linearGradient>
+    <linearGradient id="core" x1="64" y1="84" x2="64" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9A2C2C"/>
+      <stop offset="0.55" stop-color="#7A1A1A"/>
+      <stop offset="1" stop-color="#4A1010"/>
+    </linearGradient>
+  </defs>
+  <!-- square bail, overlapping the plate -->
+  <path fill="url(#bale)" fill-rule="evenodd" d="
+    M49 6 h30 a3 3 0 0 1 3 3 v26 a3 3 0 0 1 -3 3 h-30 a3 3 0 0 1 -3 -3 v-26 a3 3 0 0 1 3 -3 Z
+    M56 13 h16 a1.5 1.5 0 0 1 1.5 1.5 v14 a1.5 1.5 0 0 1 -1.5 1.5 h-16 a1.5 1.5 0 0 1 -1.5 -1.5 v-14 a1.5 1.5 0 0 1 1.5 -1.5 Z"/>
+  <path fill="none" stroke="#8E949E" stroke-width="1.15" d="
+    M49 6 h30 a3 3 0 0 1 3 3 v26 a3 3 0 0 1 -3 3 h-30 a3 3 0 0 1 -3 -3 v-26 a3 3 0 0 1 3 -3 Z"/>
+  <g filter="url(#grit)">
+    <rect x="16" y="36" width="96" height="114" rx="16" fill="url(#face)"/>
+  </g>
+  <rect x="16" y="36" width="96" height="114" rx="16" fill="none" stroke="#8E949E" stroke-width="1.6"/>
+  <!-- titanium ring with 12-o'clock notch -->
+  <circle cx="64" cy="100" r="28" fill="#0c0e10"/>
+  <circle cx="64" cy="100" r="28" fill="none" stroke="#8E949E" stroke-width="2.2"
+          stroke-dasharray="163.4 12.6" stroke-dashoffset="37.5" stroke-linecap="butt"/>
+  <path fill="#111315" stroke="#8E949E" stroke-width="1.1" d="M60 36 h8 v10 h-8 Z"/>
+  <!-- dark-red chevron imprint -->
+  <path fill="url(#core)" d="M64 82 L84 114 H73.2 L64 98.5 L54.8 114 H44 Z"/>
+  <path fill="#B03838" d="M64 82 L84 114 H78 L64 90 Z"/>
+  <path fill="#4A1010" d="M64 92 L73.2 114 H54.8 Z"/>
+</svg>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0e10">
+  <title>Shared files · Bula</title>
+  <link rel="icon" href="/shared/mark-plate.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/app.css">
+</head>
+<body>
+  <header class="bar"><p class="brand"><img src="/shared/mark-plate.svg" alt="">Bula</p></header>
+
+  <main id="gate" class="gate">
+    <div class="signet"><img id="gate-mark" src="/shared/mark-plate.svg" alt=""><p id="gate-state" class="state-note">Sealed</p></div>
+    <h1 id="gate-title">Open shared files</h1>
+    <p id="gate-lede" class="soft"></p>
+    <form id="unlock-form" class="form" novalidate hidden>
+      <div id="secret-field" hidden>
+        <label id="secret-label" for="secret"></label>
+        <textarea id="secret" rows="2" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="unlock-error"></textarea>
+      </div>
+      <div>
+        <label id="code-label" for="code"></label>
+        <input id="code" class="code" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="unlock-error">
+      </div>
+      <p id="unlock-error" class="error" role="alert"></p>
+      <button id="unlock-btn" class="btn btn-main btn-big" type="submit">Open files</button>
+    </form>
+  </main>
+
+  <main id="sheet" class="files-page" hidden>
+    <p id="offline" class="notice" role="status" hidden>Connection lost. Trying again…</p>
+    <header class="list-head">
+      <div class="signet"><img src="/shared/mark-plate-open.svg" alt="Unlocked"></div>
+      <div class="titles">
+        <h1 id="files-title" tabindex="-1"></h1>
+        <p id="files-size" class="soft"></p>
+        <p id="files-news" class="sr-only" role="status"></p>
+      </div>
+      <button id="download-all" class="btn btn-main" type="button" hidden>
+        <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#download"></use></svg>
+        Download all
+      </button>
+    </header>
+    <div class="panel">
+      <div class="row">
+        <p><span class="soft small">This device's ID</span><br><code id="device"></code> <span id="device-meta" class="soft small"></span></p>
+        <button id="sign-off" class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#sign-off"></use></svg>Sign off</button>
+      </div>
+      <p><span class="soft small">Sender</span><br><code id="sender"></code></p>
+    </div>
+    <ul id="file-list" class="files"></ul>
+    <div class="panel chat">
+      <header class="chat-head">
+        <h2>Chat</h2>
+        <p class="soft small">Private with the sender. Nobody else on this share can see this.</p>
+      </header>
+      <p id="web-chat-empty" class="chat-empty">No messages yet. Write to the sender here.</p>
+      <ul id="web-chat" class="chat-log" aria-live="polite" hidden></ul>
+      <form id="web-chat-form" class="chat-form">
+        <label class="sr-only" for="web-chat-input">Message</label>
+        <textarea id="web-chat-input" rows="1" maxlength="2000" autocomplete="off" placeholder="Write a message"></textarea>
+        <button class="btn" type="submit">Send</button>
+        <p id="web-chat-error" class="error" role="alert"></p>
+      </form>
+    </div>
+    <p class="soft small">New files appear here by themselves. Files are decrypted on this device, so keep this page open until your downloads finish.</p>
+  </main>
+  <script type="module" src="/shared/receive.js"></script>
+</body>
+</html>

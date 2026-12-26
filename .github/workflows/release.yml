@@ -1,0 +1,65 @@
+# macOS release. On a v* tag, tests then builds dist/Bula.dmg via `make release`.
+# Hosted runs start only after this repo has a GitHub remote.
+# The DMG is ad hoc signed, not notarized. See docs/ci.md.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "VERSION for the app bundle (default: tag without v, or 0.1.0)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  macos-dmg:
+    name: macOS DMG
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set VERSION
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            version="$INPUT_VERSION"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="${VERSION:-0.1.0}"
+          fi
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+          echo "Building VERSION=${version}"
+
+      - name: Test
+        run: make test
+
+      - name: Build DMG
+        run: make release VERSION="$VERSION"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bula-${{ env.VERSION }}.dmg
+          path: dist/Bula.dmg
+          if-no-files-found: error
+
+      - name: GitHub Release
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Bula.dmg
+          generate_release_notes: true

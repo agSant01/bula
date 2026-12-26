@@ -1,0 +1,24 @@
+# CLI
+
+```
+bula share [--mode phone-join|token-handoff] [--provider cloudflare|p2p|wormhole|ngrok] [--token-file path] [--local] [--snapshot] [files...]
+bula receive [--out dir] [--follow] [--words text] [--pin digits] [--passphrase text] [address, link, token, or token file]
+bula ui
+bula doctor
+bula tunnel status
+bula completion bash|zsh|fish
+```
+
+Persistent flag: `--home`.
+
+`bula share` can start with no files. It prints this computer's ID. While it runs, type or drop paths into the terminal to share more. `ls` lists the files, `rm <number>` removes one, `who` lists connected devices (ID, address, how long), `drop <id>` disconnects one device, and `pin` makes a new PIN in a Phone join share. Chat is private per device: `chat` lists threads, `chat <id>` reads one, and `say <id> <text>` sends to that device. With only one device connected, `say <text>` is enough.
+
+`bula receive --follow` can chat with the sender on that same private thread. Other recipients never see it.
+
+`--mode` picks how people join: `phone-join` (the default) shows six words and a PIN, `token-handoff` shows a token and a passphrase. `--token-file` also writes the token, without the passphrase, to a new file that only you can read. It never replaces a file.
+
+`--provider` picks how people reach the share: `cloudflare` (default), `p2p` (this Wi-Fi), `wormhole` (two native Bula processes through a transit splice), or `ngrok` (your ngrok account). `--local` stays this Wi-Fi only and skips the relay or tunnel.
+
+`bula receive` asks for what is missing: the words and the PIN, only the PIN for a link that holds the words, or the passphrase for a token. For Magic Wormhole there is no public address: `bula receive --words "six words in order" --pin 123456`. Prefer prompts to `--words`, `--pin`, and `--passphrase`, which end up in your shell history. It prints the ID that the sender sees for this computer, and signs off when it ends. With `--follow` it stays connected and downloads files as the sender adds them. It never replaces a file: a second `a.txt` becomes `a (2).txt`.
+
+Errors say what failed, why, and how to fix it. New ones should use `problem` in `internal/cli/problem.go`. `bula tunnel status` prints a warning when a named hostname is invalid, would be nested under the cloudflared login domain, or would not be covered by Cloudflare's free certificate. `bula share` stops with that same reason instead of creating the nested DNS name.

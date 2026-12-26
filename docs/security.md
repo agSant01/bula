@@ -1,0 +1,66 @@
+# Security
+
+Shares are download-only. The origin allows `GET`, `HEAD`, and `POST` to sign in and to sign off, and rejects writes and path escape.
+
+With a tunnel, the origin binds `127.0.0.1`. Without one (`--local`, or when the UI cannot start the tunnel), it binds this machine's private LAN address so a phone on the same network can reach it. It never binds all interfaces, and falls back to `127.0.0.1` when there is no private LAN address.
+
+The LAN origin uses a self-signed certificate, so browsers show a warning. Accepting it means trusting the network: an attacker who can intercept LAN traffic could serve a fake page and read what you type and download. Use Bulla-to-Bulla or a tunnel on networks you do not trust.
+
+## Signing in
+
+The sender picks one of two ways to join when the share starts.
+
+### Phone join
+
+Six random words and a six-digit PIN.
+
+- The words come from a list of 7772, which gives 77 bits. Each device turns them into keys with PBKDF2-SHA384 (210,000 rounds, random salt per share) and HKDF. One key proves the device knows the words. The other encrypts the files. Neither the words nor the file key is ever sent.
+- The PIN is sent, and it is checked only when the words are right. After 10 wrong PINs, counted across all devices, nobody new can sign in until the host makes a new PIN. A new PIN signs off every connected Bula and browser; they must enter the new PIN. Someone who only finds the address cannot cause the lock.
+- The QR code and link hold the words after `#`, which browsers do not send. The page moves them out of the address at once, so they stay out of the browser history.
+
+Send the PIN another way than the link when you can. The link alone does not open the share.
+
+### Token handoff
+
+A token and a passphrase, for when the two can travel separately.
+
+- The token holds the share's address and a random 256-bit secret. The passphrase is 15 random characters, 75 bits. The keys come from both together, with the same PBKDF2 and HKDF steps as the words, so neither half is enough.
+- Neither half is ever sent to the share. There is no PIN and no lock, because the proof already covers the passphrase and it is too long to guess.
+- The QR code and link hold the token after `#`. The passphrase is never in the QR code, the link, the token, or the token file.
+
+Someone who gets only the token still has to guess the passphrase. Someone who gets both can open the share, so send them through different channels.
+
+### Both
+
+- The browser page keeps what it needs to decrypt in that tab's session storage, so a reload does not ask again. Closing the tab clears it.
+- Sessions end when the device signs off, or after 30 minutes without contact. Signing off in the browser also clears that tab's session storage.
+- Every Bulla install has a lasting instance ID, two words and four digits, stored in the data folder. It is shown in the window and by `bula doctor`. It is not a secret and gives no access.
+- Every sign-in also gets a random device ID in the same form. It only helps the sender tell devices apart. Recipients see their own ID and the sender, not other devices. It is not a secret, gives no access, and says nothing about who holds the device.
+- Live chat is a private thread between the sender and one recipient. Other people on the share cannot read it, and they never see other device IDs in chat.
+- Anyone who has the address can see which of the two ways a share uses.
+
+## What a tunnel provider can see
+
+File names, sizes, and contents are AES-256-GCM encrypted before they reach the tunnel. The provider sees addresses, timing, how much data moves, the PIN, and the proof. To use the proof it would have to guess the words, or both the token and the passphrase.
+
+The provider also delivers the web page. One that actively changed the page could read what people type and the part of the link after `#`. Receiving with Bulla instead of a browser avoids this.
+
+ngrok's default `ngrok http` terminates TLS in ngrok's cloud. Same class as a Cloudflare public hostname: they can see the PIN and paths; mnemonic encryption still covers files.
+
+## Magic Wormhole splice
+
+The hop to `transit.magic-wormhole.io:4001` (or your helper) is plaintext TCP. The relay sees both IPs, byte counts, duration, and the 32-byte rendezvous token. It cannot read Bula TLS or mnemonic ciphertext. The relay token and the TLS PSK are HKDF-SHA384 of the share secret with different labels (`bula-transit-relay` vs `bula-tls-psk`), so seeing the token does not yield the PSK. This path is two native Bula processes, one pair, not a phone browser.
+
+## Files
+
+Files can be added and removed while a share is live, and only listed files can be opened, by random ID. Links inside shared folders are refused. Removing a file stops new downloads of it. A file that was already downloaded cannot be taken back.
+
+## Bulla-to-Bulla
+
+The receiving Bulla signs in at the web address with the words and PIN, or with the token and passphrase. It then gets the direct address and the sender's identity fingerprint, encrypted with the file key, so nobody without the words or the token can substitute another computer. If a direct connection is not possible, it uses the web address.
+
+The direct connection uses TLS 1.3, ML-KEM-1024, ML-DSA-87, and AES-256-GCM-SHA384.
+
+The browser path stays TLS 1.3 with hybrid PQC. `X25519MLKEM768` is allowed only as an RFC 10024 hybrid so current Android browsers can download. That path is not CNSA 2.0.
+
+Direct Bulla-to-Bulla is the more secure path.

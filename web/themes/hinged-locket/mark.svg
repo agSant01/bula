@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 72" role="img" aria-label="Hinged locket, intact">
+  <defs>
+    <filter id="grit" x="-10%" y="-20%" width="120%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" seed="9" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.55  0 0 0 0 0.55  0 0 0 0.38 0" result="g"/>
+      <feBlend in="SourceGraphic" in2="g" mode="multiply"/>
+    </filter>
+    <linearGradient id="shell" x1="12" y1="8" x2="148" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c5cad1"/>
+      <stop offset="0.48" stop-color="#8E949E"/>
+      <stop offset="0.52" stop-color="#6a7078"/>
+      <stop offset="1" stop-color="#3a3f45"/>
+    </linearGradient>
+    <clipPath id="pill">
+      <path d="M36 8 H124 A28 28 0 0 1 124 64 H36 A28 28 0 0 1 36 8 Z"/>
+    </clipPath>
+  </defs>
+  <g filter="url(#grit)">
+    <path fill="url(#shell)" d="M36 8 H124 A28 28 0 0 1 124 64 H36 A28 28 0 0 1 36 8 Z"/>
+  </g>
+  <g clip-path="url(#pill)">
+    <path fill="#1a1d21" opacity="0.25" d="M8 8 h72 v56 H8 Z"/>
+    <path fill="#0a0b0c" opacity="0.2" d="M80 8 h72 v56 H80 Z"/>
+  </g>
+  <path fill="none" stroke="#8E949E" stroke-width="1.6" d="M36 8 H124 A28 28 0 0 1 124 64 H36 A28 28 0 0 1 36 8 Z"/>
+  <!-- straight mechanical seam -->
+  <path fill="none" stroke="#111315" stroke-width="2" d="M80 10 v52"/>
+  <path fill="none" stroke="#8E949E" stroke-width="0.7" opacity="0.7" d="M78.6 10 v52M81.4 10 v52"/>
+  <!-- dark-red clasp -->
+  <rect x="70" y="26" width="20" height="20" rx="2" fill="#7A1A1A"/>
+  <path fill="#9A2C2C" d="M70 26 h20 v7 H70 Z"/>
+  <path fill="#4A1010" d="M70 39 h20 v7 H70 Z"/>
+  <rect x="70" y="26" width="20" height="20" rx="2" fill="none" stroke="#2a0c0c" stroke-width="0.7"/>
+  <path fill="none" stroke="#F2F4F7" stroke-width="1.1" opacity="0.35" d="M80 31 v10"/>
+</svg>

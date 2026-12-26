@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Faceted hex-signet, open">
+  <defs>
+    <filter id="grit" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.35 0" result="g"/>
+      <feBlend in="SourceGraphic" in2="g" mode="multiply"/>
+    </filter>
+    <linearGradient id="face" x1="24" y1="18" x2="104" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a2e33"/>
+      <stop offset="1" stop-color="#111315"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#grit)">
+    <path fill="url(#face)" d="M64 10 L108 37 V91 L64 118 L20 91 V37 Z"/>
+  </g>
+  <path fill="#1a1d21" opacity="0.45" d="M64 10 L108 37 V64 L64 64 Z"/>
+  <path fill="#0a0b0c" opacity="0.4" d="M64 64 L108 64 V91 L64 118 Z"/>
+  <path fill="none" stroke="#8E949E" stroke-width="1.6" stroke-linejoin="miter" d="M64 10 L108 37 V91 L64 118 L20 91 V37 Z"/>
+  <g fill="none" stroke="#8E949E" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M64 18 L98 38"/>
+    <path d="M98 38 V62"/>
+    <path d="M98 66 V90"/>
+    <path d="M98 90 L64 110"/>
+    <path d="M64 110 L30 90"/>
+    <path d="M30 90 V66"/>
+    <path d="M30 62 V38"/>
+    <path d="M30 38 L64 18"/>
+  </g>
+  <!-- empty imprint slot — still one piece -->
+  <rect x="59" y="42" width="10" height="44" rx="1" fill="#0a0b0c"/>
+  <rect x="59" y="42" width="10" height="44" rx="1" fill="none" stroke="#8E949E" stroke-width="1.1"/>
+  <path fill="none" stroke="#7A1A1A" stroke-width="1.2" d="M64 46 v8M64 74 v8"/>
+</svg>

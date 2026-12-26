@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3a3f45"/>
+      <stop offset="1" stop-color="#1c2024"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)"/>
+  <rect x="103" y="103" width="818" height="818" rx="182" fill="none" stroke="#8e949e" stroke-opacity="0.55" stroke-width="6"/>
+  <!-- mark-plate.svg, viewBox 14 34 100 118, scaled to fill the tile -->
+  <g transform="translate(162.56 4.22) scale(5.46)">
+    <defs>
+      <filter id="grit-p" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.52  0 0 0 0 0.52  0 0 0 0 0.52  0 0 0 0.28 0" result="g"/>
+        <feBlend in="SourceGraphic" in2="g" mode="multiply"/>
+        <feComposite in2="SourceGraphic" operator="in"/>
+      </filter>
+      <linearGradient id="face-p" x1="22" y1="36" x2="106" y2="152" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#1c1f23"/>
+        <stop offset="1" stop-color="#111315"/>
+      </linearGradient>
+      <linearGradient id="core-p" x1="64" y1="84" x2="64" y2="118" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#9A2C2C"/>
+        <stop offset="0.55" stop-color="#7A1A1A"/>
+        <stop offset="1" stop-color="#4A1010"/>
+      </linearGradient>
+    </defs>
+    <g filter="url(#grit-p)">
+      <rect x="16" y="36" width="96" height="114" rx="16" fill="url(#face-p)"/>
+    </g>
+    <rect x="16" y="36" width="96" height="114" rx="16" fill="none" stroke="#8E949E" stroke-width="1.6"/>
+    <circle cx="64" cy="100" r="28" fill="#0c0e10"/>
+    <circle cx="64" cy="100" r="28" fill="none" stroke="#8E949E" stroke-width="2.2"
+            stroke-dasharray="163.4 12.6" stroke-dashoffset="37.5" stroke-linecap="butt"/>
+    <path fill="#111315" stroke="#8E949E" stroke-width="1.1" d="M60 36 h8 v10 h-8 Z"/>
+    <path fill="url(#core-p)" d="M64 82 L84 114 H73.2 L64 98.5 L54.8 114 H44 Z"/>
+    <path fill="#B03838" d="M64 82 L84 114 H78 L64 90 Z"/>
+    <path fill="#4A1010" d="M64 92 L73.2 114 H54.8 Z"/>
+  </g>
+</svg>

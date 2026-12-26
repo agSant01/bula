@@ -1,0 +1,65 @@
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../../shared/fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --ground: #eef0f4;
+  --surface: #ffffff;
+  --ink: #1b1d23;
+  --soft: #5c6370;
+  --line: #d8dbe3;
+  --hover: #e8eaf0;
+  --well: #e8eaf0;
+  --well-ink: #3d5aee;
+  --brand: #3d5aee;
+  --brand-hover: #2f4ad4;
+  --brand-ink: #3d5aee;
+  --brand-on: #fff;
+  --ok: #1f7a4c;
+  --warn-ground: #fff3d6;
+  --warn-ink: #5c3d00;
+  --meter: #3d5aee;
+  --hatch-a: #e8eaf0;
+  --hatch-b: #e8eaf0;
+  --mark-plate: #3d5aee;
+  --mark-glyph: #fff;
+
+  --sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-s: 0.75rem;
+  --text-m: 0.8125rem;
+  --text-l: 0.9375rem;
+  --text-xl: 1.1875rem;
+
+  --radius: 6px;
+  --radius-l: 8px;
+}
+
+.bar { background: var(--surface); border-bottom: 1px solid var(--line); }
+
+.brand { letter-spacing: -0.03em; }
+
+.tabs { background: #eef0f4; }
+
+.drop {
+  border-style: solid;
+  border-width: 1px;
+  background: var(--surface);
+}
+
+.meter, .xfer-track { background: #e8eaf0; }
+
+.secret { color: #1b1d23; letter-spacing: 0.1em; }
+
+.gate { background: var(--ground); }
+
+.gate .form input {
+  background: var(--surface);
+  box-shadow: 0 1px 0 #d8dbe3;
+}

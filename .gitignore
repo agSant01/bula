@@ -1,0 +1,11 @@
+/bin/
+/.verify/
+/.verify-ui/
+/dist/
+*.exe
+*.test
+*.out
+.DS_Store
+coverage.txt
+vendor/
+node_modules/

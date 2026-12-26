@@ -1,0 +1,6 @@
+@import url("../sealed-precision/theme.css");
+
+.brand-mark.is-img { width: 1.05rem; height: 1.05rem; }
+.gate-mark.is-img { width: 2.4rem; height: 2.4rem; }
+.gate::before,
+.gate::after { content: none; }

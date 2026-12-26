@@ -1,0 +1,44 @@
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../../shared/fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  --ground: #101114;
+  --surface: #1a1b21;
+  --ink: #f1f2f6;
+  --soft: #a4a8b3;
+  --line: #2c2e38;
+  --hover: #24262e;
+  --well: #262833;
+  --well-ink: #d8dbe3;
+  --brand: #eceef4;
+  --brand-hover: #ffffff;
+  --brand-ink: #eceef4;
+  --brand-on: #101114;
+  --ok: #5fd0a0;
+  --warn-ground: #3a3018;
+  --warn-ink: #f3d48a;
+  --meter: #eceef4;
+  --hatch-a: #24262e;
+  --hatch-b: #353844;
+  --mark-plate: #d12a4a;
+  --mark-glyph: #fff5f6;
+
+  --sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-s: 0.75rem;
+  --text-m: 0.8125rem;
+  --text-l: 0.9375rem;
+  --text-xl: 1.25rem;
+
+  --radius: 10px;
+  --radius-l: 16px;
+}
+
+.qr { box-shadow: 0 0 0 1px #2c2e38; }

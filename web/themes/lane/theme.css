@@ -1,0 +1,72 @@
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../../shared/fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --ground: #eef3ec;
+  --surface: #fbfcf8;
+  --ink: #1c241c;
+  --soft: #4d5c4f;
+  --line: #d4ddd4;
+  --hover: #e6eee6;
+  --well: #e6eee6;
+  --well-ink: #2f6a48;
+  --brand: #2f6a48;
+  --brand-hover: #25563a;
+  --brand-ink: #2f6a48;
+  --brand-on: #fbfcf8;
+  --ok: #2f6a48;
+  --warn-ground: #fff3d6;
+  --warn-ink: #5c3d00;
+  --meter: #2f6a48;
+  --hatch-a: #e6eee6;
+  --hatch-b: #e6eee6;
+  --mark-plate: #2f6a48;
+  --mark-glyph: #fbfcf8;
+
+  --sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-s: 0.75rem;
+  --text-m: 0.8125rem;
+  --text-l: 0.9375rem;
+  --text-xl: 1.1875rem;
+
+  --radius: 8px;
+  --radius-l: 10px;
+}
+
+.bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 -3px 0 #c5d9c8;
+}
+
+.handoff {
+  background:
+    linear-gradient(90deg, #2f6a48 0 0.35rem, transparent 0.35rem),
+    var(--surface);
+}
+
+.buckets {
+  position: relative;
+}
+
+.bucket-btn[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--brand) 9%, var(--surface));
+}
+
+.meter, .xfer-track { background: #e6eee6; }
+
+.secret { color: #1c241c; }
+
+.gate {
+  background:
+    linear-gradient(180deg, #dce8dc 0 0.4rem, transparent 0.4rem),
+    var(--ground);
+}

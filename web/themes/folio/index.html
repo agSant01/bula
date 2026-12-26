@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Folio · Bula theme examples</title>
+  <link rel="stylesheet" href="../_shared/examples.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5v-2A2 2 0 0 0 13.5 4.5H6.5A2 2 0 0 0 4.5 6.5v7A2 2 0 0 0 6.5 15.5h2"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 12 5 5 5-5"/><path d="M5 20h14"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v2.5A2.5 2.5 0 0 0 6.5 20h11A2.5 2.5 0 0 0 20 17.5V15"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="token" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="3.5"/><path d="M11.2 13.8 20.5 8.5V12"/><path d="M17 10.2v2.8"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18.5a4.5 4.5 0 0 1-.55-8.94 5.5 5.5 0 0 1 10.55 1.04A4 4 0 0 1 17 18.5Z"/></symbol>
+  <symbol id="wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5a12 12 0 0 1 16 0"/><path d="M6.5 13a8 8 0 0 1 11 0"/><path d="M9.5 16.2a4 4 0 0 1 5 0"/><path d="M12 19.5h.01"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2 2 0 0 0 5.5 5v14A2 2 0 0 0 7.5 21h9a2 2 0 0 0 2-2V8.5Z"/><path d="M14 3v5.5H21"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.7" cy="9.6" r="1.4"/><path d="m4.5 17 4-3.6 3 2.3 4.2-3.8 3.8 3.6"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17V7A2 2 0 0 1 5.5 5h3.3L11.3 7.5H18A2 2 0 0 1 20 9.5V17a2 2 0 0 1-2 2H5.5A2 2 0 0 1 3.5 17Z"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.5"/><path d="M12 16.3h.01"/></symbol>
+  <symbol id="computer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></symbol>
+  <symbol id="peer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="11" height="13" rx="1.8"/><rect x="11.5" y="3.5" width="10" height="11" rx="1.8"/></symbol>
+</svg>
+
+<nav class="ex-nav" aria-label="Example">
+  <a href="../index.html">All themes</a>
+  <strong>Folio</strong>
+  <a href="#start">Start</a>
+  <a href="#live-phone">Live · phone</a>
+  <a href="#live-token">Live · token</a>
+  <a href="#unlock-pin">Unlock · PIN</a>
+  <a href="#unlock-words">Unlock · words</a>
+  <span class="ex-note">Fake copy only. Not a real share.</span>
+</nav>
+
+<section class="ex-screen" id="start" aria-labelledby="label-start">
+  <p class="ex-label" id="label-start">Host · start screen</p>
+  <div class="ex-stage is-host">
+    <header class="bar">
+        <p class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+  <rect class="mark-plate" x="1" y="1" width="30" height="30" rx="5"/>
+  <path class="mark-glyph" d="M9 8.2h10.2L23 12.2v11.6H9Z"/>
+  <path class="mark-glyph" d="M19.2 8.2v4H23"/>
+</svg>Bula</p>
+        <nav class="tabs" aria-label="What to do">
+          <button type="button" aria-pressed="true">Send</button>
+          <button type="button" aria-pressed="false">Receive</button>
+        </nav>
+      </header>
+    <main class="page is-wide">
+      <h1>Share files from this computer</h1>
+      <p class="soft">Others can only download. You can add and remove files at any time.</p>
+
+      <div class="drop">
+        <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#upload"></use></svg></span>
+        <div>
+          <strong>Drop files here</strong>
+          <p class="soft small">Or choose files or a folder</p>
+        </div>
+        <button class="btn" type="button">Choose files</button>
+        <button class="btn" type="button">Choose a folder</button>
+      </div>
+
+      <div class="choices">
+        <fieldset>
+          <legend>Who can reach it</legend>
+          <label class="option">
+            <input type="radio" name="folio-reach" value="tunnel" checked>
+            <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#cloud"></use></svg></span>
+            <span><strong>Cloudflare</strong><small>Works from any network, through a Cloudflare tunnel.</small></span>
+          </label>
+          <label class="option">
+            <input type="radio" name="folio-reach" value="lan">
+            <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#wifi"></use></svg></span>
+            <span><strong>This Wi-Fi</strong><small>Same network only. Browsers warn about the certificate.</small></span>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>How they join</legend>
+          <label class="option">
+            <input type="radio" name="folio-mode" value="phone-join" checked>
+            <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#phone"></use></svg></span>
+            <span><strong>Phone join</strong><small>Scan a code or type six words, then enter a PIN.</small></span>
+          </label>
+          <label class="option">
+            <input type="radio" name="folio-mode" value="token-handoff">
+            <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#token"></use></svg></span>
+            <span><strong>Token handoff</strong><small>Send a long token, and its passphrase another way.</small></span>
+          </label>
+        </fieldset>
+      </div>
+
+      <button class="btn btn-main btn-big" type="button">Start sharing</button>
+    </main>
+  </div>
+</section>
+
+<section class="ex-screen" id="live-phone" aria-labelledby="label-live-phone">
+  <p class="ex-label" id="label-live-phone">Host · live share · Phone join · Cloudflare</p>
+  <div class="ex-stage is-host">
+    <header class="bar">
+        <p class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+  <rect class="mark-plate" x="1" y="1" width="30" height="30" rx="5"/>
+  <path class="mark-glyph" d="M9 8.2h10.2L23 12.2v11.6H9Z"/>
+  <path class="mark-glyph" d="M19.2 8.2v4H23"/>
+</svg>Bula</p>
+        <nav class="tabs" aria-label="What to do">
+          <button type="button" aria-pressed="true">Send</button>
+          <button type="button" aria-pressed="false">Receive</button>
+        </nav>
+        <p class="status" role="status">2 connected</p>
+        <button class="btn" type="button">Stop sharing</button>
+      </header>
+    <main class="live">
+      <section class="panel handoff" aria-label="Invite">
+        <img class="qr" src="../_shared/qr.svg" width="264" height="264" alt="Placeholder QR code. Not a real share.">
+        <p class="qr-caption small soft">Placeholder QR. Not a real share.</p>
+        <p class="soft small">Scan with any phone, on any network, then enter the PIN.</p>
+        <button class="btn btn-main" type="button"><svg class="icon" aria-hidden="true"><use href="#copy"></use></svg><span>Copy link</span></button>
+        <div>
+          <div class="secret-head">
+            <h2>PIN</h2>
+            <button class="btn btn-bare" type="button">New PIN</button>
+          </div>
+          <p class="secret">246810</p>
+          <p class="soft small">Example PIN. The link does not contain it.</p>
+        </div>
+      </section>
+
+      <section class="work">
+        <div class="xfer is-compact">
+          <p class="xfer-file">photos/holiday.jpg</p>
+          <p class="xfer-pct">62%</p>
+          <div class="xfer-track" aria-hidden="true"><span class="xfer-fill" style="width:62%"></span></div>
+          <p class="soft small">1.5 MB of 2.4 MB · example numbers</p>
+        </div>
+        <div data-buckets>
+          <div class="buckets" role="tablist" aria-label="Which computer">
+            <button class="bucket-btn" type="button" role="tab" data-bucket-btn="here" aria-pressed="true">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#computer"></use></svg></span>
+              <span><strong>This computer</strong><small>Sending 1.5 MB of 2.9 MB</small></span>
+            </button>
+            <button class="bucket-btn" type="button" role="tab" data-bucket-btn="there" aria-pressed="false">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#peer"></use></svg></span>
+              <span><strong>The other</strong><small>Receiving on the connected Bula</small></span>
+            </button>
+          </div>
+          <div data-bucket-panel="here">
+            <ul class="files">
+            <li class="file">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#file"></use></svg></span>
+              <div>
+                <p class="file-name">notes-draft.txt</p>
+                <p class="file-note">Sent · 12 KB</p>
+                <div class="meter" aria-hidden="true"><span style="width:100%"></span></div>
+              </div>
+            </li>
+            <li class="file">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#image"></use></svg></span>
+              <div>
+                <p class="file-name"><span class="file-dir">photos/</span>holiday.jpg</p>
+                <p class="file-note">Sending · 1.5 MB of 2.4 MB</p>
+                <div class="meter" aria-hidden="true"><span style="width:62%"></span></div>
+              </div>
+            </li>
+            <li class="file">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#file"></use></svg></span>
+              <div>
+                <p class="file-name">deck-outline.pdf</p>
+                <p class="file-note">Waiting · 480 KB</p>
+                <div class="meter" aria-hidden="true"><span style="width:0%"></span></div>
+              </div>
+            </li>
+          </ul>
+          </div>
+          <div data-bucket-panel="there" hidden>
+            <ul class="files">
+            <li class="file">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#file"></use></svg></span>
+              <div>
+                <p class="file-name">notes-draft.txt</p>
+                <p class="file-note">Received · 12 KB</p>
+                <div class="meter" aria-hidden="true"><span style="width:100%"></span></div>
+              </div>
+            </li>
+            <li class="file">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#image"></use></svg></span>
+              <div>
+                <p class="file-name"><span class="file-dir">photos/</span>holiday.jpg</p>
+                <p class="file-note">Receiving · 1.5 MB of 2.4 MB</p>
+                <div class="meter" aria-hidden="true"><span style="width:62%"></span></div>
+              </div>
+            </li>
+            <li class="file">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#file"></use></svg></span>
+              <div>
+                <p class="file-name">deck-outline.pdf</p>
+                <p class="file-note">Waiting on this computer · 480 KB</p>
+                <div class="meter" aria-hidden="true"><span style="width:0%"></span></div>
+              </div>
+            </li>
+          </ul>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>On another computer</h2>
+          <p class="soft small">Open this address in a browser or in Bula, then enter the words and the PIN.</p>
+          <div class="row">
+            <code>https://share.example.test/bula</code>
+            <button class="btn" type="button" aria-label="Copy address">Copy</button>
+          </div>
+          <div class="row">
+            <ol class="words">
+              <li>paper</li>
+              <li>kettle</li>
+              <li>willow</li>
+              <li>copper</li>
+              <li>harvest</li>
+              <li>nickel</li>
+            </ol>
+            <button class="btn" type="button" aria-label="Copy words">Copy</button>
+          </div>
+        </div>
+        <header class="list-head">
+          <div>
+            <h1>3 files</h1>
+            <p class="soft">2.9 MB</p>
+          </div>
+          <button class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="#plus"></use></svg>Add files</button>
+          <button class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="#folder"></use></svg>Add a folder</button>
+        </header>
+      </section>
+    </main>
+  </div>
+</section>
+
+<section class="ex-screen" id="live-token" aria-labelledby="label-live-token">
+  <p class="ex-label" id="label-live-token">Host · live share · Token handoff · This Wi-Fi</p>
+  <div class="ex-stage is-host">
+    <header class="bar">
+        <p class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+  <rect class="mark-plate" x="1" y="1" width="30" height="30" rx="5"/>
+  <path class="mark-glyph" d="M9 8.2h10.2L23 12.2v11.6H9Z"/>
+  <path class="mark-glyph" d="M19.2 8.2v4H23"/>
+</svg>Bula</p>
+        <nav class="tabs" aria-label="What to do">
+          <button type="button" aria-pressed="true">Send</button>
+          <button type="button" aria-pressed="false">Receive</button>
+        </nav>
+        <p class="status" role="status">2 connected</p>
+        <button class="btn" type="button">Stop sharing</button>
+      </header>
+    <main class="live">
+      <section class="panel handoff" aria-label="Invite">
+        <img class="qr" src="../_shared/qr.svg" width="264" height="264" alt="Placeholder QR code. Not a real share.">
+        <p class="qr-caption small soft">Placeholder QR. Not a real share.</p>
+        <p class="soft small">This Wi-Fi only. The phone must be on the same network. The browser will warn about the certificate.</p>
+        <button class="btn btn-main" type="button"><svg class="icon" aria-hidden="true"><use href="#copy"></use></svg><span>Copy link</span></button>
+        <div>
+          <div class="secret-head">
+            <h2>Passphrase</h2>
+            <button class="btn btn-bare" type="button">Copy</button>
+          </div>
+          <p class="secret is-long">cedar quilt meadow</p>
+          <p class="soft small">Example passphrase. Send it separately. It is not in the QR, the link, or the token.</p>
+        </div>
+      </section>
+
+      <section class="work">
+        <div class="notice" role="status">
+          <svg class="icon" aria-hidden="true"><use href="#alert"></use></svg>
+          <div>
+            <p>This share is only on this Wi-Fi.</p>
+            <p class="small">Hotel or guest networks often block the phone. Example address uses a documentation IP, not a real host.</p>
+          </div>
+        </div>
+        <div class="xfer is-compact">
+          <p class="xfer-file">photos/holiday.jpg</p>
+          <p class="xfer-pct">62%</p>
+          <div class="xfer-track" aria-hidden="true"><span class="xfer-fill" style="width:62%"></span></div>
+          <p class="soft small">1.5 MB of 2.4 MB · example numbers</p>
+        </div>
+        <div data-buckets>
+          <div class="buckets" role="tablist" aria-label="Which computer">
+            <button class="bucket-btn" type="button" role="tab" data-bucket-btn="here" aria-pressed="true">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#computer"></use></svg></span>
+              <span><strong>This computer</strong><small>Sending 1.5 MB of 2.9 MB</small></span>
+            </button>
+            <button class="bucket-btn" type="button" role="tab" data-bucket-btn="there" aria-pressed="false">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#peer"></use></svg></span>
+              <span><strong>The other</strong><small>Receiving on the connected Bula</small></span>
+            </button>
+          </div>
+          <div data-bucket-panel="here">
+            <ul class="files">
+            <li class="file">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#file"></use></svg></span>
+              <div>
+                <p class="file-name">notes-draft.txt</p>
+                <p class="file-note">Sent · 12 KB</p>
+                <div class="meter" aria-hidden="true"><span style="width:100%"></span></div>
+              </div>
+            </li>
+            <li class="file">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#image"></use></svg></span>
+              <div>
+                <p class="file-name"><span class="file-dir">photos/</span>holiday.jpg</p>
+                <p class="file-note">Sending · 1.5 MB of 2.4 MB</p>
+                <div class="meter" aria-hidden="true"><span style="width:62%"></span></div>
+              </div>
+            </li>
+            <li class="file">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#file"></use></svg></span>
+              <div>
+                <p class="file-name">deck-outline.pdf</p>
+                <p class="file-note">Waiting · 480 KB</p>
+                <div class="meter" aria-hidden="true"><span style="width:0%"></span></div>
+              </div>
+            </li>
+          </ul>
+          </div>
+          <div data-bucket-panel="there" hidden>
+            <ul class="files">
+            <li class="file">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#file"></use></svg></span>
+              <div>
+                <p class="file-name">notes-draft.txt</p>
+                <p class="file-note">Received · 12 KB</p>
+                <div class="meter" aria-hidden="true"><span style="width:100%"></span></div>
+              </div>
+            </li>
+            <li class="file">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#image"></use></svg></span>
+              <div>
+                <p class="file-name"><span class="file-dir">photos/</span>holiday.jpg</p>
+                <p class="file-note">Receiving · 1.5 MB of 2.4 MB</p>
+                <div class="meter" aria-hidden="true"><span style="width:62%"></span></div>
+              </div>
+            </li>
+            <li class="file">
+              <span class="icon-well"><svg class="icon" aria-hidden="true"><use href="#file"></use></svg></span>
+              <div>
+                <p class="file-name">deck-outline.pdf</p>
+                <p class="file-note">Waiting on this computer · 480 KB</p>
+                <div class="meter" aria-hidden="true"><span style="width:0%"></span></div>
+              </div>
+            </li>
+          </ul>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Token</h2>
+          <p class="soft small">Paste it in Bula under Receive, or carry it over as a file. It needs the passphrase to open anything.</p>
+          <div class="row"><code class="token">bulla1-example.not-a-real-token.aaabbbcccdddeeefff000111222333</code></div>
+          <div class="actions">
+            <button class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="#copy"></use></svg><span>Copy token</span></button>
+            <button class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="#download"></use></svg><span>Save to a file</span></button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</section>
+
+<section class="ex-screen" id="unlock-pin" aria-labelledby="label-unlock-pin">
+  <p class="ex-label" id="label-unlock-pin">Recipient · unlock · PIN after scanning</p>
+  <div class="ex-stage is-phone">
+    <header class="bar"><p class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+  <rect class="mark-plate" x="1" y="1" width="30" height="30" rx="5"/>
+  <path class="mark-glyph" d="M9 8.2h10.2L23 12.2v11.6H9Z"/>
+  <path class="mark-glyph" d="M19.2 8.2v4H23"/>
+</svg>Bula</p></header>
+    <main class="page gate">
+      <svg class="gate-mark" viewBox="0 0 32 32" aria-hidden="true">
+  <rect class="mark-plate" x="1" y="1" width="30" height="30" rx="5"/>
+  <path class="mark-glyph" d="M9 8.2h10.2L23 12.2v11.6H9Z"/>
+  <path class="mark-glyph" d="M19.2 8.2v4H23"/>
+</svg>
+      <h1>Open shared files</h1>
+      <p class="soft">Enter the PIN from the person who is sharing.</p>
+      <form class="form" action="#" method="get">
+        <div>
+          <label for="folio-pin">PIN</label>
+          <input id="folio-pin" class="code is-pin" type="text" inputmode="numeric" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="000000" value="246810">
+        </div>
+        <button class="btn btn-main btn-big" type="button">Open files</button>
+      </form>
+    </main>
+  </div>
+</section>
+
+<section class="ex-screen" id="unlock-words" aria-labelledby="label-unlock-words">
+  <p class="ex-label" id="label-unlock-words">Recipient · unlock · address opened by hand</p>
+  <div class="ex-stage is-phone">
+    <header class="bar"><p class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+  <rect class="mark-plate" x="1" y="1" width="30" height="30" rx="5"/>
+  <path class="mark-glyph" d="M9 8.2h10.2L23 12.2v11.6H9Z"/>
+  <path class="mark-glyph" d="M19.2 8.2v4H23"/>
+</svg>Bula</p></header>
+    <main class="page gate">
+      <svg class="gate-mark" viewBox="0 0 32 32" aria-hidden="true">
+  <rect class="mark-plate" x="1" y="1" width="30" height="30" rx="5"/>
+  <path class="mark-glyph" d="M9 8.2h10.2L23 12.2v11.6H9Z"/>
+  <path class="mark-glyph" d="M19.2 8.2v4H23"/>
+</svg>
+      <h1>Open shared files</h1>
+      <p class="soft">Enter the six words and the PIN from the sender’s window.</p>
+      <form class="form" action="#" method="get">
+        <div>
+          <label for="folio-words">Six words</label>
+          <input id="folio-words" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" value="paper kettle willow copper harvest nickel">
+        </div>
+        <div>
+          <label for="folio-pin2">PIN</label>
+          <input id="folio-pin2" class="code is-pin" type="text" inputmode="numeric" autocomplete="off" autocapitalize="none" spellcheck="false" value="246810">
+        </div>
+        <button class="btn btn-main btn-big" type="button">Open files</button>
+      </form>
+    </main>
+  </div>
+</section>
+
+<script src="../_shared/examples.js"></script>
+</body>
+</html>

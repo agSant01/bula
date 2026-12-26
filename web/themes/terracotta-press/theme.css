@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light;
+
+  --ground: #F2ECE4;
+  --surface: #faf6f0;
+  --ink: #2B2623;
+  --soft: #6a615a;
+  --line: #d9cfc4;
+  --hover: #ebe3d8;
+  --well: #ebe3d8;
+  --well-ink: #B84A39;
+  --brand: #B84A39;
+  --brand-hover: #9e3e30;
+  --brand-ink: #B84A39;
+  --brand-on: #F2ECE4;
+  --ok: #1A3A2E;
+  --warn-ground: #ead7c0;
+  --warn-ink: #2B2623;
+  --meter: #B84A39;
+  --hatch-a: #ebe3d8;
+  --hatch-b: #ebe3d8;
+  --mark-plate: #B84A39;
+  --mark-glyph: #F2ECE4;
+
+  --display: "Iowan Old Style", Palatino, "Palatino Linotype", "Times New Roman", serif;
+  --sans: "Avenir Next", "Century Gothic", Futura, ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-s: 0.75rem;
+  --text-m: 0.8125rem;
+  --text-l: 0.9375rem;
+  --text-xl: 1.3125rem;
+
+  --radius: 10px;
+  --radius-l: 14px;
+}
+
+body { font-family: var(--sans); }
+
+h1, h2, .brand {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.bar {
+  background: #2B2623;
+  color: #F2ECE4;
+  border-bottom: none;
+}
+
+.bar .brand { color: #F2ECE4; }
+
+.bar .status { color: rgb(242 236 228 / 0.78); }
+
+.bar .btn {
+  border-color: rgb(242 236 228 / 0.35);
+  background: transparent;
+  color: #F2ECE4;
+}
+
+.bar .btn:hover:enabled { background: rgb(242 236 228 / 0.1); }
+
+.tabs { background: rgb(242 236 228 / 0.12); }
+
+.tabs button { color: rgb(242 236 228 / 0.7); }
+
+.tabs button:hover { color: #F2ECE4; }
+
+.tabs [aria-pressed="true"] {
+  background: #F2ECE4;
+  color: #2B2623;
+  box-shadow: none;
+}
+
+.drop {
+  border-style: solid;
+  background: var(--surface);
+}
+
+.option:has(:checked),
+.bucket-btn[aria-pressed="true"] {
+  border-color: #B84A39;
+  background: #f6ece6;
+}
+
+.meter, .xfer-track { background: #ebe3d8; }
+
+.secret { color: #2B2623; font-family: var(--mono); }
+
+.gate {
+  background: #F2ECE4;
+}
+
+.gate h1 { font-family: var(--display); }

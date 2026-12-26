@@ -1,0 +1,72 @@
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../../shared/fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --wax: #9a1830;
+  --ground: #f6f0e8;
+  --surface: #fffaf3;
+  --ink: #271416;
+  --soft: #6a4a4e;
+  --line: #e6d4d0;
+  --hover: #f1e4de;
+  --well: #f3e4df;
+  --well-ink: #9a1830;
+  --brand: #9a1830;
+  --brand-hover: #7f1328;
+  --brand-ink: #9a1830;
+  --brand-on: #fffaf3;
+  --ok: #1f6b45;
+  --warn-ground: #f4e3c2;
+  --warn-ink: #5c3d00;
+  --meter: #9a1830;
+  --hatch-a: #f1e4de;
+  --hatch-b: #e0cdc8;
+  --mark-plate: #9a1830;
+  --mark-glyph: #fffaf3;
+
+  --sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-s: 0.75rem;
+  --text-m: 0.8125rem;
+  --text-l: 0.9375rem;
+  --text-xl: 1.25rem;
+
+  --radius: 8px;
+  --radius-l: 12px;
+}
+
+.ex-stage.is-host { border-top: 4px solid var(--wax); }
+
+.secret { color: var(--wax); }
+
+.gate.is-wax {
+  min-height: 48rem;
+  background: var(--wax);
+  color: #fffaf3;
+}
+
+.gate.is-wax .soft { color: rgb(255 250 243 / 0.82); }
+
+.gate.is-wax .form input {
+  background: #fffaf3;
+  color: #271416;
+  border-color: transparent;
+}
+
+.gate.is-wax .btn-main {
+  background: #fffaf3;
+  color: var(--wax);
+}
+
+.gate.is-wax .btn-main:hover:enabled { background: #f1e4de; }
+
+.gate.is-wax .gate-mark { color: var(--wax); }
+.gate.is-wax .mark-plate { fill: #fffaf3; }
+.gate.is-wax :focus-visible { outline-color: #f6d58c; }

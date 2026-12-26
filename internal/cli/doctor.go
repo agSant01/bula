@@ -1,0 +1,53 @@
+package cli
+
+import (
+	"fmt"
+
+	"github.com/spf13/cobra"
+
+	"github.com/gsantiago/bulla/internal/auth"
+	bcrypto "github.com/gsantiago/bulla/internal/crypto"
+)
+
+func newDoctorCmd(opts *options) *cobra.Command {
+	return &cobra.Command{
+		Use:   "doctor",
+		Short: "Report FIPS, TLS policy, and resolved config paths",
+		Args:  noArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			paths, cfg, err := loadRuntime(opts)
+			if err != nil {
+				return err
+			}
+			st := bcrypto.Current()
+			fmt.Printf("fips.enabled: %v\n", st.Enabled)
+			fmt.Printf("fips.module: %s\n", st.Version)
+			fmt.Println("tls.min: 1.3")
+			fmt.Println("tls.max: 1.3")
+			fmt.Println("tls.cipher: TLS_AES_256_GCM_SHA384")
+			fmt.Println("p2p.kex: MLKEM1024")
+			fmt.Println("p2p.auth: MLDSA87")
+			fmt.Println("browser.kex: MLKEM1024, SecP384r1MLKEM1024, X25519MLKEM768")
+			fmt.Println("profile.p2p: TLS1.3 MLKEM1024 MLDSA87 AES_256_GCM_SHA384")
+			fmt.Println("profile.browser: TLS1.3 hybrid-PQC AES_256_GCM_SHA384")
+			id, err := auth.LoadOrCreateInstance(paths.Data)
+			if err != nil {
+				return err
+			}
+			fmt.Printf("instance.id: %s\n", id)
+			fmt.Printf("config.source: %s\n", paths.Source)
+			fmt.Printf("config.dir: %s\n", paths.Config)
+			fmt.Printf("config.file: %s\n", paths.ConfigFile())
+			fmt.Printf("tunnel.ingress: %s\n", paths.TunnelYAML())
+			fmt.Printf("data.dir: %s\n", paths.Data)
+			fmt.Printf("state.dir: %s\n", paths.State)
+			fmt.Printf("cache.dir: %s\n", paths.Cache)
+			fmt.Printf("runtime.dir: %s\n", paths.Runtime)
+			fmt.Printf("mode: %s\n", cfg.Mode)
+			fmt.Printf("provider: %s\n", cfg.Provider)
+			fmt.Printf("network.port: %d\n", cfg.Network.Port)
+			fmt.Printf("network.interface: %s\n", cfg.Network.Interface)
+			return nil
+		},
+	}
+}

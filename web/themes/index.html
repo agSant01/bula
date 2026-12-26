@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bula theme examples</title>
+  <style>
+    @font-face {
+      font-family: "Schibsted Grotesk";
+      src: url("../shared/fonts/schibsted-grotesk.woff2") format("woff2");
+      font-weight: 400 900;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; }
+    body {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 4rem;
+      color: #1c1b19;
+      background: #f4f3ef;
+      font: 400 1rem/1.5 "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+    }
+    h1 { margin: 0; font-size: 1.75rem; font-weight: 650; letter-spacing: -0.02em; }
+    .lede { margin: 0.5rem 0 2rem; color: #5f5c56; }
+    .note { margin: 0 0 1.5rem; color: #5f5c56; font-size: 0.8125rem; }
+    h2.group { margin: 1.75rem 0 0.75rem; font-size: 0.75rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: #5f5c56; }
+    ol { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+    a.card {
+      display: grid;
+      grid-template-columns: 4.5rem 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      padding: 1rem 1.15rem;
+      border: 1px solid #e2dfd8;
+      border-radius: 12px;
+      background: #fffcf8;
+      color: inherit;
+      text-decoration: none;
+    }
+    a.card:hover { background: #ece9e3; }
+    a.card.is-lead { border-color: #7A1A1A; box-shadow: inset 3px 0 0 #7A1A1A; }
+    a.card:focus-visible { outline: 2px solid #1c1b19; outline-offset: 2px; }
+    .swatch { width: 4.5rem; height: 4.5rem; border-radius: 8px; }
+    .quiet-light { background: #f3f1ea; box-shadow: inset 0 0 0 1px #ddd8ce; }
+    .quiet-dark { background: #101114; }
+    .restrained-red { background: #9a1830; }
+    .high-contrast { background: repeating-linear-gradient(90deg, #000 0 50%, #fff 50% 100%); box-shadow: inset 0 0 0 2px #000; }
+    .high-contrast-red { background: linear-gradient(135deg, #0b0b0b 55%, #e1243a 55%); }
+    .slate { background: linear-gradient(135deg, #eef0f4 55%, #3d5aee 55%); }
+    .lane { background: linear-gradient(90deg, #2f6a48 0 18%, #f1f4ef 18% 82%, #2f6a48 82%); }
+    .folio { background: linear-gradient(180deg, #1e3a5f 0 38%, #c45c26 38% 46%, #f3eee6 46%); }
+    .sealed { background: radial-gradient(circle at 50% 50%, #7A1A1A 0 18%, #8E949E 18% 42%, #111315 42%); }
+    .hex { background: #111315; clip-path: polygon(50% 6%, 93% 28%, 93% 72%, 50% 94%, 7% 72%, 7% 28%); box-shadow: inset 0 0 0 2px #8E949E; }
+    .locket { background: linear-gradient(90deg, #8E949E 0 46%, #7A1A1A 46% 54%, #3a3f45 54%); border-radius: 999px; }
+    .monolith { background: linear-gradient(180deg, #8E949E 0 18%, #111315 18% 62%, #7A1A1A 62% 78%, #111315 78%); border-radius: 8px; }
+    .signet { background: #1C2D3E; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #1C2D3E; }
+    .pendant { background: linear-gradient(180deg, #B0B7C0 0 28%, #1A3A2E 28% 36%, #F7F7F5 36%); }
+    .press { background: radial-gradient(circle at 50% 50%, #F2ECE4 0 22%, #B84A39 22% 70%, #2B2623 70%); }
+    h2 { margin: 0; font-size: 1.125rem; font-weight: 650; }
+    p { margin: 0.2rem 0 0; color: #5f5c56; font-size: 0.9375rem; }
+    .go { color: #1c1b19; font-weight: 550; }
+  </style>
+</head>
+<body>
+  <h1>Bula theme examples</h1>
+  <p class="lede">Static screens for annotation. Not the live app.</p>
+  <p class="note">Copy is fake: example PIN 246810, example words, example.test URLs. QR codes are placeholders and do not open a share. Live screens include example progress and two toggleable buckets (this computer / the other). Live app is unchanged until Gabriel says so.</p>
+
+  <h2 class="group">Lead look</h2>
+  <ol>
+    <li>
+      <a class="card is-lead" href="monolith-signet/index.html">
+        <span class="swatch monolith" aria-hidden="true"></span>
+        <span>
+          <h2>Monolith signet</h2>
+          <p>Current direction. One-piece plate, bail, titanium ring, dark-red chevron. Intact on share, open keyway on unlock. Bula.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+  </ol>
+
+  <h2 class="group">Classic</h2>
+  <ol>
+    <li>
+      <a class="card" href="quiet-light/index.html">
+        <span class="swatch quiet-light" aria-hidden="true"></span>
+        <span>
+          <h2>Quiet light</h2>
+          <p>Warm paper, charcoal actions. Red only on the mark. Smaller chrome.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="quiet-dark/index.html">
+        <span class="swatch quiet-dark" aria-hidden="true"></span>
+        <span>
+          <h2>Quiet dark</h2>
+          <p>Same layout at night. Light actions on charcoal.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="restrained-red/index.html">
+        <span class="swatch restrained-red" aria-hidden="true"></span>
+        <span>
+          <h2>Restrained red</h2>
+          <p>Cream sheet, wax red as a still unlock field. No hanging seal.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+  </ol>
+
+  <h2 class="group">High contrast</h2>
+  <ol>
+    <li>
+      <a class="card" href="high-contrast/index.html">
+        <span class="swatch high-contrast" aria-hidden="true"></span>
+        <span>
+          <h2>High contrast</h2>
+          <p>System type, black and white. Follows light or dark.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="high-contrast-red/index.html">
+        <span class="swatch high-contrast-red" aria-hidden="true"></span>
+        <span>
+          <h2>High contrast red</h2>
+          <p>Dark sheet, wax red actions. Bula bar and two-column live.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+  </ol>
+
+  <h2 class="group">Mark variants</h2>
+  <ol>
+    <li>
+      <a class="card" href="marks/index.html">
+        <span class="swatch sealed" aria-hidden="true"></span>
+        <span>
+          <h2>Mark sheet</h2>
+          <p>Monolith first, then sealed precision, hex, and locket. Intact and open.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="sealed-precision/index.html">
+        <span class="swatch sealed" aria-hidden="true"></span>
+        <span>
+          <h2>Sealed precision</h2>
+          <p>Titanium enclosure, seam, and imprint. Dark red core. Intact on share, broken on unlock. Not hanging wax.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="hex-signet/index.html">
+        <span class="swatch hex" aria-hidden="true"></span>
+        <span>
+          <h2>Hex signet</h2>
+          <p>One-piece hex housing, titanium corner brackets, dark-red bar. No halves.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="hinged-locket/index.html">
+        <span class="swatch locket" aria-hidden="true"></span>
+        <span>
+          <h2>Hinged locket</h2>
+          <p>Horizontal capsule, straight mechanical seam, dark-red clasp.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+  </ol>
+
+  <h2 class="group">Other modern</h2>
+  <ol>
+    <li>
+      <a class="card" href="architectural-signet/index.html">
+        <span class="swatch signet" aria-hidden="true"></span>
+        <span>
+          <h2>Architectural signet</h2>
+          <p>Monoline circular stamp with one chamfered notch. Deep slate blue, cool steel, crisp white. Tabular numerals.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="pendant-node/index.html">
+        <span class="swatch pendant" aria-hidden="true"></span>
+        <span>
+          <h2>Continuous pendant</h2>
+          <p>Circle with a rounded-square loop. Anodized silver, forest green, warm off-white. Hardware-forward.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="terracotta-press/index.html">
+        <span class="swatch press" aria-hidden="true"></span>
+        <span>
+          <h2>Terracotta press</h2>
+          <p>Softened squircle with an indented center. Matte terracotta, raw linen, espresso. Serif headings, geometric body.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="slate/index.html">
+        <span class="swatch slate" aria-hidden="true"></span>
+        <span>
+          <h2>Slate</h2>
+          <p>A desk tool. Cool gray, indigo actions, letter mark.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="lane/index.html">
+        <span class="swatch lane" aria-hidden="true"></span>
+        <span>
+          <h2>Lane</h2>
+          <p>Two machines on a path. Sage, two-node mark. Not a seal.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="folio/index.html">
+        <span class="swatch folio" aria-hidden="true"></span>
+        <span>
+          <h2>Folio</h2>
+          <p>A document set. Ink-navy bar, page-fold mark, terracotta meters.</p>
+        </span>
+        <span class="go">Open</span>
+      </a>
+    </li>
+  </ol>
+</body>
+</html>

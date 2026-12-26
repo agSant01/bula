@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bula</title>
+  <link rel="icon" href="/shared/mark-plate.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/app.css">
+</head>
+<body data-file-drop-target>
+  <div id="load-bar" class="load-bar" hidden></div>
+  <header class="bar">
+    <p class="brand"><img src="/shared/mark-plate.svg" alt="">Bula</p>
+    <nav id="tabs" class="tabs" aria-label="What to do">
+      <button id="tab-send" type="button" aria-pressed="true">Send<span id="sending" class="dot" hidden><span class="sr-only">, sharing now</span></span></button>
+      <button id="tab-receive" type="button" aria-pressed="false">Receive<span id="receiving" class="dot" hidden><span class="sr-only">, connected</span></span></button>
+    </nav>
+    <p class="instance"><span class="soft small">This computer</span><code id="instance"></code></p>
+    <p id="connected" class="status" role="status" hidden></p>
+    <button id="stop" class="btn" type="button" hidden>Stop sharing</button>
+    <button id="tab-settings" class="btn btn-bare btn-icon" type="button" aria-pressed="false" title="Settings" aria-label="Settings">
+      <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#settings"></use></svg>
+    </button>
+  </header>
+
+  <main id="idle" class="page">
+    <h1>Share files from this computer</h1>
+    <p class="soft">Others can only download. You can add and remove files at any time.</p>
+
+    <div class="drop">
+      <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#upload"></use></svg>
+      <div>
+        <strong id="picked-title"></strong>
+        <p id="picked-names" class="soft small"></p>
+      </div>
+      <button id="clear-picked" class="btn btn-bare" type="button" hidden>Clear</button>
+      <button id="pick-files" class="btn" type="button">Choose files</button>
+      <button id="pick-folder" class="btn" type="button">Choose a folder</button>
+    </div>
+
+    <div id="idle-choices" class="choices" hidden>
+      <div>
+        <p class="choices-legend">Who can reach it</p>
+        <div id="idle-provider" class="option">
+          <svg class="icon" aria-hidden="true"><use id="idle-provider-icon" href="/shared/sprite.svg#cloud"></use></svg>
+          <span>
+            <strong id="idle-provider-name">cloudflared</strong>
+            <span id="idle-provider-dot" data-reach-dot="cloudflare" class="dot-ok" hidden><span class="sr-only">, reachable</span></span>
+            <small id="idle-provider-blurb">Works from any network.</small>
+          </span>
+        </div>
+        <button id="change-provider" class="btn" type="button">Change Provider →</button>
+      </div>
+      <fieldset id="idle-join">
+        <legend>How they join</legend>
+        <label class="option" data-join="words">
+          <input type="radio" name="mode" value="phone-join" checked>
+          <svg class="icon" aria-hidden="true"><use data-join-icon href="/shared/sprite.svg#phone"></use></svg>
+          <span><strong data-join-title>Phone join</strong><small data-join-blurb>Scan a code or type six words, then enter a PIN.</small></span>
+        </label>
+        <label class="option" data-join="token">
+          <input type="radio" name="mode" value="token-handoff">
+          <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#token"></use></svg>
+          <span><strong>Token handoff</strong><small data-join-blurb>Send a long token, and its passphrase another way.</small></span>
+        </label>
+      </fieldset>
+      <p id="idle-wormhole-join" hidden>
+        <span class="choices-legend">How they join</span>
+        Words and PIN. The other computer must run Bula and enter the six words and the PIN. No phone, no public address.
+      </p>
+    </div>
+
+    <fieldset id="idle-cf-mode" class="tunnel-mode" hidden>
+      <legend>cloudflared address</legend>
+      <label class="option">
+        <input type="radio" name="idle-cf-mode" value="quick" checked>
+        <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#cloud"></use></svg>
+        <span><strong>trycloudflare</strong><small>A new address each time. No login.</small></span>
+      </label>
+      <label class="option">
+        <input type="radio" name="idle-cf-mode" value="named">
+        <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#cloud"></use></svg>
+        <span><strong>Named tunnel</strong><small>The same hostname each time. Needs cloudflared to be logged in.</small></span>
+      </label>
+    </fieldset>
+
+    <div id="cf-login" class="notice" hidden>
+      <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#alert"></use></svg>
+      <div>
+        <p id="cf-login-text">cloudflared is not logged in. A named tunnel needs that.</p>
+        <div class="actions">
+          <button id="login-cf" class="btn" type="button">Log in</button>
+          <button id="use-quick" class="btn" type="button">Use trycloudflare</button>
+          <button id="open-settings" class="btn btn-bare" type="button">Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <button id="start" class="btn btn-main btn-big" type="button">Start sharing</button>
+    <p id="idle-error" class="toast error" role="alert"></p>
+  </main>
+
+  <main id="live" class="live" hidden>
+    <section class="panel handoff" aria-label="Invite">
+      <img id="qr" class="qr" alt="QR code for this share" data-phone-reach>
+      <p id="reach" class="soft small"></p>
+      <button class="btn btn-main" type="button" data-copy="link" data-phone-reach><svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#copy"></use></svg><span>Copy link</span></button>
+      <div data-mode="phone-join">
+        <div class="secret-head">
+          <h2>PIN</h2>
+          <button id="new-pin" class="btn btn-bare" type="button">New PIN</button>
+        </div>
+        <p id="pin" class="secret"></p>
+        <p id="pin-note" class="soft small">The link doesn't contain the PIN.</p>
+      </div>
+      <div data-mode="token-handoff">
+        <div class="secret-head">
+          <h2>Passphrase</h2>
+          <button class="btn btn-bare" type="button" data-copy="passphrase"><span>Copy</span></button>
+        </div>
+        <p id="passphrase" class="secret is-long"></p>
+        <p id="passphrase-note" class="soft small">Send this separately, for example in a call. It is not in the QR code, the link, or the token.</p>
+      </div>
+    </section>
+
+    <section class="work">
+      <p id="live-error" class="notice" role="alert" hidden></p>
+      <p id="locked" class="notice" role="alert" hidden>Someone who has the words entered 10 wrong PINs, so nobody new can join. Make a new PIN to let people in again.</p>
+
+      <div class="panel" data-mode="phone-join">
+        <h2>On another computer</h2>
+        <p id="other-computer" class="soft small">Open this address in a browser or in Bula, then enter the words and the PIN.</p>
+        <div class="row" data-phone-reach>
+          <code id="address"></code>
+          <button class="btn" type="button" data-copy="address" aria-label="Copy address"><span>Copy</span></button>
+        </div>
+        <div class="row">
+          <ol id="words" class="words"></ol>
+          <button class="btn" type="button" data-copy="words" aria-label="Copy words"><span>Copy</span></button>
+        </div>
+      </div>
+
+      <div class="panel" data-mode="token-handoff">
+        <h2>Token</h2>
+        <p id="token-note" class="soft small">Paste it in Bula under Receive, or carry it over as a file. It needs the passphrase to open anything.</p>
+        <code id="token" class="token"></code>
+        <div class="actions">
+          <button class="btn" type="button" data-copy="token"><svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#copy"></use></svg><span>Copy token</span></button>
+          <button id="save-token" class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#download"></use></svg><span>Save to a file</span></button>
+        </div>
+      </div>
+
+      <div id="devices-panel" class="panel" hidden>
+        <h2>Connected devices</h2>
+        <p class="soft small">ID, address, and how long they have been connected. Disconnect one without stopping the share.</p>
+        <ul id="devices" class="devices"></ul>
+      </div>
+
+      <header class="list-head">
+        <div class="titles">
+          <h1 id="live-title" tabindex="-1"></h1>
+          <p id="live-size" class="soft"></p>
+        </div>
+        <div class="buttons">
+          <button id="add-files" class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#plus"></use></svg>Add files</button>
+          <button id="add-folder" class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#folder"></use></svg>Add a folder</button>
+        </div>
+      </header>
+      <p id="empty" class="empty">Drop files anywhere in this window. They appear on connected devices right away.</p>
+      <ul id="live-files" class="files"></ul>
+    </section>
+
+    <div class="panel chat">
+      <header class="chat-head">
+        <h2>Chat</h2>
+        <p id="host-chat-hint" class="soft small">Each connected person has a private thread with you.</p>
+      </header>
+      <div id="host-chat-peers" class="chat-peers" hidden></div>
+      <p id="host-chat-empty" class="chat-empty">Chat starts when someone connects. Each person has a private thread with you.</p>
+      <ul id="host-chat" class="chat-log" aria-live="polite" hidden></ul>
+      <form id="host-chat-form" class="chat-form" hidden>
+        <label class="sr-only" for="host-chat-input">Message</label>
+        <textarea id="host-chat-input" rows="1" maxlength="2000" autocomplete="off" placeholder="Write a message"></textarea>
+        <button class="btn" type="submit">Send</button>
+        <p id="host-chat-error" class="error" role="alert"></p>
+      </form>
+    </div>
+  </main>
+
+  <main id="join" class="gate" hidden>
+    <div class="signet"><img src="/shared/mark-plate.svg" alt=""><p class="state-note">Sealed</p></div>
+    <h1>Receive from another Bula</h1>
+    <p class="soft">Enter what the sender's window shows.</p>
+    <form id="join-form" class="form" novalidate>
+      <div>
+        <label for="join-place">Address or token</label>
+        <textarea id="join-place" rows="2" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Leave blank for Magic Wormhole"></textarea>
+        <p class="soft small">Magic Wormhole: leave this blank, then enter the six words and the PIN. No public address.</p>
+        <button id="open-token" class="btn btn-bare small" type="button">Open a token file</button>
+      </div>
+      <div id="join-words-field">
+        <label for="join-words">Six words</label>
+        <input id="join-words" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="In order, with spaces">
+      </div>
+      <div>
+        <label id="join-code-label" for="join-code">PIN</label>
+        <input id="join-code" class="code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <p id="join-error" class="error" role="alert"></p>
+      <button id="join-btn" class="btn btn-main btn-big" type="submit">Connect</button>
+    </form>
+  </main>
+
+  <main id="sheet" class="files-page" hidden>
+    <p id="offline" class="notice" role="status" hidden>Connection lost. Trying again…</p>
+    <header class="list-head">
+      <div class="signet"><img src="/shared/mark-plate-open.svg" alt="Unlocked"></div>
+      <div class="titles">
+        <h1 id="files-title" tabindex="-1"></h1>
+        <p id="files-size" class="soft"></p>
+        <p id="files-news" class="sr-only" role="status"></p>
+      </div>
+      <button id="download-all" class="btn btn-main" type="button" hidden><svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#download"></use></svg>Download all</button>
+    </header>
+    <div class="panel">
+      <div class="row">
+        <p><span class="soft small">This device's ID</span><br><code id="device"></code> <span id="join-device-meta" class="soft small"></span></p>
+        <button id="sign-off" class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#sign-off"></use></svg>Sign off</button>
+      </div>
+      <p><span class="soft small">Sender</span><br><code id="join-sender"></code></p>
+      <div class="row">
+        <p><span class="soft small">Save in</span><br><code id="folder"></code></p>
+        <button id="pick-out" class="btn" type="button">Change</button>
+      </div>
+      <label class="check"><input id="auto-save" type="checkbox"> Download new files as they are added</label>
+    </div>
+    <ul id="file-list" class="files"></ul>
+    <div class="panel chat">
+      <header class="chat-head">
+        <h2>Chat</h2>
+        <p class="soft small">Private with the sender. Nobody else on this share can see this.</p>
+      </header>
+      <p id="join-chat-empty" class="chat-empty">No messages yet. Write to the sender here.</p>
+      <ul id="join-chat" class="chat-log" aria-live="polite" hidden></ul>
+      <form id="join-chat-form" class="chat-form">
+        <label class="sr-only" for="join-chat-input">Message</label>
+        <textarea id="join-chat-input" rows="1" maxlength="2000" autocomplete="off" placeholder="Write a message"></textarea>
+        <button class="btn" type="submit">Send</button>
+        <p id="join-chat-error" class="error" role="alert"></p>
+      </form>
+    </div>
+    <p id="route" class="soft small"></p>
+  </main>
+
+  <main id="settings" class="page settings-page" hidden>
+    <h1>Settings</h1>
+    <p class="soft">These are the same values as in the config file. You don't need to edit the file.</p>
+
+    <div class="settings-split">
+      <nav class="settings-nav" aria-label="Settings">
+        <button type="button" data-pane="cloudflare" data-provider="cloudflare" aria-pressed="true">
+          <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#cloud"></use></svg>
+          <span>cloudflared<span data-reach-dot="cloudflare" class="dot-ok" hidden></span></span>
+          <span class="is-default">Default</span>
+        </button>
+        <button type="button" data-pane="p2p" data-provider="p2p" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#wifi"></use></svg>
+          <span>P2P<span data-reach-dot="p2p" class="dot-ok" hidden></span></span>
+          <span class="is-default" hidden>Default</span>
+        </button>
+        <button type="button" data-pane="wormhole" data-provider="wormhole" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#splice"></use></svg>
+          <span>Magic Wormhole<span data-reach-dot="wormhole" class="dot-ok" hidden></span></span>
+          <span class="is-default" hidden>Default</span>
+        </button>
+        <button type="button" data-pane="ngrok" data-provider="ngrok" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#ngrok"></use></svg>
+          <span>ngrok<span data-reach-dot="ngrok" class="dot-ok" hidden></span></span>
+          <span class="is-default" hidden>Default</span>
+        </button>
+        <button type="button" class="settings-more" data-pane="network" aria-pressed="false">Network</button>
+        <button type="button" class="settings-link" data-pane="join" aria-pressed="false">Join</button>
+      </nav>
+
+      <div class="settings-body">
+        <section data-settings="cloudflare">
+          <p class="provider-status" hidden>
+            <button type="button" class="btn" data-use-provider="cloudflare">Use as default</button>
+          </p>
+          <div class="reach-test">
+            <button type="button" class="btn" data-test-reach="cloudflare">Test reachability</button>
+            <p class="soft small reach-detail" data-reach-detail="cloudflare"></p>
+          </div>
+          <fieldset class="tunnel-mode">
+            <legend>cloudflared address</legend>
+            <label class="option">
+              <input type="radio" name="cf-mode" value="quick" checked>
+              <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#cloud"></use></svg>
+              <span><strong>trycloudflare</strong><small>A new address each time. No Cloudflare login.</small></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="cf-mode" value="named">
+              <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#cloud"></use></svg>
+              <span><strong>Named tunnel</strong><small>The same hostname each time. The domain must be in your Cloudflare account.</small></span>
+            </label>
+          </fieldset>
+
+          <form id="settings-form" class="form" novalidate>
+            <div id="named-fields" hidden>
+              <div>
+                <label for="cf-hostname">Hostname</label>
+                <input id="cf-hostname" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="share.example.com">
+              </div>
+              <div>
+                <label for="cf-name">Tunnel name</label>
+                <input id="cf-name" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+              </div>
+            </div>
+            <div>
+              <label for="cf-binary">cloudflared binary</label>
+              <input id="cf-binary" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+              <p class="soft small">Leave as cloudflared unless it is installed under another name.</p>
+            </div>
+          </form>
+
+          <div id="cf-account" class="panel">
+            <h2>cloudflared login</h2>
+            <p id="cf-account-text" class="soft small"></p>
+            <div class="actions">
+              <button id="settings-login" class="btn" type="button">Log in</button>
+            </div>
+          </div>
+        </section>
+
+        <section data-settings="p2p" hidden>
+          <h2>P2P</h2>
+          <p class="soft">Direct Bula-to-Bula. Browsers stay on this Wi-Fi. No extra settings yet.</p>
+          <p class="provider-status">
+            <button type="button" class="btn" data-use-provider="p2p">Use as default</button>
+          </p>
+          <div class="reach-test">
+            <button type="button" class="btn" data-test-reach="p2p">Test reachability</button>
+            <p class="soft small reach-detail" data-reach-detail="p2p"></p>
+          </div>
+        </section>
+
+        <section data-settings="wormhole" hidden>
+          <h2>Magic Wormhole (Bula to Bula)</h2>
+          <p class="soft">Two native Bula processes, one peer, live files. The other computer must run Bula, not a phone browser. Phones still need cloudflared, ngrok, or this Wi-Fi.</p>
+          <form class="form" novalidate>
+            <div>
+              <label for="wh-helper">Transit helper</label>
+              <input id="wh-helper" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="tcp:transit.magic-wormhole.io:4001">
+              <p class="soft small">Default is Brian Warner's volunteer helper. Product bulk on it is against the operator's intent. Self-host magic-wormhole-transit-relay for real use. The path to :4001 is plaintext TCP; the relay sees IPs, sizes, and timing. Bula TLS and file encryption start after the splice.</p>
+            </div>
+          </form>
+          <p class="provider-status">
+            <button type="button" class="btn" data-use-provider="wormhole">Use as default</button>
+          </p>
+          <div class="reach-test">
+            <button type="button" class="btn" data-test-reach="wormhole">Test reachability</button>
+            <p class="soft small reach-detail" data-reach-detail="wormhole"></p>
+          </div>
+        </section>
+
+        <section data-settings="ngrok" hidden>
+          <h2>ngrok</h2>
+          <p class="soft">Publishes the share through <strong>your</strong> ngrok account and binary. Bula does not provide ngrok and does not hide that it is ngrok. Log in with the ngrok CLI first.</p>
+          <form class="form" novalidate>
+            <div>
+              <label for="ngrok-binary">ngrok binary</label>
+              <input id="ngrok-binary" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ngrok">
+            </div>
+            <div>
+              <label for="ngrok-domain">Domain</label>
+              <input id="ngrok-domain" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="optional reserved domain">
+              <p class="soft small">Leave blank for the domain ngrok assigns. Default <code>ngrok http</code> terminates TLS in ngrok's cloud: they can see the PIN and paths. File contents stay mnemonic-encrypted. Same trust class as Cloudflare public hostnames.</p>
+            </div>
+          </form>
+          <p class="provider-status">
+            <button type="button" class="btn" data-use-provider="ngrok">Use as default</button>
+          </p>
+          <div class="reach-test">
+            <button type="button" class="btn" data-test-reach="ngrok">Test reachability</button>
+            <p class="soft small reach-detail" data-reach-detail="ngrok"></p>
+          </div>
+        </section>
+
+        <section data-settings="network" hidden>
+          <form class="form" novalidate>
+            <div>
+              <label for="net-port">Port</label>
+              <input id="net-port" type="number" min="0" max="65535" inputmode="numeric" placeholder="0">
+              <p class="soft small">0 lets Bula pick. The HTTPS origin uses TCP and P2P uses UDP, so they can share this number.</p>
+            </div>
+            <div id="net-iface-field">
+              <label for="net-iface">Interface</label>
+              <select id="net-iface">
+                <option value="">Any interface</option>
+              </select>
+              <p class="soft small">The origin and P2P bind here. Any interface lets Bula pick.</p>
+            </div>
+          </form>
+        </section>
+
+        <section data-settings="join" hidden>
+          <fieldset id="settings-join" class="tunnel-mode">
+            <legend>How people join</legend>
+            <label class="option" data-join="words">
+              <input type="radio" name="join-mode" value="phone-join" checked>
+              <svg class="icon" aria-hidden="true"><use data-join-icon href="/shared/sprite.svg#phone"></use></svg>
+              <span><strong data-join-title>Phone join</strong><small data-join-blurb>Scan a code or type six words, then enter a PIN.</small></span>
+            </label>
+            <label class="option" data-join="token">
+              <input type="radio" name="join-mode" value="token-handoff">
+              <svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#token"></use></svg>
+              <span><strong>Token handoff</strong><small data-join-blurb>Send a long token, and its passphrase another way.</small></span>
+            </label>
+          </fieldset>
+          <p id="settings-wormhole-join" hidden>Words and PIN only. The other computer must run Bula. No phone, no public address.</p>
+        </section>
+      </div>
+    </div>
+
+    <p id="settings-sharing" class="soft small" hidden>A live share keeps its current reach until you stop it and start again.</p>
+    <p class="soft small">Config file <code id="settings-path"></code></p>
+    <p class="soft small">Named-tunnel ingress <code id="settings-ingress"></code>. The CLI can still use both.</p>
+    <p id="settings-error" class="error" role="alert"></p>
+  </main>
+  <script type="module" src="/shared/host.js"></script>
+  <script type="module" src="/shared/join.js"></script>
+</body>
+</html>

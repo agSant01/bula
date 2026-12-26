@@ -1,0 +1,89 @@
+:root {
+  color-scheme: light;
+
+  --ground: #F7F7F5;
+  --surface: #ffffff;
+  --ink: #1A3A2E;
+  --soft: #5c6b66;
+  --line: #c5ccd1;
+  --hover: #eceee9;
+  --well: #e4e8ea;
+  --well-ink: #1A3A2E;
+  --brand: #1A3A2E;
+  --brand-hover: #132c23;
+  --brand-ink: #1A3A2E;
+  --brand-on: #F7F7F5;
+  --ok: #1A3A2E;
+  --warn-ground: #efe6d4;
+  --warn-ink: #3d3424;
+  --meter: #1A3A2E;
+  --hatch-a: #e4e8ea;
+  --hatch-b: #e4e8ea;
+  --mark-plate: #B0B7C0;
+  --mark-glyph: #1A3A2E;
+
+  --sans: "Gill Sans", "Gill Sans MT", "Trebuchet MS", Calibri, ui-sans-serif, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-s: 0.75rem;
+  --text-m: 0.8125rem;
+  --text-l: 0.9375rem;
+  --text-xl: 1.1875rem;
+
+  --radius: 6px;
+  --radius-l: 8px;
+}
+
+body { font-family: var(--sans); }
+
+.bar {
+  background: #F7F7F5;
+  border-bottom: 2px solid #B0B7C0;
+  color: #1A3A2E;
+}
+
+.bar .status { color: #1A3A2E; }
+
+.bar .btn {
+  border-color: #1A3A2E;
+  background: transparent;
+}
+
+.tabs { background: rgb(26 58 46 / 0.1); }
+
+.tabs [aria-pressed="true"] {
+  background: #1A3A2E;
+  color: #F7F7F5;
+  box-shadow: none;
+}
+
+.drop {
+  border-style: solid;
+  background: var(--surface);
+}
+
+.panel, .files, .xfer {
+  box-shadow: 0 1px 0 #d5dbe0, inset 0 1px 0 #fff;
+}
+
+.handoff {
+  background:
+    radial-gradient(circle at 50% 0, #B0B7C0 0.35rem, transparent 0.38rem),
+    var(--surface);
+}
+
+.option:has(:checked),
+.bucket-btn[aria-pressed="true"] {
+  border-color: #1A3A2E;
+}
+
+.meter, .xfer-track { background: #e4e8ea; }
+
+.secret { color: #1A3A2E; font-family: var(--mono); }
+
+.gate {
+  background: #F7F7F5;
+}
+
+.brand-mark.is-img { height: 1.2rem; width: 0.95rem; }
+.gate-mark.is-img { height: 2.7rem; width: 2.15rem; }

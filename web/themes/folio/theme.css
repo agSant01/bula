@@ -1,0 +1,94 @@
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../../shared/fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --ground: #f3eee6;
+  --surface: #fffaf3;
+  --ink: #1e3a5f;
+  --soft: #5a6472;
+  --line: #e2d8cc;
+  --hover: #ebe3d6;
+  --well: #ebe3d6;
+  --well-ink: #1e3a5f;
+  --brand: #1e3a5f;
+  --brand-hover: #162c49;
+  --brand-ink: #1e3a5f;
+  --brand-on: #fffaf3;
+  --ok: #2f6a48;
+  --warn-ground: #f6e4c4;
+  --warn-ink: #5c3d00;
+  --meter: #c45c26;
+  --hatch-a: #ebe3d6;
+  --hatch-b: #ebe3d6;
+  --mark-plate: #1e3a5f;
+  --mark-glyph: #fffaf3;
+
+  --sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-s: 0.75rem;
+  --text-m: 0.8125rem;
+  --text-l: 0.9375rem;
+  --text-xl: 1.1875rem;
+
+  --radius: 4px;
+  --radius-l: 6px;
+}
+
+.bar {
+  background: #1e3a5f;
+  color: #fffaf3;
+  border-bottom: none;
+}
+
+.bar .brand { color: #fffaf3; }
+
+.bar .status { color: rgb(255 250 243 / 0.78); }
+
+.bar .status::before { background: #e8c07a; }
+
+.bar .btn {
+  border-color: rgb(255 250 243 / 0.32);
+  background: transparent;
+  color: #fffaf3;
+}
+
+.bar .btn:hover:enabled { background: rgb(255 250 243 / 0.12); }
+
+.tabs { background: rgb(255 250 243 / 0.12); }
+
+.tabs button { color: rgb(255 250 243 / 0.72); }
+
+.tabs button:hover { color: #fffaf3; }
+
+.tabs [aria-pressed="true"] {
+  background: #fffaf3;
+  color: #1e3a5f;
+  box-shadow: none;
+}
+
+.page.is-wide h1,
+.files-page h1,
+.list-head h1 {
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.meter, .xfer-track { background: #ebe3d6; }
+
+.secret { color: #1e3a5f; }
+
+.btn-main { background: #1e3a5f; }
+
+.gate {
+  background: var(--surface);
+  box-shadow: inset 0 0.45rem 0 #1e3a5f;
+}
+
+.gate h1 { margin-top: 0.85rem; }
