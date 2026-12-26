@@ -11,9 +11,15 @@ import (
 
 	"github.com/gsantiago/bula/internal/auth"
 	"github.com/gsantiago/bula/internal/config"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 	"github.com/gsantiago/bula/internal/host"
 	"github.com/gsantiago/bula/internal/share"
 )
+
+func TestMain(m *testing.M) {
+	bcrypto.UseFakeWrap()
+	os.Exit(m.Run())
+}
 
 func paths(root string) config.Paths {
 	return config.Paths{

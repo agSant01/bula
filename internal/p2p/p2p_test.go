@@ -3,6 +3,7 @@ package p2p
 import (
 	"context"
 	"net"
+	"os"
 	"testing"
 	"time"
 
@@ -10,6 +11,11 @@ import (
 	bcrypto "github.com/gsantiago/bula/internal/crypto"
 	"github.com/gsantiago/bula/internal/share"
 )
+
+func TestMain(m *testing.M) {
+	bcrypto.UseFakeWrap()
+	os.Exit(m.Run())
+}
 
 func newIdentity(t *testing.T) *bcrypto.Identity {
 	t.Helper()

@@ -149,7 +149,7 @@ const (
 	wrapComment           = "Bula ML-DSA-87 identity wrap key. Not a login."
 )
 
-func wrapKey(dir string) ([]byte, error) {
+func platformWrapKey(dir string) ([]byte, error) {
 	account := wrapAccount(dir)
 	if key, err := keychainGet(account); err == nil {
 		_ = os.Remove(filepath.Join(dir, wrapKeyFile))

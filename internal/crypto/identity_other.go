@@ -2,6 +2,6 @@
 
 package crypto
 
-func wrapKey(dir string) ([]byte, error) {
+func platformWrapKey(dir string) ([]byte, error) {
 	return fileWrapKey(dir)
 }

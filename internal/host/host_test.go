@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -13,6 +14,11 @@ import (
 	"github.com/gsantiago/bula/internal/config"
 	bcrypto "github.com/gsantiago/bula/internal/crypto"
 )
+
+func TestMain(m *testing.M) {
+	bcrypto.UseFakeWrap()
+	os.Exit(m.Run())
+}
 
 func TestWormholeShareHasNoPhoneQR(t *testing.T) {
 	root := t.TempDir()

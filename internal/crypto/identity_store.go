@@ -16,6 +16,11 @@ const (
 	wrapNonceSize    = 12
 )
 
+// wrapKey is the platform wrap (Keychain on macOS, a wrap file elsewhere).
+// Tests replace it with UseFakeWrap so they never touch the real Keychain
+// or treat wrap files as the machine identity.
+var wrapKey = platformWrapKey
+
 func sealPrivate(plain []byte, dir string) ([]byte, error) {
 	key, err := wrapKey(dir)
 	if err != nil {

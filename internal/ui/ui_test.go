@@ -10,10 +10,16 @@ import (
 	"time"
 
 	"github.com/gsantiago/bula/internal/config"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 	"github.com/gsantiago/bula/internal/host"
 	"github.com/gsantiago/bula/internal/tunnel/cloudflare"
 	"github.com/gsantiago/bula/internal/tunnel/ngrok"
 )
+
+func TestMain(m *testing.M) {
+	bcrypto.UseFakeWrap()
+	os.Exit(m.Run())
+}
 
 func newService(t *testing.T) (*HostService, string) {
 	t.Helper()
