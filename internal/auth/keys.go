@@ -22,11 +22,11 @@ func DeriveKeys(phrase string, salt []byte) (Keys, error) {
 	if err != nil {
 		return Keys{}, err
 	}
-	proof, err := hkdf.Key(sha512.New384, master, nil, "bulla-auth", 32)
+	proof, err := hkdf.Key(sha512.New384, master, nil, "bula-auth", 32)
 	if err != nil {
 		return Keys{}, err
 	}
-	fileKey, err := hkdf.Key(sha512.New384, master, nil, "bulla-files", 32)
+	fileKey, err := hkdf.Key(sha512.New384, master, nil, "bula-files", 32)
 	if err != nil {
 		return Keys{}, err
 	}

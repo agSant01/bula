@@ -213,7 +213,7 @@ function showGate() {
   $("unlock-form").hidden = false;
   showCodeField($("code-label"), codeInput, usesToken);
   $("secret-label").textContent = usesToken ? "Token" : "Six words";
-  secretInput.placeholder = usesToken ? "Starts with bulla1-" : "In order, with spaces";
+  secretInput.placeholder = usesToken ? "Starts with bula1-" : "In order, with spaces";
   askSecret(!store.secret);
 }
 

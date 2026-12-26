@@ -5,7 +5,7 @@ package main
 import (
 	"os"
 
-	"github.com/gsantiago/bulla/internal/cli"
+	"github.com/gsantiago/bula/internal/cli"
 )
 
 func main() {

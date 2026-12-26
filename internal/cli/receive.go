@@ -13,9 +13,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	"github.com/gsantiago/bulla/internal/receive"
-	"github.com/gsantiago/bulla/internal/wormhole"
+	"github.com/gsantiago/bula/internal/auth"
+	"github.com/gsantiago/bula/internal/receive"
+	"github.com/gsantiago/bula/internal/wormhole"
 )
 
 const retryAfter = 3 * time.Second
@@ -26,8 +26,8 @@ func newReceiveCmd(opts *options) *cobra.Command {
 	var follow bool
 	cmd := &cobra.Command{
 		Use:   "receive [address, link, token, or token file]",
-		Short: "Download a share from another Bulla",
-		Long:  "Download a share from another Bulla. It asks for the rest of what the sender sees: the words and the PIN, or the passphrase that goes with a token.",
+		Short: "Download a share from another Bula",
+		Long:  "Download a share from another Bula. It asks for the rest of what the sender sees: the words and the PIN, or the passphrase that goes with a token.",
 		Args:  receiveArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			paths, _, err := loadRuntime(opts)
@@ -183,7 +183,7 @@ func receiveArgs(cmd *cobra.Command, args []string) error {
 		return problem{
 			what:    "could not receive files",
 			why:     fmt.Sprintf("it takes one address or token, but got %d values", len(args)),
-			fix:     "Give only the address or the token. Bulla then asks you for the rest.",
+			fix:     "Give only the address or the token. Bula then asks you for the rest.",
 			example: "bula receive " + args[0],
 		}
 	}
@@ -218,7 +218,7 @@ func receiveProblem(err error) error {
 		p.why = "the share signed this computer off"
 		p.fix = "Run the command again to sign in again."
 	default:
-		p.fix = "Compare what you entered with what the sender's Bulla shows, then run the command again."
+		p.fix = "Compare what you entered with what the sender's Bula shows, then run the command again."
 	}
 	return p
 }

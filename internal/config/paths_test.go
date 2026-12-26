@@ -11,6 +11,7 @@ import (
 func TestResolveXDGDefaults(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("BULA_HOME", "")
 	t.Setenv("BULLA_HOME", "")
 	t.Setenv("XDG_CONFIG_HOME", "")
 	t.Setenv("XDG_DATA_HOME", "")
@@ -45,6 +46,7 @@ func TestResolveXDGDefaults(t *testing.T) {
 func TestResolveXDGOverrides(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("BULA_HOME", "")
 	t.Setenv("BULLA_HOME", "")
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, "xdg-config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(home, "xdg-data"))
@@ -64,9 +66,10 @@ func TestResolveXDGOverrides(t *testing.T) {
 	}
 }
 
-func TestEnsureDoesNotCreateDotBulla(t *testing.T) {
+func TestEnsureDoesNotCreateDotBula(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("BULA_HOME", "")
 	t.Setenv("BULLA_HOME", "")
 	t.Setenv("XDG_CONFIG_HOME", "")
 	t.Setenv("XDG_DATA_HOME", "")
@@ -82,16 +85,17 @@ func TestEnsureDoesNotCreateDotBulla(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(home, ".bulla")); !os.IsNotExist(err) {
-		t.Fatal("created ~/.bulla")
+		t.Fatal("created ~/.bula")
 	}
 	if _, err := os.Stat(paths.Config); err != nil {
 		t.Fatal(err)
 	}
 }
 
-func TestEnsureMigratesLegacyBullaDirs(t *testing.T) {
+func TestEnsureMigratesLegacyBulaDirs(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("BULA_HOME", "")
 	t.Setenv("BULLA_HOME", "")
 	t.Setenv("XDG_CONFIG_HOME", "")
 	t.Setenv("XDG_DATA_HOME", "")

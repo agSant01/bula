@@ -2,7 +2,7 @@
 
 package ui
 
-import "github.com/gsantiago/bulla/internal/config"
+import "github.com/gsantiago/bula/internal/config"
 
 // Run reports that this binary has no native window.
 func Run(config.Paths, config.File) error {

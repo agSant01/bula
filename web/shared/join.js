@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 const place = $("join-place");
 const joinError = $("join-error");
 const autoSave = $("auto-save");
-const call = (method, ...args) => Call.ByName("github.com/gsantiago/bulla/internal/ui.ReceiveService." + method, ...args);
+const call = (method, ...args) => Call.ByName("github.com/gsantiago/bula/internal/ui.ReceiveService." + method, ...args);
 
 const retryDelay = 3000;
 const progress = new Map();
@@ -196,7 +196,7 @@ $("pick-out").addEventListener("click", async () => {
 autoSave.checked = localStorage.getItem("autoSave") === "true";
 autoSave.addEventListener("change", () => localStorage.setItem("autoSave", autoSave.checked));
 
-Events.On("bulla:progress", (event) => progress.get(event.data.id)?.(event.data.done));
+Events.On("bula:progress", (event) => progress.get(event.data.id)?.(event.data.done));
 
 bindChat({ form: "join-chat-form", input: "join-chat-input", error: "join-chat-error" }, (text) => call("Say", text));
 

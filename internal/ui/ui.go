@@ -6,12 +6,12 @@ import (
 	"os"
 	"sync"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	"github.com/gsantiago/bulla/internal/config"
-	"github.com/gsantiago/bulla/internal/host"
-	"github.com/gsantiago/bulla/internal/share"
-	"github.com/gsantiago/bulla/internal/tunnel/cloudflare"
-	"github.com/gsantiago/bulla/internal/tunnel/ngrok"
+	"github.com/gsantiago/bula/internal/auth"
+	"github.com/gsantiago/bula/internal/config"
+	"github.com/gsantiago/bula/internal/host"
+	"github.com/gsantiago/bula/internal/share"
+	"github.com/gsantiago/bula/internal/tunnel/cloudflare"
+	"github.com/gsantiago/bula/internal/tunnel/ngrok"
 )
 
 // HostService is bound to the native window.
@@ -191,7 +191,7 @@ func (s *HostService) StopShare() {
 	s.stop()
 }
 
-// ServiceShutdown ends the share, and its tunnel, when Bulla quits.
+// ServiceShutdown ends the share, and its tunnel, when Bula quits.
 func (s *HostService) ServiceShutdown() error {
 	s.StopShare()
 	return nil

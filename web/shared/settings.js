@@ -2,7 +2,7 @@ import { Call } from "/wails/runtime.js";
 import { closeSettings, onLeavingSettings, openSettings, settingsShown } from "./screens.js";
 
 const $ = (id) => document.getElementById(id);
-const call = (method, ...args) => Call.ByName("github.com/gsantiago/bulla/internal/ui.HostService." + method, ...args);
+const call = (method, ...args) => Call.ByName("github.com/gsantiago/bula/internal/ui.HostService." + method, ...args);
 
 let view = null;
 let saved = null;

@@ -7,7 +7,7 @@ import (
 
 func TestEncryptDecryptRoundTrip(t *testing.T) {
 	key := bytes.Repeat([]byte{7}, fileKeySize)
-	plain := bytes.Repeat([]byte("bulla-share-"), 8000)
+	plain := bytes.Repeat([]byte("bula-share-"), 8000)
 	var enc bytes.Buffer
 	if err := EncryptStream(&enc, bytes.NewReader(plain), key); err != nil {
 		t.Fatal(err)

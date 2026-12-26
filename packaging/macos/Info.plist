@@ -7,7 +7,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>Bula</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.github.gsantiago.bulla</string>
+	<string>com.github.gsantiago.bula</string>
 	<key>CFBundleExecutable</key>
 	<string>bula</string>
 	<key>CFBundleIconFile</key>

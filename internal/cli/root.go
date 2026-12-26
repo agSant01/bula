@@ -9,8 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/gsantiago/bulla/internal/config"
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
+	"github.com/gsantiago/bula/internal/config"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 )
 
 type options struct {
@@ -60,7 +60,7 @@ func newRoot() *cobra.Command {
 		RunE:          runGroup,
 	}
 	root.SetFlagErrorFunc(flagProblem)
-	root.PersistentFlags().StringVar(&opts.home, "home", "", "override home directory, for example ~/.bulla")
+	root.PersistentFlags().StringVar(&opts.home, "home", "", "override home directory, for example ~/.bula")
 	root.AddCommand(newShareCmd(opts), newReceiveCmd(opts), newUICmd(opts), newDoctorCmd(opts), newTunnelCmd(opts), newCompletionCmd(root))
 	return root
 }
@@ -69,7 +69,7 @@ func loadRuntime(opts *options) (config.Paths, config.File, error) {
 	paths, cfg, err := readRuntime(opts)
 	if err != nil {
 		err = problem{
-			what: "could not load Bulla's settings",
+			what: "could not load Bula's settings",
 			why:  err.Error(),
 			fix:  "Correct the file or folder named above, then run the command again.",
 		}
@@ -124,7 +124,7 @@ func completionArgs(_ *cobra.Command, args []string) error {
 	case len(args) > 1:
 		p.why = fmt.Sprintf("it takes one shell, but got %d", len(args))
 	case !slices.Contains([]string{"bash", "zsh", "fish", "powershell"}, args[0]):
-		p.why = fmt.Sprintf("%q is not a shell Bulla supports", args[0])
+		p.why = fmt.Sprintf("%q is not a shell Bula supports", args[0])
 	default:
 		return nil
 	}

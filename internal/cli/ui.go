@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/gsantiago/bulla/internal/ui"
+	"github.com/gsantiago/bula/internal/ui"
 )
 
 func newUICmd(opts *options) *cobra.Command {

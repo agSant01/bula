@@ -37,7 +37,7 @@ type Connection struct {
 	Note              string   `json:"note,omitempty"`
 }
 
-// P2PTLSConfig returns a TLS 1.3 config for Bulla-to-Bulla.
+// P2PTLSConfig returns a TLS 1.3 config for Bula-to-Bula.
 // Key establishment is ML-KEM-1024 only. Authentication is ML-DSA-87 only.
 // Extra certs are the overlapping previous identity after a rotation.
 func P2PTLSConfig(certs ...tls.Certificate) *tls.Config {
@@ -92,14 +92,16 @@ func LANClientTLSConfig() *tls.Config {
 
 // OriginTLSConfig serves the browser origin and, when the client offers
 // p2pALPN, the CNSA P2P profile on the same TCP port. QUIC is not used here.
-func OriginTLSConfig(browser tls.Certificate, p2pALPN string, p2p ...tls.Certificate) *tls.Config {
+func OriginTLSConfig(browser tls.Certificate, p2pALPNs []string, p2p ...tls.Certificate) *tls.Config {
 	cfg := BrowserTLSConfig(browser)
 	p2pCfg := P2PTLSConfig(p2p...)
 	cfg.GetConfigForClient = func(hello *tls.ClientHelloInfo) (*tls.Config, error) {
-		if slices.Contains(hello.SupportedProtos, p2pALPN) {
-			next := p2pCfg.Clone()
-			next.NextProtos = []string{"h2"}
-			return next, nil
+		for _, alpn := range p2pALPNs {
+			if slices.Contains(hello.SupportedProtos, alpn) {
+				next := p2pCfg.Clone()
+				next.NextProtos = []string{"h2"}
+				return next, nil
+			}
 		}
 		return nil, nil
 	}
@@ -291,7 +293,7 @@ func AllowedBrowserCurve(id tls.CurveID) bool {
 }
 
 // AllowedP2PCurve reports whether a negotiated group is permitted
-// on the Bulla-to-Bulla path.
+// on the Bula-to-Bula path.
 func AllowedP2PCurve(id tls.CurveID) bool {
 	return allowedCurve(ProfileP2P, id)
 }

@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/tunnel"
+	"github.com/gsantiago/bula/internal/tunnel"
 )
 
 var publicURL = regexp.MustCompile(`https://[a-zA-Z0-9.-]+\.ngrok[a-zA-Z0-9.-]*`)

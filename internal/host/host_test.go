@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	"github.com/gsantiago/bulla/internal/config"
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
+	"github.com/gsantiago/bula/internal/auth"
+	"github.com/gsantiago/bula/internal/config"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 )
 
 func TestWormholeShareHasNoPhoneQR(t *testing.T) {

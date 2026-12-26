@@ -1,4 +1,4 @@
-// Package receive opens another Bulla's share with its address, words, and
+// Package receive opens another Bula's share with its address, words, and
 // PIN, or with its token and passphrase.
 package receive
 
@@ -13,12 +13,12 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	"github.com/gsantiago/bulla/internal/config"
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
-	"github.com/gsantiago/bulla/internal/p2p"
-	"github.com/gsantiago/bulla/internal/share"
-	"github.com/gsantiago/bulla/internal/wormhole"
+	"github.com/gsantiago/bula/internal/auth"
+	"github.com/gsantiago/bula/internal/config"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
+	"github.com/gsantiago/bula/internal/p2p"
+	"github.com/gsantiago/bula/internal/share"
+	"github.com/gsantiago/bula/internal/wormhole"
 )
 
 type source interface {
@@ -81,7 +81,7 @@ func Connect(ctx context.Context, paths config.Paths, login Login) (*Client, err
 			conn.Close()
 		} else {
 			c.directHTTP = &origin{
-				base:    "https://bulla.local",
+				base:    "https://bula.local",
 				http:    &http.Client{Transport: rt},
 				session: web.session,
 				fileKey: web.fileKey,

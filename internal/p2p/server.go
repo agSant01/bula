@@ -9,12 +9,12 @@ import (
 
 	"github.com/quic-go/quic-go"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
-	"github.com/gsantiago/bulla/internal/share"
+	"github.com/gsantiago/bula/internal/auth"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
+	"github.com/gsantiago/bula/internal/share"
 )
 
-// Server accepts Bulla-to-Bulla QUIC sessions.
+// Server accepts Bula-to-Bula QUIC sessions.
 type Server struct {
 	catalog  *share.Catalog
 	guard    *auth.Guard
@@ -39,7 +39,7 @@ func Listen(catalog *share.Catalog, guard *auth.Guard, identity *bcrypto.Identit
 		chat = share.NewChat()
 	}
 	cfg := bcrypto.P2PTLSConfig(identity.TLSCertificates()...)
-	cfg.NextProtos = []string{ALPN}
+	cfg.NextProtos = []string{ALPN, LegacyALPN}
 	cfg.VerifyPeerCertificate = bcrypto.RequireMLDSA
 	ln, err := quic.ListenAddr(bind, cfg, quicConfig())
 	if err != nil {
@@ -172,8 +172,8 @@ func (s *Server) sendFile(stream *quic.Stream, id string) {
 // ClientTLS builds the dialing TLS config for QUIC or TCP.
 func ClientTLS(identity *bcrypto.Identity, fingerprints ...string) *tls.Config {
 	cfg := bcrypto.P2PTLSConfig(identity.TLSCertificates()...)
-	cfg.NextProtos = []string{ALPN}
-	cfg.ServerName = "bulla.local"
+	cfg.NextProtos = []string{ALPN, LegacyALPN}
+	cfg.ServerName = "bula.local"
 	cfg.VerifyPeerCertificate = bcrypto.PinFingerprints(fingerprints...)
 	return cfg
 }

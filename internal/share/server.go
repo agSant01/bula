@@ -15,8 +15,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
+	"github.com/gsantiago/bula/internal/auth"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 )
 
 const contentSecurityPolicy = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
@@ -78,7 +78,7 @@ type Server struct {
 }
 
 // NewServer builds the read-only origin handler. assets is the embedded web
-// tree. peer tells another Bulla how to connect directly. host is this
+// tree. peer tells another Bula how to connect directly. host is this
 // computer's instance ID.
 func NewServer(catalog *Catalog, guard *auth.Guard, assets fs.FS, peer []byte, host string, chat *Chat) *Server {
 	if chat == nil {

@@ -1,4 +1,4 @@
-module github.com/gsantiago/bulla
+module github.com/gsantiago/bula
 
 go 1.27.5
 

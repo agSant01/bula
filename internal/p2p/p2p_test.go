@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
-	"github.com/gsantiago/bulla/internal/share"
+	"github.com/gsantiago/bula/internal/auth"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
+	"github.com/gsantiago/bula/internal/share"
 )
 
 func newIdentity(t *testing.T) *bcrypto.Identity {
@@ -53,7 +53,7 @@ func TestDialNeedsSessionAndIdentity(t *testing.T) {
 func TestClientTLSPinsFingerprint(t *testing.T) {
 	host, guest := newIdentity(t), newIdentity(t)
 	cfg := ClientTLS(guest, bcrypto.PublicFingerprint(host.Private.PublicKey()), "previous")
-	if len(cfg.NextProtos) != 1 || cfg.NextProtos[0] != ALPN {
+	if len(cfg.NextProtos) != 2 || cfg.NextProtos[0] != ALPN || cfg.NextProtos[1] != LegacyALPN {
 		t.Fatalf("alpn %v", cfg.NextProtos)
 	}
 }

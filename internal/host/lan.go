@@ -5,7 +5,7 @@ import (
 	"net"
 	"slices"
 
-	"github.com/gsantiago/bulla/internal/config"
+	"github.com/gsantiago/bula/internal/config"
 )
 
 // ProbeLAN reports whether this Wi-Fi can carry a P2P or LAN share, without

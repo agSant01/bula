@@ -14,16 +14,16 @@ Default layout follows XDG on macOS and Linux, and AppData on Windows.
 
 A first run moves `~/.config/bulla` (and the other XDG `bulla` directories) to `bula` when the new path is empty.
 
-Bulla does not create `~/.bulla` and does not auto-detect it.
+Bula does not create `~/.bula` and does not auto-detect it.
 
 To keep everything under one directory:
 
 ```sh
-bula --home ~/.bulla doctor
-BULLA_HOME=~/.bulla bula doctor
+bula --home ~/.bula doctor
+BULA_HOME=~/.bula bula doctor
 ```
 
-`--home` wins over `BULLA_HOME`. That override uses `$HOME_DIR/config`, `data`, `state`, `cache`, and `runtime`.
+`--home` wins over `BULA_HOME`. `BULLA_HOME` still works if `BULA_HOME` is unset. That override uses `$HOME_DIR/config`, `data`, `state`, `cache`, and `runtime`.
 
 The native window Settings view reads and writes `config.json`. The CLI and the file stay available for developers.
 
@@ -35,4 +35,4 @@ The native window Settings view reads and writes `config.json`. The CLI and the 
 - `providers.wormhole.helper` — transit helper, default `tcp:transit.magic-wormhole.io:4001` when Wormhole is selected and the field is empty
 - `providers.ngrok` — `binary` (default `ngrok`) and optional `domain`
 
-`bula doctor` prints the resolved paths and the source: `XDG`, `AppData`, `BULLA_HOME`, or `--home`.
+`bula doctor` prints the resolved paths and the source: `XDG`, `AppData`, `BULA_HOME`, or `--home`.

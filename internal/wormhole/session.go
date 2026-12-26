@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 )
 
 const dummyHost = "bula.wormhole"

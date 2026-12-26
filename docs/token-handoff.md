@@ -10,7 +10,7 @@ Recommended name: **token**. Mode label: **Token and passphrase**. CLI: `--mode 
 
 ## Why it is a token
 
-`internal/auth/token.go` encodes `bulla1-` + base64url(32-byte secret || host). The holder never presents that string as an authorization blob. Both sides derive keys locally from `hex(secret) + ":" + passphrase` with PBKDF2-SHA384 (210,000) then HKDF. The share only sees the proof.
+`internal/auth/token.go` encodes `bula1-` + base64url(32-byte secret || host). The holder never presents that string as an authorization blob. Both sides derive keys locally from `hex(secret) + ":" + passphrase` with PBKDF2-SHA384 (210,000) then HKDF. The share only sees the proof.
 
 A Kerberos-style ticket is issued by an authority, usually encrypted for a service, and presented so the service can decrypt claims. This artifact is locally generated random key material plus a locator. That is a bearer capability token.
 
@@ -21,11 +21,11 @@ A Kerberos-style ticket is issued by an authority, usually encrypted for a servi
 - Against token theft: 75-bit passphrase, stretched. Why this mode has no PIN lock.
 - Against passphrase theft: 256-bit secret.
 - Neither half is in the other. Passphrase is never in the QR, link, token, or token file.
-- Wire prefix stays `bulla1-` (format version, not the product name). Existing `bulla1-…` files still parse.
+- Wire prefix is `bula1-`. Existing `bulla1-…` files still parse.
 
 ## Compatibility
 
 - `--mode ticket-handoff` still parses, emits `token-handoff` on the wire.
 - Host UI maps remembered `ticket-handoff` in config to `token-handoff`.
 
-Screens say **Token**, **Copy token**, and **Save to a file**. The long `bulla1-…` string is the token.
+Screens say **Token**, **Copy token**, and **Save to a file**. The long `bula1-…` string is the token.

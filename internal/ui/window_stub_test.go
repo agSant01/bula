@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/gsantiago/bulla/internal/config"
+	"github.com/gsantiago/bula/internal/config"
 )
 
 func TestRunReportsNoWindow(t *testing.T) {

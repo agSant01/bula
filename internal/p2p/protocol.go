@@ -6,18 +6,20 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/gsantiago/bulla/internal/share"
+	"github.com/gsantiago/bula/internal/share"
 )
 
 const (
 	// ALPN selects TLS 1.3 over TCP P2P on the origin port (CNSA path).
-	ALPN = "bulla-p2p/2"
+	ALPN = "bula-p2p/2"
+	// LegacyALPN is the old spelling. Origin still accepts it.
+	LegacyALPN = "bulla-p2p/2"
 	// A peer that has not signed in may only send a short message.
 	maxRequest = 16 << 10
 	maxReply   = 32 << 20
 )
 
-// Peer tells another Bulla where to connect and which identity to expect.
+// Peer tells another Bula where to connect and which identity to expect.
 type Peer struct {
 	Addrs               []string `json:"addrs"`
 	TCP                 []string `json:"tcp,omitempty"`

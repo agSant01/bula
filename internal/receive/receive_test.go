@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	"github.com/gsantiago/bulla/internal/config"
-	"github.com/gsantiago/bulla/internal/host"
-	"github.com/gsantiago/bulla/internal/share"
+	"github.com/gsantiago/bula/internal/auth"
+	"github.com/gsantiago/bula/internal/config"
+	"github.com/gsantiago/bula/internal/host"
+	"github.com/gsantiago/bula/internal/share"
 )
 
 func paths(root string) config.Paths {
@@ -177,7 +177,7 @@ func TestTokenHandoff(t *testing.T) {
 	}
 	addFile(t, session, "a.txt", "by token")
 
-	file := filepath.Join(t.TempDir(), "bulla.token")
+	file := filepath.Join(t.TempDir(), "bula.token")
 	if err := os.WriteFile(file, []byte(session.Token+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

@@ -28,7 +28,7 @@ func (p Paths) ConfigFile() string {
 	return filepath.Join(p.Config, fileName)
 }
 
-// File is the on-disk Bulla configuration.
+// File is the on-disk Bula configuration.
 type File struct {
 	Mode      string    `json:"mode"` // phone-join (Words and PIN) or token-handoff (Token and passphrase)
 	Provider  string    `json:"provider"`
@@ -48,7 +48,7 @@ type Providers struct {
 	Ngrok      Ngrok      `json:"ngrok"`
 }
 
-// P2P is direct Bulla-to-Bulla. It has no extra settings yet.
+// P2P is direct Bula-to-Bula. It has no extra settings yet.
 type P2P struct{}
 
 // Wormhole is Magic Wormhole transit-relay splice for two native Bula processes.

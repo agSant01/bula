@@ -6,7 +6,7 @@ import (
 	"errors"
 	"net"
 
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 )
 
 // DialTLS opens TLS 1.3 over TCP to the sender, pinning the ML-DSA fingerprint.
@@ -49,7 +49,7 @@ func DialTLS(ctx context.Context, peer Peer, identity *bcrypto.Identity) (*tls.C
 
 func dialTLSAddr(ctx context.Context, addr string, fingerprints []string, identity *bcrypto.Identity) (*tls.Conn, error) {
 	cfg := ClientTLS(identity, fingerprints...).Clone()
-	cfg.NextProtos = []string{ALPN, "h2"}
+	cfg.NextProtos = []string{ALPN, LegacyALPN, "h2"}
 	d := &tls.Dialer{NetDialer: &net.Dialer{}, Config: cfg}
 	conn, err := d.DialContext(ctx, "tcp", addr)
 	if err != nil {

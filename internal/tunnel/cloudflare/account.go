@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/tunnel"
+	"github.com/gsantiago/bula/internal/tunnel"
 )
 
 // ErrNotLoggedIn means named tunnels cannot run until cloudflared login finishes.

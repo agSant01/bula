@@ -14,14 +14,14 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	"github.com/gsantiago/bulla/internal/config"
-	"github.com/gsantiago/bulla/internal/host"
-	"github.com/gsantiago/bulla/internal/qr"
-	"github.com/gsantiago/bulla/internal/share"
-	"github.com/gsantiago/bulla/internal/tunnel"
-	"github.com/gsantiago/bulla/internal/tunnel/cloudflare"
-	"github.com/gsantiago/bulla/internal/tunnel/ngrok"
+	"github.com/gsantiago/bula/internal/auth"
+	"github.com/gsantiago/bula/internal/config"
+	"github.com/gsantiago/bula/internal/host"
+	"github.com/gsantiago/bula/internal/qr"
+	"github.com/gsantiago/bula/internal/share"
+	"github.com/gsantiago/bula/internal/tunnel"
+	"github.com/gsantiago/bula/internal/tunnel/cloudflare"
+	"github.com/gsantiago/bula/internal/tunnel/ngrok"
 )
 
 func shareHelp(mode auth.Mode) string {

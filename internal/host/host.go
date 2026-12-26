@@ -14,17 +14,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	"github.com/gsantiago/bulla/internal/config"
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
-	"github.com/gsantiago/bulla/internal/p2p"
-	"github.com/gsantiago/bulla/internal/qr"
-	"github.com/gsantiago/bulla/internal/share"
-	"github.com/gsantiago/bulla/internal/tunnel"
-	"github.com/gsantiago/bulla/internal/tunnel/cloudflare"
-	"github.com/gsantiago/bulla/internal/tunnel/ngrok"
-	"github.com/gsantiago/bulla/internal/wormhole"
-	"github.com/gsantiago/bulla/web"
+	"github.com/gsantiago/bula/internal/auth"
+	"github.com/gsantiago/bula/internal/config"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
+	"github.com/gsantiago/bula/internal/p2p"
+	"github.com/gsantiago/bula/internal/qr"
+	"github.com/gsantiago/bula/internal/share"
+	"github.com/gsantiago/bula/internal/tunnel"
+	"github.com/gsantiago/bula/internal/tunnel/cloudflare"
+	"github.com/gsantiago/bula/internal/tunnel/ngrok"
+	"github.com/gsantiago/bula/internal/wormhole"
+	"github.com/gsantiago/bula/web"
 )
 
 // Options starts a share session.
@@ -181,7 +181,7 @@ func Start(ctx context.Context, opts Options) (_ *Session, err error) {
 	if opts.Config.Provider == config.ProviderCloudflare && useTunnel {
 		origin.SetEdge("cloudflare", true)
 	}
-	s.httpSrv = share.ServeHTTPS(ln, bcrypto.OriginTLSConfig(browserCert, p2p.ALPN, identity.TLSCertificates()...), origin.Handler())
+	s.httpSrv = share.ServeHTTPS(ln, bcrypto.OriginTLSConfig(browserCert, []string{p2p.ALPN, p2p.LegacyALPN}, identity.TLSCertificates()...), origin.Handler())
 
 	s.Address = "https://" + ln.Addr().String()
 	s.Reach = localReach(ln)

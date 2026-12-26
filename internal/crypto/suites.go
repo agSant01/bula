@@ -8,7 +8,7 @@ import (
 )
 
 // TLS 1.3 cipher suites are not configurable through crypto/tls.Config.
-// Pin the process to AES-256-GCM-SHA384 so Bulla never negotiates AES-128
+// Pin the process to AES-256-GCM-SHA384 so Bula never negotiates AES-128
 // or ChaCha20-Poly1305. crypto/tls opens these symbols to QUIC stacks, except
 // allowedCipherSuitesTLS13FIPS, which needs -checklinkname=0 at link time.
 // Without that flag the build fails instead of offering AES-128.

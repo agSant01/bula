@@ -5,8 +5,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/gsantiago/bulla/internal/config"
-	"github.com/gsantiago/bulla/internal/tunnel/cloudflare"
+	"github.com/gsantiago/bula/internal/config"
+	"github.com/gsantiago/bula/internal/tunnel/cloudflare"
 )
 
 func newTunnelCmd(opts *options) *cobra.Command {

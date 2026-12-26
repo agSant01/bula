@@ -8,7 +8,7 @@ import (
 func TestSVGEncodesJoinURL(t *testing.T) {
 	links := []string{
 		"https://example.trycloudflare.com/#cedar-quilt-meadow-harbor-silver-lantern",
-		"https://long-named-host.example.trycloudflare.com/#bulla1-" + strings.Repeat("A", 120),
+		"https://long-named-host.example.trycloudflare.com/#bula1-" + strings.Repeat("A", 120),
 	}
 	for _, link := range links {
 		svg, err := SVG(link)

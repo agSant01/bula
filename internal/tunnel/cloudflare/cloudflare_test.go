@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/tunnel"
+	"github.com/gsantiago/bula/internal/tunnel"
 )
 
 // fake stands in for cloudflared: list/create/route for named setup, then a

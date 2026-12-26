@@ -10,10 +10,11 @@ import (
 )
 
 const (
-	// tokenPrefix is the format version in encoded text. Changing it would
-	// break existing files; it is not the product name for this secret.
-	tokenPrefix = "bulla1-"
-	secretBytes = 32
+	// tokenPrefix is the format version in encoded text.
+	tokenPrefix = "bula1-"
+	// legacyTokenPrefix is the old spelling. Existing files still parse.
+	legacyTokenPrefix = "bulla1-"
+	secretBytes       = 32
 
 	// Crockford base32 has no I, L, O, or U, so it survives being read aloud.
 	passphraseAlphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -35,7 +36,16 @@ type Token struct {
 
 // IsToken reports whether pasted text is meant to be a token.
 func IsToken(text string) bool {
-	return strings.HasPrefix(strings.TrimSpace(text), tokenPrefix)
+	_, ok := tokenBody(text)
+	return ok
+}
+
+func tokenBody(text string) (string, bool) {
+	compact := strings.Join(strings.Fields(text), "")
+	if body, ok := strings.CutPrefix(compact, tokenPrefix); ok {
+		return body, true
+	}
+	return strings.CutPrefix(compact, legacyTokenPrefix)
 }
 
 // Encode returns the token as text that is safe in a link or a file.
@@ -45,7 +55,7 @@ func (t Token) Encode() string {
 
 // ParseToken reads Encode output. It ignores line breaks that mail adds.
 func ParseToken(text string) (Token, error) {
-	body, ok := strings.CutPrefix(strings.Join(strings.Fields(text), ""), tokenPrefix)
+	body, ok := tokenBody(text)
 	if !ok {
 		return Token{}, errToken
 	}

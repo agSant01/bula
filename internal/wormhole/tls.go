@@ -9,7 +9,7 @@ import (
 	"io"
 	"net"
 
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 )
 
 const (
@@ -25,7 +25,7 @@ const (
 func Handshake(conn net.Conn, identity *bcrypto.Identity, psk []byte, client bool, fingerprint string) (*tls.Conn, error) {
 	cfg := bcrypto.P2PTLSConfig(identity.TLSCertificates()...)
 	cfg.NextProtos = []string{alpn}
-	cfg.ServerName = "bulla.local"
+	cfg.ServerName = "bula.local"
 	if client && fingerprint != "" {
 		cfg.VerifyPeerCertificate = bcrypto.PinFingerprints(fingerprint)
 	}

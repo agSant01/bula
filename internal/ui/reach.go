@@ -5,11 +5,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/config"
-	"github.com/gsantiago/bulla/internal/host"
-	"github.com/gsantiago/bulla/internal/tunnel/cloudflare"
-	"github.com/gsantiago/bulla/internal/tunnel/ngrok"
-	"github.com/gsantiago/bulla/internal/wormhole"
+	"github.com/gsantiago/bula/internal/config"
+	"github.com/gsantiago/bula/internal/host"
+	"github.com/gsantiago/bula/internal/tunnel/cloudflare"
+	"github.com/gsantiago/bula/internal/tunnel/ngrok"
+	"github.com/gsantiago/bula/internal/wormhole"
 )
 
 const probeWait = 2 * time.Second

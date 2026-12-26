@@ -5,11 +5,11 @@ import (
 	"errors"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	"github.com/gsantiago/bulla/internal/config"
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
-	"github.com/gsantiago/bulla/internal/host"
-	"github.com/gsantiago/bulla/internal/tunnel/cloudflare"
+	"github.com/gsantiago/bula/internal/auth"
+	"github.com/gsantiago/bula/internal/config"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
+	"github.com/gsantiago/bula/internal/host"
+	"github.com/gsantiago/bula/internal/tunnel/cloudflare"
 )
 
 // SettingsView is the settings screen: the config file plus cloudflared login.

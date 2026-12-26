@@ -1,7 +1,8 @@
 export const wordCount = 6;
 
-// tokenPrefix is the format version in encoded text, not the product name.
-const tokenPrefix = "bulla1-";
+// tokenPrefix is the format version in encoded text.
+const tokenPrefix = "bula1-";
+const legacyTokenPrefix = "bulla1-";
 const secretBytes = 32;
 
 // BadSecret carries a message for the person who typed or pasted something.
@@ -11,8 +12,20 @@ export function splitWords(text) {
   return text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
 }
 
+function tokenBody(text) {
+  const compact = text.replace(/\s/g, "");
+  if (compact.startsWith(tokenPrefix)) {
+    return compact.slice(tokenPrefix.length);
+  }
+  if (compact.startsWith(legacyTokenPrefix)) {
+    return compact.slice(legacyTokenPrefix.length);
+  }
+  return "";
+}
+
 export function isToken(text) {
-  return text.trim().startsWith(tokenPrefix);
+  const compact = text.replace(/\s/g, "");
+  return compact.startsWith(tokenPrefix) || compact.startsWith(legacyTokenPrefix);
 }
 
 // secretIn returns the token, or the part of a link after "#", or "".
@@ -24,7 +37,7 @@ export function secretIn(text) {
 export function tokenPhrase(token, passphrase) {
   let data = "";
   try {
-    data = atob(token.replace(/\s/g, "").slice(tokenPrefix.length).replace(/-/g, "+").replace(/_/g, "/"));
+    data = atob(tokenBody(token).replace(/-/g, "+").replace(/_/g, "/"));
   } catch {
     // Too short, so refused below.
   }

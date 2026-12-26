@@ -27,7 +27,7 @@
 
 You start Bula on your machine, drop the files you want to share, and hand over a way in. The other person scans, types the PIN, and downloads. They can only read. You can add or remove files while they are connected. Chat is a private thread with each device.
 
-The product on screens is **Bula**. The command is `bula`. The Go module is still `bulla`. That spelling is Latin *bulla*: a seal, a papal bull, a bubble. Config lives under `~/.config/bula` on macOS and Linux, and `%APPDATA%\bula` on Windows.
+The product on screens is **Bula**. The command is `bula`. The Go module is `github.com/gsantiago/bula`. The name alludes to Latin *bulla*: a seal, a papal bull, a bubble. Config lives under `~/.config/bula` on macOS and Linux, and `%APPDATA%\bula` on Windows.
 
 ## Quick start
 
@@ -94,7 +94,7 @@ bula doctor
 bula tunnel status
 ```
 
-Default config is `~/.config/bula/config.json` (Windows: `%APPDATA%\bula\config.json`). The window **Settings** view edits that file. `~/.bulla` is used only with `--home` or `BULLA_HOME`.
+Default config is `~/.config/bula/config.json` (Windows: `%APPDATA%\bula\config.json`). The window **Settings** view edits that file. `~/.bula` is used only with `--home` or `BULA_HOME`.
 
 ## How the seal holds
 

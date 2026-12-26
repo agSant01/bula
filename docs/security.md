@@ -6,7 +6,7 @@ Shares are download-only. The origin allows `GET`, `HEAD`, and `POST` to sign in
 
 With a tunnel, the origin binds `127.0.0.1`. Without one (`--local`, or when the UI cannot start the tunnel), it binds this machine's private LAN address so a phone on the same network can reach it. It never binds all interfaces, and falls back to `127.0.0.1` when there is no private LAN address.
 
-The LAN origin uses a self-signed certificate, so browsers show a warning. Accepting it means trusting the network: an attacker who can intercept LAN traffic could serve a fake page and read what you type and download. Use Bulla-to-Bulla or a tunnel on networks you do not trust.
+The LAN origin uses a self-signed certificate, so browsers show a warning. Accepting it means trusting the network: an attacker who can intercept LAN traffic could serve a fake page and read what you type and download. Use Bula-to-Bula or a tunnel on networks you do not trust.
 
 ## Signing in
 
@@ -36,7 +36,7 @@ Someone who gets only the token still has to guess the passphrase. Someone who g
 
 - The browser page keeps what it needs to decrypt in that tab's session storage, so a reload does not ask again. Closing the tab clears it.
 - Sessions end when the device signs off, or after 30 minutes without contact. Signing off in the browser also clears that tab's session storage.
-- Every Bulla install has a lasting instance ID, two words and four digits, stored in the data folder. It is shown in the window and by `bula doctor`. It is also the short id in the ML-DSA certificate URI SAN (`bula://id/<instance>`). It is not a secret and gives no access.
+- Every Bula install has a lasting instance ID, two words and four digits, stored in the data folder. It is shown in the window and by `bula doctor`. It is also the short id in the ML-DSA certificate URI SAN (`bula://id/<instance>`). It is not a secret and gives no access.
 - Native Bula-to-Bula also has a long-lived ML-DSA-87 identity. The pin is SHA-384 of that public key. The sender sees each recipient's identity when they connect as Bula; native receive sees the sender's. It is not a login. `bula doctor --rotate-identity` (or Settings → Identity) generates a new key and cert. A live share keeps the identity it started with until it stops. The previous fingerprint still matches for one hour so in-flight pins do not break. After that, old fingerprints stop matching.
 - On macOS, Keychain items for this identity (the wrap key, and any cert or key Bula stores) are named and described as Bula / BULA so they are identifiable in Keychain Access.
 - Every sign-in also gets a random device ID in the same form. It only helps the sender tell devices apart. Recipients see their own ID and the sender, not other devices. It is not a secret, gives no access, and says nothing about who holds the device.
@@ -47,7 +47,7 @@ Someone who gets only the token still has to guess the passphrase. Someone who g
 
 File names, sizes, and contents are AES-256-GCM encrypted before they reach the tunnel. The provider sees addresses, timing, how much data moves, the PIN, and the proof. To use the proof it would have to guess the words, or both the token and the passphrase.
 
-The provider also delivers the web page. One that actively changed the page could read what people type and the part of the link after `#`. Receiving with Bulla instead of a browser avoids this.
+The provider also delivers the web page. One that actively changed the page could read what people type and the part of the link after `#`. Receiving with Bula instead of a browser avoids this.
 
 ngrok's default `ngrok http` terminates TLS in ngrok's cloud. Same class as a Cloudflare public hostname: they can see the PIN and paths; mnemonic encryption still covers files.
 
@@ -59,9 +59,9 @@ The hop to `transit.magic-wormhole.io:4001` (or your helper) is plaintext TCP. T
 
 Files can be added and removed while a share is live, and only listed files can be opened, by random ID. Links inside shared folders are refused. Removing a file stops new downloads of it. A file that was already downloaded cannot be taken back.
 
-## Bulla-to-Bulla
+## Bula-to-Bula
 
-The receiving Bulla signs in at the web address with the words and PIN, or with the token and passphrase. It then gets the direct address and the sender's identity fingerprint, encrypted with the file key, so nobody without the words or the token can substitute another computer. If a direct connection is not possible, it uses the web address.
+The receiving Bula signs in at the web address with the words and PIN, or with the token and passphrase. It then gets the direct address and the sender's identity fingerprint, encrypted with the file key, so nobody without the words or the token can substitute another computer. If a direct connection is not possible, it uses the web address.
 
 The high-assurance native path is TLS 1.3 over TCP: ML-KEM-1024, ML-DSA-87, and AES-256-GCM-SHA384. QUIC may still be offered as a fallback. QUIC 1-RTT uses the same algorithms; QUIC Initial packets are AES-128-GCM per RFC 9001, so QUIC is not CNSA 2.0. Bula does not claim otherwise.
 
@@ -69,4 +69,4 @@ The browser path stays TLS 1.3 with hybrid PQC. `X25519MLKEM768` is allowed only
 
 The receive page has a **See my connection** panel: TLS version, cipher, certificate, CNSA flag, PQC flag, and whether this client took the server's preferred group.
 
-Direct Bulla-to-Bulla over TLS 1.3 TCP is the more secure path.
+Direct Bula-to-Bula over TLS 1.3 TCP is the more secure path.

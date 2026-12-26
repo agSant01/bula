@@ -13,10 +13,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
-	"github.com/gsantiago/bulla/internal/share"
-	"github.com/gsantiago/bulla/internal/wormhole"
+	"github.com/gsantiago/bula/internal/auth"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
+	"github.com/gsantiago/bula/internal/share"
+	"github.com/gsantiago/bula/internal/wormhole"
 )
 
 const signOffTime = 3 * time.Second

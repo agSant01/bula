@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 )
 
 func TestEchoedClientTagFailsHandshake(t *testing.T) {

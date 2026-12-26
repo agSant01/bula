@@ -6,7 +6,7 @@ import { bindSettings, currentProvider, prepareShare, saveIdleChoices } from "./
 
 const $ = (id) => document.getElementById(id);
 const startBtn = $("start");
-const call = (method, ...args) => Call.ByName("github.com/gsantiago/bulla/internal/ui.HostService." + method, ...args);
+const call = (method, ...args) => Call.ByName("github.com/gsantiago/bula/internal/ui.HostService." + method, ...args);
 
 const refreshEvery = 1000;
 
@@ -348,7 +348,7 @@ bindChat({ form: "host-chat-form", input: "host-chat-input", error: "host-chat-e
   }
 });
 
-Events.On("bulla:files-dropped", (event) => {
+Events.On("bula:files-dropped", (event) => {
   if (!event.data?.length) return;
   if (isShown("live")) addFiles(event.data);
   else if (isShown("idle") && !startBtn.disabled) pick(event.data);

@@ -6,7 +6,7 @@ The native host window and the browser recipient page share one stylesheet, `web
 
 The window is a Wails v3 webview: **WKWebView** on macOS, **WebKitGTK** on Linux, **WebView2** on Windows. `bula` without a webview (`-tags noui` or `CGO_ENABLED=0` on Unix) still runs share, receive, doctor, and tunnel. `bula ui` then says this build has no window.
 
-- The product is called **Bula** on screens. The command is `bula`. The Go module is still `bulla`. Config lives under `~/.config/bula` on macOS and Linux, and `%APPDATA%\bula` on Windows.
+- The product is called **Bula** on screens. The command is `bula`. The Go module is `github.com/gsantiago/bula`. Config lives under `~/.config/bula` on macOS and Linux, and `%APPDATA%\bula` on Windows.
 - There is one dark theme. All colours are variables at the top of `app.css`. The QR code stays black on white so it scans.
 - Dark red is for the main action and the selected choice. It is too dim for text on obsidian, so errors are light text with a red edge, and focus is a titanium outline.
 - The hanging mark is one plate with a bail, a titanium ring, and a dark-red chevron. `mark.svg` is intact and `mark-open.svg` has an empty keyway. The plate never splits. Receive uses the plate-only crop: `mark-plate.svg` when sealed and `mark-plate-open.svg` when unlocked. The window header, favicon, and Mac app icon also use `mark-plate.svg`.

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/tunnel"
+	"github.com/gsantiago/bula/internal/tunnel"
 )
 
 var quickURL = regexp.MustCompile(`https://[a-zA-Z0-9.-]+\.trycloudflare\.com`)

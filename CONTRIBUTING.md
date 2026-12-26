@@ -1,6 +1,6 @@
 # Contributing
 
-The product on screens is **Bula**. The command is `bula`. The Go module path in this tree is `github.com/gsantiago/bulla` until a public repository name is chosen.
+The product on screens is **Bula**. The command is `bula`. The Go module path in this tree is `github.com/gsantiago/bula` until a public repository name is chosen.
 
 There is no public git remote yet. Hosted CI starts after a GitHub remote exists. Until then, run the same targets locally.
 

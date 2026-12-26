@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/config"
-	"github.com/gsantiago/bulla/internal/host"
-	"github.com/gsantiago/bulla/internal/tunnel/cloudflare"
-	"github.com/gsantiago/bulla/internal/tunnel/ngrok"
+	"github.com/gsantiago/bula/internal/config"
+	"github.com/gsantiago/bula/internal/host"
+	"github.com/gsantiago/bula/internal/tunnel/cloudflare"
+	"github.com/gsantiago/bula/internal/tunnel/ngrok"
 )
 
 func newService(t *testing.T) (*HostService, string) {

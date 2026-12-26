@@ -20,7 +20,7 @@ const (
 	// maxWrongPINs counts across all devices, because one attacker can use many
 	// addresses and every tunnel visitor shares one.
 	maxWrongPINs = 10
-	cookieName   = "bulla_session"
+	cookieName   = "bula_session"
 )
 
 var (

@@ -9,7 +9,7 @@ func TestResolveHomeOverride(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
-	t.Setenv("BULLA_HOME", filepath.Join(home, "from-env"))
+	t.Setenv("BULA_HOME", filepath.Join(home, "from-env"))
 
 	paths, err := Resolve(filepath.Join(home, "from-flag"))
 	if err != nil {

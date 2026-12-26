@@ -14,8 +14,8 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 
-	"github.com/gsantiago/bulla/internal/config"
-	"github.com/gsantiago/bulla/web"
+	"github.com/gsantiago/bula/internal/config"
+	"github.com/gsantiago/bula/web"
 )
 
 //go:embed bula.icns
@@ -124,7 +124,7 @@ func Run(paths config.Paths, cfg config.File) error {
 	})
 	win.OnWindowEvent(events.Common.WindowFilesDropped, func(event *application.WindowEvent) {
 		files := event.Context().DroppedFiles()
-		app.Event.Emit("bulla:files-dropped", files)
+		app.Event.Emit("bula:files-dropped", files)
 	})
 	return app.Run()
 }

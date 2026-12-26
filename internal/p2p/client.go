@@ -8,13 +8,13 @@ import (
 
 	"github.com/quic-go/quic-go"
 
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
-	"github.com/gsantiago/bulla/internal/share"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
+	"github.com/gsantiago/bula/internal/share"
 )
 
 const dialTimeout = 4 * time.Second
 
-// Client is a signed-in direct connection to another Bulla.
+// Client is a signed-in direct connection to another Bula.
 type Client struct {
 	conn *quic.Conn
 }

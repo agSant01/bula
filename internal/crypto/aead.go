@@ -19,7 +19,7 @@ const (
 
 // DeriveChunkKey expands the share file key for one opaque file ID.
 func DeriveChunkKey(fileKey []byte, fileID string) ([]byte, error) {
-	return hkdf.Key(sha512.New384, fileKey, nil, "bulla-file:"+fileID, fileKeySize)
+	return hkdf.Key(sha512.New384, fileKey, nil, "bula-file:"+fileID, fileKeySize)
 }
 
 // Seal encrypts src under the share key for one item: a file ID or a label.

@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/gsantiago/bulla/internal/tunnel"
+	"github.com/gsantiago/bula/internal/tunnel"
 )
 
 func (t *Tunnel) namedName() string {

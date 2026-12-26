@@ -30,7 +30,7 @@ const (
 	identityMetaFile     = "identity.meta.json"
 	browserKeyFile       = "browser.pem"
 	browserCertFile      = "browser.crt"
-	identityCN           = "bulla-p2p"
+	identityCN           = "bula-p2p"
 
 	// IdentityOverlap is how long the previous ML-DSA identity still counts
 	// as a pin after RotateIdentity. After this, old fingerprints stop matching.
@@ -271,7 +271,7 @@ func LoadOrCreateBrowserCert(dataDir string) (tls.Certificate, error) {
 	if err != nil {
 		return tls.Certificate{}, fmt.Errorf("generate P-384: %w", err)
 	}
-	cert, err := selfSigned(priv, priv.Public(), "bulla-browser", "")
+	cert, err := selfSigned(priv, priv.Public(), "bula-browser", "")
 	if err != nil {
 		return tls.Certificate{}, err
 	}
@@ -348,12 +348,12 @@ func selfSigned(priv crypto.Signer, pub crypto.PublicKey, cn, name string) (tls.
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber: serial,
-		Subject:      pkix.Name{CommonName: cn, Organization: []string{"bulla"}},
+		Subject:      pkix.Name{CommonName: cn, Organization: []string{"bula"}},
 		NotBefore:    time.Now().Add(-time.Hour),
 		NotAfter:     time.Now().Add(10 * 365 * 24 * time.Hour),
 		KeyUsage:     x509.KeyUsageDigitalSignature,
 		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth, x509.ExtKeyUsageClientAuth},
-		DNSNames:     []string{"localhost", "bulla.local"},
+		DNSNames:     []string{"localhost", "bula.local"},
 	}
 	if name != "" {
 		tmpl.URIs = []*url.URL{{Scheme: "bula", Host: "id", Path: "/" + name}}

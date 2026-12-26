@@ -8,15 +8,15 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gsantiago/bulla/internal/config"
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
-	"github.com/gsantiago/bulla/internal/receive"
-	"github.com/gsantiago/bulla/internal/share"
+	"github.com/gsantiago/bula/internal/config"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
+	"github.com/gsantiago/bula/internal/receive"
+	"github.com/gsantiago/bula/internal/share"
 )
 
 const progressEvery = 100 * time.Millisecond
 
-// ReceiveService downloads from another Bulla.
+// ReceiveService downloads from another Bula.
 type ReceiveService struct {
 	paths  config.Paths
 	native native
@@ -151,7 +151,7 @@ func (s *ReceiveService) Save(file share.Entry, dir string) (string, error) {
 		progress.Done += int64(n)
 		if s.native != nil && time.Since(last) > progressEvery {
 			last = time.Now()
-			s.native.emit("bulla:progress", progress)
+			s.native.emit("bula:progress", progress)
 		}
 	})
 }
@@ -168,7 +168,7 @@ func (s *ReceiveService) Disconnect() {
 	s.client = nil
 }
 
-// ServiceShutdown signs off when Bulla quits.
+// ServiceShutdown signs off when Bula quits.
 func (s *ReceiveService) ServiceShutdown() error {
 	s.Disconnect()
 	return nil

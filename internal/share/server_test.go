@@ -12,8 +12,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/gsantiago/bulla/internal/auth"
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
+	"github.com/gsantiago/bula/internal/auth"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 )
 
 type fixture struct {
@@ -31,7 +31,7 @@ func newFixture(t *testing.T) *fixture {
 		t.Fatal(err)
 	}
 	catalog := NewCatalog("")
-	add(t, catalog, write(t, filepath.Join(t.TempDir(), "hello.txt"), "hello bulla"))
+	add(t, catalog, write(t, filepath.Join(t.TempDir(), "hello.txt"), "hello bula"))
 	web := fstest.MapFS{"receive/index.html": {Data: []byte("<html></html>")}}
 	f := &fixture{t: t, guard: guard, srv: NewServer(catalog, guard, web, []byte(`{}`), "host-share-0001", NewChat())}
 	var hello Hello
@@ -119,7 +119,7 @@ func TestNamesAndContentsAreSealed(t *testing.T) {
 	}
 	id := list.Files[0].ID
 	sealed = f.do(http.MethodGet, "/files/"+id, nil).Body.Bytes()
-	if got := f.open(sealed, id); string(got) != "hello bulla" {
+	if got := f.open(sealed, id); string(got) != "hello bula" {
 		t.Fatalf("got %q", got)
 	}
 	if code := f.do(http.MethodGet, "/files/..%2f..%2fetc%2fpasswd", nil).Code; code != http.StatusNotFound {

@@ -3,7 +3,7 @@ package host
 import (
 	"testing"
 
-	"github.com/gsantiago/bulla/internal/config"
+	"github.com/gsantiago/bula/internal/config"
 )
 
 func TestPickLAN(t *testing.T) {

@@ -17,13 +17,13 @@ const (
 type Source string
 
 const (
-	SourceXDG       Source = "XDG"
-	SourceAppData   Source = "AppData"
-	SourceBullaHome Source = "BULLA_HOME"
-	SourceFlagHome  Source = "--home"
+	SourceXDG      Source = "XDG"
+	SourceAppData  Source = "AppData"
+	SourceBulaHome Source = "BULA_HOME"
+	SourceFlagHome Source = "--home"
 )
 
-// Paths holds the resolved Bulla directories.
+// Paths holds the resolved Bula directories.
 type Paths struct {
 	Source  Source
 	Home    string
@@ -34,7 +34,7 @@ type Paths struct {
 	Runtime string
 }
 
-// Resolve selects XDG directories unless --home or BULLA_HOME is set.
+// Resolve selects XDG directories unless --home or BULA_HOME is set.
 // flagHome wins over the environment. An empty flagHome means unset.
 func Resolve(flagHome string) (Paths, error) {
 	home, err := os.UserHomeDir()
@@ -45,8 +45,11 @@ func Resolve(flagHome string) (Paths, error) {
 	if flagHome != "" {
 		return homeLayout(SourceFlagHome, expandHome(flagHome, home)), nil
 	}
+	if env := strings.TrimSpace(os.Getenv("BULA_HOME")); env != "" {
+		return homeLayout(SourceBulaHome, expandHome(env, home)), nil
+	}
 	if env := strings.TrimSpace(os.Getenv("BULLA_HOME")); env != "" {
-		return homeLayout(SourceBullaHome, expandHome(env, home)), nil
+		return homeLayout(SourceBulaHome, expandHome(env, home)), nil
 	}
 	if runtime.GOOS == "windows" {
 		return appDataLayout(home), nil

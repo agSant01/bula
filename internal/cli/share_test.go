@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gsantiago/bulla/internal/tunnel/cloudflare"
-	"github.com/gsantiago/bulla/internal/tunnel/ngrok"
+	"github.com/gsantiago/bula/internal/tunnel/cloudflare"
+	"github.com/gsantiago/bula/internal/tunnel/ngrok"
 )
 
 func TestShareProblemForBadHostname(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"time"
 
-	bcrypto "github.com/gsantiago/bulla/internal/crypto"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 )
 
 const (

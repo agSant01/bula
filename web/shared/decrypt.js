@@ -11,8 +11,8 @@ export async function deriveKeys(phrase, saltHex) {
   const typed = await crypto.subtle.importKey("raw", text.encode(phrase), "PBKDF2", false, ["deriveBits"]);
   const master = await crypto.subtle.deriveBits({ name: "PBKDF2", hash, salt, iterations: 210000 }, typed, 384);
   const base = await crypto.subtle.importKey("raw", master, "HKDF", false, ["deriveBits", "deriveKey"]);
-  const proof = new Uint8Array(await crypto.subtle.deriveBits(hkdf("bulla-auth"), base, 256));
-  const files = await crypto.subtle.deriveBits(hkdf("bulla-files"), base, 256);
+  const proof = new Uint8Array(await crypto.subtle.deriveBits(hkdf("bula-auth"), base, 256));
+  const files = await crypto.subtle.deriveBits(hkdf("bula-files"), base, 256);
   return {
     proof: Array.from(proof, (b) => b.toString(16).padStart(2, "0")).join(""),
     shareKey: await crypto.subtle.importKey("raw", files, "HKDF", false, ["deriveKey"]),
@@ -26,7 +26,7 @@ function hkdf(info) {
 // sealBytes encrypts one small item the way Seal does on the host, so a tunnel
 // cannot read a chat message.
 export async function sealBytes(plain, shareKey, item) {
-  const key = await crypto.subtle.deriveKey(hkdf("bulla-file:" + item), shareKey, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+  const key = await crypto.subtle.deriveKey(hkdf("bula-file:" + item), shareKey, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
   const nonce = crypto.getRandomValues(new Uint8Array(12));
   const aad = new DataView(new ArrayBuffer(8));
   aad.setBigUint64(0, 0n);
@@ -41,7 +41,7 @@ export async function sealBytes(plain, shareKey, item) {
 // openSealed decrypts one item, a file ID or a label, as it arrives. Each frame
 // becomes its own Blob so the browser can move a large file out of memory.
 export async function openSealed(stream, shareKey, item, onBytes = () => {}) {
-  const key = await crypto.subtle.deriveKey(hkdf("bulla-file:" + item), shareKey, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const key = await crypto.subtle.deriveKey(hkdf("bula-file:" + item), shareKey, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
   const read = exactReader(stream);
   const parts = [];
   for (let counter = 0; ; counter++) {

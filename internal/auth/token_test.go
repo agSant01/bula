@@ -50,8 +50,20 @@ func TestTokenNeedsItsPassphrase(t *testing.T) {
 
 func TestTokenTextKeepsItsFormatPrefix(t *testing.T) {
 	text := newGuard(t, TokenHandoff).Token(tokenHost).Encode()
-	if !strings.HasPrefix(text, "bulla1-") || !IsToken(text) {
+	if !strings.HasPrefix(text, "bula1-") || !IsToken(text) {
 		t.Fatal("token text lost its format prefix")
+	}
+}
+
+func TestParseTokenAcceptsLegacyPrefix(t *testing.T) {
+	text := newGuard(t, TokenHandoff).Token(tokenHost).Encode()
+	legacy := "bulla1-" + strings.TrimPrefix(text, "bula1-")
+	token, err := ParseToken(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if token.Host != tokenHost || !IsToken(legacy) {
+		t.Fatalf("legacy token host %q", token.Host)
 	}
 }
 

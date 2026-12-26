@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/gsantiago/bulla/internal/auth"
+	"github.com/gsantiago/bula/internal/auth"
 )
 
 // maxTokenFile is far above any real token, and keeps other files out.
