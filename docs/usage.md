@@ -1,0 +1,98 @@
+# Usage
+
+<p>
+  <img src="../web/shared/mark-plate.svg" width="56" alt="Bula mark">
+</p>
+
+Bula is a read-only share. You start it, hand someone a code, and they download. Files never leave your computer except as downloads they asked for. You can add and remove files while people are connected.
+
+The window is the usual way. The CLI does the same share from a terminal.
+
+[Watch the usage video](assets/usage.mp4) (scripted capture of the live host and receive screens, with demo words and PIN — not a live share)
+
+![Idle Send tab](assets/send-idle.png)
+
+## Window
+
+<img src="assets/icons/window.svg" width="18" alt=""> Open it with:
+
+```sh
+bula ui
+```
+
+Or open **Bula.app**. macOS starts the app with no arguments, so that is the same as `bula ui`.
+
+The window is 980×780. **Send** and **Receive** stay in the header. Switching tabs never stops a share or a download. A dark-red dot marks the side that is live. This computer’s ID (two words and four digits) sits in the top bar.
+
+### Send
+
+1. Drop files on the window, or **Choose files** / **Choose a folder**. You can start with none and add them after people connect.
+2. **Who can reach it** picks the path out of this computer:
+
+   | | Choice | What happens |
+   | --- | --- | --- |
+   | <img src="assets/icons/cloud.svg" width="18" alt=""> | **cloudflared** | Default. Phones on any network. trycloudflare gets a new address each time; a named tunnel keeps one hostname. |
+   | <img src="assets/icons/wifi.svg" width="18" alt=""> | **P2P** | This Wi-Fi. Direct Bula-to-Bula. Browsers stay on the LAN and will warn about the certificate. |
+   | <img src="assets/icons/splice.svg" width="18" alt=""> | **Magic Wormhole** | The other computer must run Bula. One peer. No phone, no public address. |
+   | <img src="assets/icons/ngrok.svg" width="18" alt=""> | **ngrok** | Phones on any network, through your ngrok account. |
+
+   **Change Provider** opens Settings. The window remembers the last choice. If cloudflared or ngrok does not start, the share does not start; it does not silently fall back to this Wi-Fi.
+
+3. **How they join**:
+
+   | | Choice | What you hand over |
+   | --- | --- | --- |
+   | <img src="assets/icons/phone.svg" width="18" alt=""> | **Phone join** | Six words and a 6-digit PIN. Scan the QR, then type the PIN. |
+   | <img src="assets/icons/token.svg" width="18" alt=""> | **Token handoff** | A long token and a passphrase. Send them on different channels. |
+
+   Wormhole always uses words and a PIN. The other Bula types both; there is nothing to scan.
+
+4. **Start sharing**.
+
+Live, the left pane is for a phone: QR, reach sentence, **Copy link**, PIN or passphrase. The right pane has the address and words (or the token), connected devices, and the file list. **Add files** / **Add a folder** updates every connected device. Chat is a bottom dock, one private thread per device.
+
+![Live share with QR, PIN, and files](assets/send-live.png)
+
+**Stop sharing** ends the origin and the tunnel. **New PIN** signs every device off; they join again with the new PIN.
+
+Hotel and guest Wi-Fi often block phone-to-laptop LAN traffic. Leave **cloudflared** (or **ngrok**) selected there. **P2P** is for a network you trust, when both devices are on it.
+
+### Receive
+
+The **Receive** tab asks for an address, a link, or a token, then only for what is still missing: six words and a PIN, only the PIN for a link that already holds the words, or the passphrase for a token. Magic Wormhole: leave the address blank and enter the words and the PIN.
+
+![Receive tab](assets/receive.png)
+
+![Unlocked download sheet](assets/receive-open.png)
+
+Pick a save folder. **Download new files as they are added** keeps pulling while the share is live. Chat on this tab is private with the sender.
+
+### Phone browser
+
+The share origin serves a recipient page. A QR or link already carries the words or the token after `#`, so the phone only asks for the PIN or the passphrase. Downloads decrypt on the device. Keep the page open until they finish.
+
+### Settings
+
+The sliders in the header edit `~/.config/bula/config.json`. Providers are a left-nav list with **Apply**. Cloudflare, P2P, Magic Wormhole, and ngrok each have a pane. It toggles trycloudflare vs a named tunnel, and it prompts when cloudflared is not logged in. A named share will not start until login finishes or the hostname is set.
+
+## CLI
+
+<img src="assets/icons/terminal.svg" width="18" alt=""> Same product, no window. Prefer prompts to `--words`, `--pin`, and `--passphrase`, which end up in shell history.
+
+```sh
+bula share                       # start now, add files later
+bula share --local ./file        # this Wi-Fi only, no tunnel
+bula share --provider wormhole
+bula share --provider ngrok
+bula share --mode token-handoff --token-file bula.token
+bula receive --follow <address, link, token, or token file>
+bula receive --words "six words in order" --pin 123456
+bula doctor
+bula tunnel status
+```
+
+While `bula share` runs, type or drop paths to add files. `ls` lists them, `rm <number>` removes one, `who` lists devices, `drop <id>` disconnects one, `pin` makes a new PIN. Chat: `chat` lists threads, `chat <id>` reads one, `say <id> <text>` sends. With one device, `say <text>` is enough.
+
+`--follow` on receive stays connected and downloads files as they are added. It never replaces a file: a second `a.txt` becomes `a (2).txt`.
+
+Flags and live commands: [cli.md](cli.md). Join crypto: [security.md](security.md). Providers: [tunnel.md](tunnel.md). Window chrome: [ui.md](ui.md).

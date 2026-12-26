@@ -1,6 +1,10 @@
 # UI
 
+<img src="assets/icons/window.svg" width="20" alt=""> How to send and receive: [usage.md](usage.md). [Usage video](assets/usage.mp4).
+
 The native host window and the browser recipient page share one stylesheet, `web/shared/app.css`. The look is **monolith signet**: obsidian surfaces, titanium edges, and dark red for what acts. It comes from `web/themes/monolith-signet`.
+
+The window is a Wails v3 webview: **WKWebView** on macOS, **WebKitGTK** on Linux, **WebView2** on Windows. `bula` without a webview (`-tags noui` or `CGO_ENABLED=0` on Unix) still runs share, receive, doctor, and tunnel. `bula ui` then says this build has no window.
 
 - The product is called **Bula** on screens. The command is `bula`. The Go module is still `bulla`. Config lives under `~/.config/bula`.
 - There is one dark theme. All colours are variables at the top of `app.css`. The QR code stays black on white so it scans.
