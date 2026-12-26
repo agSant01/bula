@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Go 1.27.5" src="https://img.shields.io/badge/Go-1.27.5-00ADD8?logo=go&amp;logoColor=white">
-  <img alt="FIPS-mode v1.26.0, not certified" src="https://img.shields.io/badge/FIPS--mode-v1.26.0_not_certified-7A1A1A">
+  <img alt="FIPS 140-3 module v1.26.0, CMVP #5581" src="https://img.shields.io/badge/FIPS_140--3-v1.26.0_CMVP_%235581-1F4D3A">
   <img alt="TLS 1.3 AES-256" src="https://img.shields.io/badge/TLS-1.3_AES--256-8e949e">
   <img alt="macOS 13+ Apple silicon" src="https://img.shields.io/badge/macOS-13%2B_Apple_silicon-111315?logo=apple&amp;logoColor=white">
 </p>
@@ -100,7 +100,7 @@ Default config is `~/.config/bula/config.json` (Windows: `%APPDATA%\bula\config.
 
 Shares are download-only. The link or QR carries the words or the token. The PIN or passphrase travels separately, so the link alone does not open the share.
 
-Two Bula processes connect directly over TLS 1.3 by default. Native TCP is the CNSA-shaped path (AES-256, ML-KEM-1024, ML-DSA-87). QUIC may fall back; its Initial packets are AES-128-GCM (RFC 9001), so that hop is not CNSA 2.0. FIPS-mode uses Go Cryptographic Module v1.26.0 in-process (`GOFIPS140=v1.26.0`); that is not a CMVP-certified-module claim. A browser path exists for devices that cannot run Bula, such as Android; that path is hybrid PQC and not CNSA 2.0. Phone decrypt uses Web Crypto, not the Go module.
+Two Bula processes connect directly over TLS 1.3 by default. Native TCP is the CNSA-shaped path (AES-256, ML-KEM-1024, ML-DSA-87). QUIC may fall back; its Initial packets are AES-128-GCM (RFC 9001), so that hop is not CNSA 2.0. FIPS-mode uses the FIPS 140-3 Go Cryptographic Module v1.26.0 in-process (`GOFIPS140=v1.26.0`), CMVP [#5581](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5581). That validates the module. Bula itself is not a full FIPS 140-3 compliance claim. On Go 1.27.5, `GOFIPS140=certified` still selects module v1.0.0; that alias moves to v1.26.0 in Go 1.28. A browser path exists for devices that cannot run Bula, such as Android; that path is hybrid PQC and not CNSA 2.0. Phone decrypt uses Web Crypto, not the Go module.
 
 Bula refuses to start unless FIPS-mode is on. Details: [docs/fips.md](docs/fips.md). Join proofs, PIN lock, and LAN trust: [docs/security.md](docs/security.md).
 
@@ -115,7 +115,7 @@ Bula refuses to start unless FIPS-mode is on. Details: [docs/fips.md](docs/fips.
 | [Config](docs/config.md) | XDG and AppData paths, `config.json` |
 | [Tunnels](docs/tunnel.md) | cloudflared, ngrok, Wormhole |
 | [Architecture](docs/architecture.md) | Share, P2P, chat, origin |
-| [FIPS](docs/fips.md) | FIPS-mode v1.26.0 (not certified), AES-256 |
+| [FIPS](docs/fips.md) | FIPS 140-3 module v1.26.0, CMVP #5581, AES-256 |
 | [CI](docs/ci.md) | `make ci` on Linux, Windows, and macOS |
 | [Contributing](CONTRIBUTING.md) | Checks, hooks, FIPS wording |
 | [Security policy](SECURITY.md) | Vulnerability reports |

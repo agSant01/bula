@@ -2,7 +2,7 @@
 
 How shares work, join proofs, and LAN trust: [docs/security.md](docs/security.md).
 
-FIPS-mode and CNSA-shaped TLS: [docs/fips.md](docs/fips.md). Bula uses Go Cryptographic Module **v1.26.0** in-process (`GOFIPS140=v1.26.0`). That is **not** a CMVP-certified-module claim and **not** a CNSA 2.0 validation.
+FIPS-mode and CNSA-shaped TLS: [docs/fips.md](docs/fips.md). Bula uses the FIPS 140-3 Go Cryptographic Module **v1.26.0** in-process (`GOFIPS140=v1.26.0`), CMVP **#5581**. That validates the module. Bula is **not** a full FIPS 140-3 compliance claim and **not** a CNSA 2.0 validation.
 
 ## Reporting a vulnerability
 

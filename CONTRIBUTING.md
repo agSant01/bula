@@ -6,7 +6,7 @@ There is no public git remote yet. Hosted CI starts after a GitHub remote exists
 
 ## Build and checks
 
-Needs Go 1.27.5 (see `go.mod`) and `make`. FIPS-mode is required: `GOFIPS140=v1.26.0`. That is the in-process Go Cryptographic Module, not a CMVP-certified artifact. Do not use `GOFIPS140=certified` on this toolchain; that alias still selects module v1.0.0, which has no ML-DSA.
+Needs Go 1.27.5 (see `go.mod`) and `make`. FIPS-mode is required: `GOFIPS140=v1.26.0`. That is the in-process FIPS 140-3 Go Cryptographic Module, CMVP #5581. Do not use `GOFIPS140=certified` on this toolchain; that alias still selects module v1.0.0, which has no ML-DSA. Starting with Go 1.28, `certified` selects v1.26.0.
 
 ```sh
 make ci       # fmt-check tidy-check vet lint vulncheck test build
@@ -44,7 +44,7 @@ Tests stay in `make ci`. Skip a hook with `--no-verify`.
 - Vulnerability reports: [SECURITY.md](SECURITY.md)
 - FIPS-mode / CNSA-shaped wording: [docs/fips.md](docs/fips.md)
 
-Do not describe Bula as FIPS-certified or CNSA-validated. Native TLS 1.3 over TCP is CNSA-shaped (AES-256, ML-KEM-1024, ML-DSA-87). QUIC Initial is AES-128-GCM (RFC 9001). The browser path is hybrid PQC. Phone decrypt uses Web Crypto, not the Go module.
+The Go module is FIPS 140-3 validated (CMVP #5581). Do not describe Bula the product as FIPS-certified or CNSA-validated. Native TLS 1.3 over TCP is CNSA-shaped (AES-256, ML-KEM-1024, ML-DSA-87). QUIC Initial is AES-128-GCM (RFC 9001). The browser path is hybrid PQC. Phone decrypt uses Web Crypto, not the Go module.
 
 ## Secrets
 

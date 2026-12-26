@@ -2,7 +2,7 @@
 
 Bula refuses to start unless this is on. Usage: [usage.md](usage.md).
 
-Go toolchain 1.27.5 and Go Cryptographic Module v1.26.0 are separate versions.
+Go toolchain 1.27.5 and Go Cryptographic Module v1.26.0 are separate versions. The module is FIPS 140-3 validated: CMVP [#5581](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5581), overall Level 1. That certificate covers the module. Bula is not a full FIPS 140-3 compliance claim for the product.
 
 ```sh
 make build
@@ -10,7 +10,7 @@ make build
 
 A plain `go build` fails to link on purpose. In FIPS mode Go also offers AES-128, and `internal/crypto/suites.go` limits it to AES-256. That needs `-ldflags=-checklinkname=0`, which the Makefile passes. The same FIPS module and linker flag apply on Linux and Windows.
 
-Do not use `GOFIPS140=certified` on Go 1.27.5. That alias still selects module v1.0.0, which has no ML-DSA. `bula doctor` reports `fips.enabled` for the in-process module. That is not a CMVP-certified-module claim and not a CNSA 2.0 validation.
+Build with `GOFIPS140=v1.26.0`. Do not use `GOFIPS140=certified` on Go 1.27.5. That alias still selects module v1.0.0, which has no ML-DSA. Starting with Go 1.28, `certified` selects v1.26.0. `bula doctor` reports `fips.enabled` and `fips.module` for the in-process module, and `fips.cmvp: 5581`.
 
 Bula refuses to start if FIPS mode is off, or if the linked module is below v1.26.0.
 

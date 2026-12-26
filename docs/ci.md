@@ -1,6 +1,6 @@
 # CI and release
 
-CI and release both call the Makefile, so a hosted run and a local run use the same commands. FIPS-mode is `GOFIPS140=v1.26.0` (Go Cryptographic Module in-process). That is not a CMVP-certified-module claim. See [fips.md](fips.md).
+CI and release both call the Makefile, so a hosted run and a local run use the same commands. FIPS-mode is `GOFIPS140=v1.26.0` (FIPS 140-3 Go Cryptographic Module in-process, CMVP #5581). Using that module is not a full FIPS 140-3 compliance claim for Bula. See [fips.md](fips.md).
 
 There is no public git remote yet. The workflow files sit in `.github/workflows/` and will run on GitHub Actions after a GitHub remote exists. Do not invent a repository name.
 
