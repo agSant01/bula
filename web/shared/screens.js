@@ -2,6 +2,7 @@ const $ = (id) => document.getElementById(id);
 
 // Sending and receiving run side by side. Each tab remembers its own screen.
 const screens = { send: "idle", receive: "join" };
+const views = ["idle", "live", "join", "sheet", "settings"];
 let tab = "send";
 let settingsOpen = false;
 let leavingSettings = null;
@@ -48,8 +49,14 @@ export function isShown(id) {
   return screens[tab] === id;
 }
 
+function showView(el, on) {
+  el.classList.toggle("is-off", !on);
+  el.inert = !on;
+  el.toggleAttribute("aria-hidden", !on);
+}
+
 function render() {
-  for (const id of ["idle", "live", "join", "sheet", "settings"]) $(id).hidden = !isShown(id);
+  for (const id of views) showView($(id), isShown(id));
   for (const name of Object.keys(screens)) $("tab-" + name).setAttribute("aria-pressed", !settingsOpen && name === tab);
   $("tab-settings")?.setAttribute("aria-pressed", settingsOpen);
   $("sending").hidden = screens.send !== "live";

@@ -21,17 +21,10 @@ type SettingsView struct {
 	Reach       ReachMap           `json:"reach"`
 }
 
-// Settings reads config.json and whether each reach path is usable.
-func (s *HostService) Settings() (SettingsView, error) {
-	cfg, err := config.Load(s.paths)
-	if err != nil {
-		return SettingsView{}, err
-	}
+func (s *HostService) settingsView(cfg config.File, acc cloudflare.Account, reach ReachMap) SettingsView {
 	s.mu.Lock()
-	s.cfg = cfg
 	sharing := s.session != nil
 	s.mu.Unlock()
-	acc := cloudflare.AccountStatus(cfg.Providers.Cloudflare.Binary)
 	return SettingsView{
 		File:        cfg,
 		Path:        s.paths.ConfigFile(),
@@ -39,8 +32,42 @@ func (s *HostService) Settings() (SettingsView, error) {
 		Sharing:     sharing,
 		Cloudflared: acc,
 		Interfaces:  host.NetworkInterfaces(),
-		Reach:       probeAll(cfg, acc),
-	}, nil
+		Reach:       reach,
+	}
+}
+
+// Settings reads config.json without probing reach. Cached cloudflared and
+// reach values are included when SettingsReach has already run.
+func (s *HostService) Settings() (SettingsView, error) {
+	cfg, err := config.Load(s.paths)
+	if err != nil {
+		return SettingsView{}, err
+	}
+	s.mu.Lock()
+	s.cfg = cfg
+	acc := s.reachAcc
+	reach := s.reachMap
+	s.mu.Unlock()
+	return s.settingsView(cfg, acc, reach), nil
+}
+
+// SettingsReach probes each provider and cloudflared login, then caches
+// the result for Settings.
+func (s *HostService) SettingsReach() (SettingsView, error) {
+	cfg, err := config.Load(s.paths)
+	if err != nil {
+		return SettingsView{}, err
+	}
+	s.mu.Lock()
+	s.cfg = cfg
+	s.mu.Unlock()
+	acc := cloudflare.AccountStatus(cfg.Providers.Cloudflare.Binary)
+	reach := probeAll(cfg, acc)
+	s.mu.Lock()
+	s.reachAcc = acc
+	s.reachMap = reach
+	s.mu.Unlock()
+	return s.settingsView(cfg, acc, reach), nil
 }
 
 // TestReach probes one provider without starting a share. cfg is the form

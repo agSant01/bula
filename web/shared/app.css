@@ -69,6 +69,21 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
+/* Settings ↔ Send stay mounted. display:none would drop layout and GPU layers. */
+.view {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  contain: layout paint style;
+}
+.view.is-off {
+  visibility: hidden;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
 body {
   min-height: 100vh;
   min-height: 100dvh;

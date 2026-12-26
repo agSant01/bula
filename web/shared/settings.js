@@ -10,8 +10,21 @@ let loaded = false;
 let draftProvider = "cloudflare";
 let saveTimer = 0;
 let saveChain = Promise.resolve();
+let savedKey = "";
 
 const saveWait = 180;
+
+function fileKey(file) {
+  return JSON.stringify(file);
+}
+
+function rememberFile(file) {
+  savedKey = fileKey(file);
+}
+
+function afterPaint(fn) {
+  requestAnimationFrame(() => setTimeout(fn, 0));
+}
 
 const providerCopy = {
   cloudflare: { title: "cloudflared", icon: "cloud", blurb: "Works from any network." },
@@ -187,7 +200,8 @@ function paintReachOne(name, probe, tested) {
 
 function paintReach(reach) {
   for (const name of ["cloudflare", "p2p", "wormhole", "ngrok"]) {
-    paintReachOne(name, reach?.[name] || {}, true);
+    const probe = reach?.[name] || {};
+    paintReachOne(name, probe, !!(probe.ok || probe.detail));
   }
 }
 
@@ -201,7 +215,7 @@ function scheduleSave(wait) {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     saveTimer = 0;
-    saveChain = saveChain.then(writeNow, writeNow);
+    saveChain = saveChain.then(() => writeNow(), () => writeNow());
   }, wait ?? saveWait);
 }
 
@@ -222,12 +236,14 @@ function applyStatus(next) {
   paintReach(next.reach);
 }
 
-async function writeNow() {
+async function writeNow(file) {
   if (!loaded) return false;
-  const file = currentFile();
+  file = file || currentFile();
+  if (fileKey(file) === savedKey) return true;
   $("settings-error").textContent = "";
   try {
     await call("SaveSettings", file);
+    rememberFile(file);
     if (view) view = { ...view, file };
     if (saved) saved = { ...saved, file };
     showLogin({ ...(view || {}), file });
@@ -239,11 +255,15 @@ async function writeNow() {
   }
 }
 
+function probedAccount(account) {
+  return !!(account?.installed || account?.loggedIn || account?.detail);
+}
+
 function showLogin(next) {
   const named = (next?.file?.providers?.cloudflare?.mode || "quick") === "named";
   const tunnel = (next?.file?.provider || currentProvider()) === "cloudflare";
   const account = next?.cloudflared || {};
-  const need = loaded && tunnel && named && !account.loggedIn;
+  const need = loaded && tunnel && named && probedAccount(account) && !account.loggedIn;
   $("cf-login").hidden = !need;
   if (!need) return;
   $("cf-login-text").textContent = account.detail || "cloudflared is not logged in. A named tunnel needs that.";
@@ -251,6 +271,7 @@ function showLogin(next) {
 
 function showAccount(next) {
   const account = next.cloudflared || {};
+  if (!probedAccount(account)) return;
   const named = next.file.providers.cloudflare.mode === "named";
   if (!account.installed) {
     $("cf-account-text").textContent = account.detail || "cloudflared is not installed.";
@@ -310,6 +331,7 @@ function fillForm(next) {
   showLogin(next);
   showAccount(next);
   paintReach(next.reach);
+  rememberFile(fileFromSettings());
 }
 
 export async function refreshSettings() {
@@ -320,6 +342,23 @@ export async function refreshSettings() {
   }
   applyStatus(next);
   return next;
+}
+
+export async function refreshReach() {
+  const next = await call("SettingsReach");
+  applyStatus(next);
+  return next;
+}
+
+function showSettingsPage() {
+  showPane(currentProvider());
+  openSettings();
+  afterPaint(() => {
+    refreshSettings().catch((err) => {
+      $("settings-error").textContent = "Couldn't load settings. " + errorText(err);
+    });
+    refreshReach().catch(() => {});
+  });
 }
 
 async function saveIdle() {
@@ -368,7 +407,7 @@ async function login() {
   $("load-bar").hidden = false;
   try {
     await call("LoginCloudflared");
-    await refreshSettings();
+    await refreshReach();
   } catch (err) {
     const text = "Couldn't finish cloudflared login. " + errorText(err);
     if (settingsShown()) $("settings-error").textContent = text;
@@ -385,7 +424,7 @@ export async function saveIdleChoices() {
 }
 
 export async function prepareShare() {
-  const next = await refreshSettings();
+  const next = await refreshReach();
   if ((next.file.provider || "cloudflare") !== "cloudflare") return next;
   const cf = next.file.providers.cloudflare;
   if (cf.mode !== "named") return next;
@@ -416,33 +455,18 @@ export function bindSettings() {
   onLeavingSettings(() => {
     clearTimeout(saveTimer);
     saveTimer = 0;
-    saveChain = saveChain.then(writeNow, writeNow);
+    const file = fileFromSettings();
+    saveChain = saveChain.then(() => writeNow(file), () => writeNow(file));
   });
-  $("tab-settings").addEventListener("click", async () => {
+  $("tab-settings").addEventListener("click", () => {
     if (settingsShown()) {
       closeSettings();
       return;
     }
-    try {
-      await refreshSettings();
-    } catch (err) {
-      $("settings-error").textContent = "Couldn't load settings. " + errorText(err);
-    }
-    if (!loaded) return;
-    showPane(currentProvider());
-    openSettings();
+    showSettingsPage();
   });
   $("open-settings").addEventListener("click", () => $("tab-settings").click());
-  $("change-provider").addEventListener("click", async () => {
-    try {
-      await refreshSettings();
-    } catch (err) {
-      $("settings-error").textContent = "Couldn't load settings. " + errorText(err);
-    }
-    if (!loaded) return;
-    showPane(currentProvider());
-    openSettings();
-  });
+  $("change-provider").addEventListener("click", showSettingsPage);
   $("login-cf").addEventListener("click", login);
   $("settings-login").addEventListener("click", login);
   $("use-quick").addEventListener("click", setQuick);
@@ -499,5 +523,7 @@ export function bindSettings() {
     $(id)?.addEventListener("input", () => scheduleSave(saveWait));
     $(id)?.addEventListener("change", () => scheduleSave(0));
   }
-  refreshSettings().catch(() => {});
+  refreshSettings()
+    .then(() => refreshReach())
+    .catch(() => {});
 }

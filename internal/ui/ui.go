@@ -17,6 +17,7 @@ import (
 	"github.com/gsantiago/bulla/internal/config"
 	"github.com/gsantiago/bulla/internal/host"
 	"github.com/gsantiago/bulla/internal/share"
+	"github.com/gsantiago/bulla/internal/tunnel/cloudflare"
 	"github.com/gsantiago/bulla/internal/tunnel/ngrok"
 	"github.com/gsantiago/bulla/web"
 )
@@ -33,8 +34,10 @@ type HostService struct {
 	cfg   config.File
 	app   *application.App
 
-	mu      sync.Mutex
-	session *host.Session
+	mu       sync.Mutex
+	session  *host.Session
+	reachAcc cloudflare.Account
+	reachMap ReachMap
 }
 
 // SessionView is what the share screen shows.

@@ -7,9 +7,11 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gsantiago/bulla/internal/config"
 	"github.com/gsantiago/bulla/internal/host"
+	"github.com/gsantiago/bulla/internal/tunnel/cloudflare"
 	"github.com/gsantiago/bulla/internal/tunnel/ngrok"
 )
 
@@ -158,6 +160,24 @@ func TestSettingsReadAndWriteConfigFile(t *testing.T) {
 	}
 	if !strings.Contains(string(data), `"mode": "named"`) {
 		t.Fatalf("disk %s", data)
+	}
+}
+
+func TestSettingsSkipsReachProbes(t *testing.T) {
+	svc, _ := newService(t)
+	start := time.Now()
+	view, err := svc.Settings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d := time.Since(start); d > 200*time.Millisecond {
+		t.Fatalf("Settings took %s", d)
+	}
+	if view.Reach != (ReachMap{}) {
+		t.Fatalf("Settings probed: %+v", view.Reach)
+	}
+	if view.Cloudflared != (cloudflare.Account{}) {
+		t.Fatalf("Settings listed tunnels: %+v", view.Cloudflared)
 	}
 }
 

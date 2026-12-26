@@ -24,7 +24,7 @@
     </button>
   </header>
 
-  <main id="idle" class="page">
+  <main id="idle" class="view page">
     <h1>Share files from this computer</h1>
     <p class="soft">Others can only download. You can add and remove files at any time.</p>
 
@@ -101,7 +101,7 @@
     <p id="idle-error" class="toast error" role="alert"></p>
   </main>
 
-  <main id="live" class="live" hidden>
+  <main id="live" class="view live is-off" inert>
     <section class="panel handoff" aria-label="Invite">
       <img id="qr" class="qr" alt="QR code for this share" data-phone-reach>
       <p id="reach" class="soft small"></p>
@@ -188,7 +188,7 @@
     </div>
   </main>
 
-  <main id="join" class="gate" hidden>
+  <main id="join" class="view gate is-off" inert>
     <div class="signet"><img src="/shared/mark-plate.svg" alt=""><p class="state-note">Sealed</p></div>
     <h1>Receive from another Bula</h1>
     <p class="soft">Enter what the sender's window shows.</p>
@@ -212,7 +212,7 @@
     </form>
   </main>
 
-  <main id="sheet" class="files-page" hidden>
+  <main id="sheet" class="view files-page is-off" inert>
     <p id="offline" class="notice" role="status" hidden>Connection lost. Trying again…</p>
     <header class="list-head">
       <div class="signet"><img src="/shared/mark-plate-open.svg" alt="Unlocked"></div>
@@ -257,7 +257,7 @@
     <p id="route" class="soft small"></p>
   </main>
 
-  <main id="settings" class="page settings-page" hidden>
+  <main id="settings" class="view page settings-page is-off" inert>
     <h1>Settings</h1>
     <p class="soft">These are the same values as in the config file. You don't need to edit the file.</p>
 
