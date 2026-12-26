@@ -8,7 +8,7 @@ Start here: **[usage.md](usage.md)**
 
 | | | |
 | --- | --- | --- |
-| <img src="assets/icons/window.svg" width="18" alt=""> | [usage.md](usage.md) | Window and CLI, start to download |
+| <img src="assets/icons/window.svg" width="18" alt=""> | [usage.md](usage.md) | First run, window, and CLI |
 | <img src="assets/icons/terminal.svg" width="18" alt=""> | [cli.md](cli.md) | Flags, live commands, chat |
 | <img src="assets/icons/window.svg" width="18" alt=""> | [ui.md](ui.md) | Layout, theme, icons |
 | | [security.md](security.md) | Join proofs, PIN lock, LAN trust |

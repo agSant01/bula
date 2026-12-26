@@ -6,21 +6,28 @@
 
 Bula is a read-only share. You start it, hand someone a code, and they download. Files never leave your computer except as downloads they asked for. You can add and remove files while people are connected.
 
-The window is the usual way. The CLI does the same share from a terminal.
+The window is the usual way. The CLI does the same share from a terminal. Open the window, or run `bula`.
 
 ![Idle Send tab](assets/send-idle.png)
 
-## Window
+## First run
 
-<img src="assets/icons/window.svg" width="18" alt=""> Open it with:
+Needs Go 1.27.5. The Mac window needs macOS 13 or later on Apple silicon and the Xcode command-line tools.
 
 ```sh
-bula ui
+make build
+./bin/bula ui
 ```
 
-Or open **Bula.app**. macOS starts the app with no arguments, so that is the same as `bula ui`.
+Or open **Bula.app** after `make app`. macOS starts the app with no arguments, so that is the same as `bula ui`.
 
-The window is 980×780. **Send** and **Receive** stay in the header. Switching tabs never stops a share or a download. A dark-red dot marks the side that is live. This computer’s ID (two words and four digits) sits in the top bar.
+On the **Send** tab: drop files (or start empty), leave **cloudflared** and **Words and PIN** unless you have a reason not to, then **Start sharing**. Hand them the QR. Send the PIN another way. They scan, type the PIN, and download.
+
+That is enough for a phone on any network, or another computer on Bula’s **Receive** tab.
+
+## Window
+
+<img src="assets/icons/window.svg" width="18" alt=""> The window is 980×780. **Send** and **Receive** stay in the header. Switching tabs never stops a share or a download. A dark-red dot marks the side that is live. This computer’s ID (two words and four digits) sits in the top bar.
 
 ### Send
 
@@ -77,6 +84,12 @@ The sliders in the header edit `~/.config/bula/config.json`. Providers are a lef
 
 ![Settings, cloudflared](assets/settings.png)
 
+![Settings, P2P](assets/settings-p2p.png)
+
+![Settings, Magic Wormhole](assets/settings-wormhole.png)
+
+![Settings, ngrok](assets/settings-ngrok.png)
+
 ## CLI
 
 <img src="assets/icons/terminal.svg" width="18" alt=""> Same product, no window. Prefer prompts to `--words`, `--pin`, and `--passphrase`, which end up in shell history.
@@ -97,4 +110,11 @@ While `bula share` runs, type or drop paths to add files. `ls` lists them, `rm <
 
 `--follow` on receive stays connected and downloads files as they are added. It never replaces a file: a second `a.txt` becomes `a (2).txt`.
 
-Flags and live commands: [cli.md](cli.md). Join crypto: [security.md](security.md). Providers: [tunnel.md](tunnel.md). Window chrome: [ui.md](ui.md).
+## What not to do
+
+- Do not put the PIN or passphrase in the same message as the link. The link alone should not open the share.
+- Do not pick **P2P** on hotel or guest Wi-Fi. Phones often cannot reach the laptop there.
+- Do not pass `--pin`, `--words`, or `--passphrase` on a shared machine if you can type them at the prompt instead.
+- Do not treat a LAN certificate warning as a bug. Accepting it means trusting that network.
+
+Flags and live commands: [cli.md](cli.md). Join crypto: [security.md](security.md). Providers: [tunnel.md](tunnel.md). Window chrome: [ui.md](ui.md). FIPS-mode: [fips.md](fips.md).
