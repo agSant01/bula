@@ -5,8 +5,8 @@
 <h1 align="center">Bula</h1>
 
 <p align="center">
-  Read-only file share. Start a window, hand someone a QR code and a PIN,
-  and they download on their phone or another computer. Files stay on yours.
+  Hand someone a QR code and a PIN. They download from your computer.
+  The files stay on yours.
 </p>
 
 <p align="center">
@@ -17,39 +17,42 @@
 </p>
 
 <p align="center">
-  <a href="docs/usage.md">Usage</a>
+  <a href="#quick-start">Quick start</a>
+  · <a href="#how-a-share-works">How a share works</a>
+  · <a href="#how-the-seal-holds">Security</a>
+  · <a href="docs/usage.md">Usage</a>
   · <a href="docs/cli.md">CLI</a>
-  · <a href="docs/ui.md">UI</a>
-  · <a href="docs/security.md">Security</a>
-  · <a href="docs/architecture.md">Architecture</a>
   · <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-Two Bula processes connect directly over TLS 1.3 by default. Native TCP is the CNSA-shaped path (AES-256, ML-KEM-1024, ML-DSA-87). QUIC may fall back; its Initial packets are AES-128-GCM (RFC 9001), so that hop is not CNSA 2.0. FIPS-mode uses Go Cryptographic Module v1.26.0 in-process (`GOFIPS140=v1.26.0`); that is not a CMVP-certified-module claim. A browser path exists for devices that cannot run Bula, such as Android; that path is hybrid PQC and not CNSA 2.0.
+You start Bula on your machine, drop the files you want to share, and hand over a way in. The other person scans, types the PIN, and downloads. They can only read. You can add or remove files while they are connected. Chat is a private thread with each device.
 
-oneflare is a separate tool and is not replaced by this program.
+The product on screens is **Bula**. The command is `bula`. The Go module is still `bulla`. That spelling is Latin *bulla*: a seal, a papal bull, a bubble. Config lives under `~/.config/bula` on macOS and Linux, and `%APPDATA%\bula` on Windows.
 
-The product on screens is **Bula**. The command is `bula`. The Go module is still `bulla`. Config lives under `~/.config/bula` on macOS and Linux, and `%APPDATA%\bula` on Windows.
+## Quick start
 
-The module spelling is Latin *bulla*: a seal, a papal bull, a bubble.
-
-## Usage
+Needs Go 1.27.5. The Mac window needs macOS 13 or later on Apple silicon and the Xcode command-line tools.
 
 ```sh
+make build
 ./bin/bula ui
 ```
 
-That opens the native window (980×780). Sending and receiving run side by side.
+That opens the native window (980×780). Sending and receiving sit side by side. Or open **Bula.app** after `make app`.
 
-1. **Send** — drop files or start empty. Pick who can reach the share and the join mode, then **Start sharing**.
-2. Hand the other person the QR (or the address and six words) and, separately, the PIN. For Token and passphrase, send the token one way and the passphrase another. Both modes have a QR; the difference is security.
-3. They scan, enter the PIN, and download. You can add or remove files while they are connected. Chat is a private thread with each device.
-
-Full walkthrough, with the window and the CLI: [docs/usage.md](docs/usage.md).
+## How a share works
 
 ![Bula Send tab, idle](docs/assets/send-idle.png)
 
-[send live](docs/assets/send-live.png) · [receive](docs/assets/receive.png)
+1. **Send.** Drop files, or start empty and add them later. Pick who can reach the share and how they join, then **Start sharing**.
+2. **Hand it over.** Give them the QR (or the address and six words). Send the PIN another way. For Token and passphrase, send the token one way and the passphrase another. Both modes have a QR; the difference is security.
+3. **They download.** They scan, enter the PIN, and save the files. A phone can use the browser page. Another computer can use Bula’s **Receive** tab.
+
+![Live share with QR, PIN, and files](docs/assets/send-live.png)
+
+![Receive tab](docs/assets/receive.png)
+
+Full walkthrough, window and CLI: [docs/usage.md](docs/usage.md).
 
 ### Who can reach it
 
@@ -60,7 +63,11 @@ Full walkthrough, with the window and the CLI: [docs/usage.md](docs/usage.md).
 | <img src="docs/assets/icons/splice.svg" width="20" alt=""> | **Magic Wormhole** | Two native Bula processes. No phone, no public address. |
 | <img src="docs/assets/icons/ngrok.svg" width="20" alt=""> | **ngrok** | Any network, through your ngrok account. Phones open HTTPS. |
 
-### Join mode
+Hotel and guest Wi-Fi often block phone-to-laptop LAN traffic. Leave **cloudflared** or **ngrok** selected there. **P2P** is for a network you trust, when both devices are on it.
+
+Bula writes its own named-tunnel ingress (`~/.config/bula/bula.yml`). oneflare is a separate tool; Bula leaves `~/.cloudflared/oneflare.yml` alone. See [docs/tunnel.md](docs/tunnel.md).
+
+### How they join
 
 Both modes have a QR. The difference is security.
 
@@ -69,7 +76,9 @@ Both modes have a QR. The difference is security.
 | <img src="docs/assets/icons/phone.svg" width="20" alt=""> | **Words and PIN** (default) | Six words plus a 6-digit PIN. The QR and link carry the words, not the PIN. |
 | <img src="docs/assets/icons/token.svg" width="20" alt=""> | **Token and passphrase** | A long token plus a passphrase sent separately. The QR and link carry the token, not the passphrase. |
 
-### CLI
+The word list in `internal/auth/words.txt` is the EFF large word list without its four hyphenated words, by the [Electronic Frontier Foundation](https://www.eff.org/dice), under [CC BY](https://www.eff.org/copyright).
+
+### From a terminal
 
 <img src="docs/assets/icons/terminal.svg" width="18" alt=""> Same share, from a terminal. Prefer the window unless you are scripting.
 
@@ -87,7 +96,13 @@ bula tunnel status
 
 Default config is `~/.config/bula/config.json` (Windows: `%APPDATA%\bula\config.json`). The window **Settings** view edits that file. `~/.bulla` is used only with `--home` or `BULLA_HOME`.
 
-The word list in `internal/auth/words.txt` is the EFF large word list without its four hyphenated words, by the [Electronic Frontier Foundation](https://www.eff.org/dice), under [CC BY](https://www.eff.org/copyright).
+## How the seal holds
+
+Shares are download-only. The link or QR carries the words or the token. The PIN or passphrase travels separately, so the link alone does not open the share.
+
+Two Bula processes connect directly over TLS 1.3 by default. Native TCP is the CNSA-shaped path (AES-256, ML-KEM-1024, ML-DSA-87). QUIC may fall back; its Initial packets are AES-128-GCM (RFC 9001), so that hop is not CNSA 2.0. FIPS-mode uses Go Cryptographic Module v1.26.0 in-process (`GOFIPS140=v1.26.0`); that is not a CMVP-certified-module claim. A browser path exists for devices that cannot run Bula, such as Android; that path is hybrid PQC and not CNSA 2.0. Phone decrypt uses Web Crypto, not the Go module.
+
+Bula refuses to start unless FIPS-mode is on. Details: [docs/fips.md](docs/fips.md). Join proofs, PIN lock, and LAN trust: [docs/security.md](docs/security.md).
 
 ## Docs
 
@@ -107,7 +122,7 @@ The word list in `internal/auth/words.txt` is the EFF large word list without it
 
 ## Build
 
-Needs Go 1.27.5. The Mac GUI needs macOS 13 or later on Apple silicon and the Xcode command-line tools. Bulla refuses to start unless FIPS-mode is on (`GOFIPS140=v1.26.0`). That is the in-process Go module, not a CMVP-certified artifact. The window uses WKWebView (macOS), WebKitGTK (Linux), or WebView2 (Windows).
+The window uses WKWebView (macOS), WebKitGTK (Linux), or WebView2 (Windows).
 
 ```sh
 make build
