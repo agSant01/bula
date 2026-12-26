@@ -3,6 +3,7 @@ package receive
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -35,6 +36,14 @@ type origin struct {
 	http    *http.Client
 	session string
 	fileKey []byte
+	peerTLS *tls.Conn
+}
+
+func (o *origin) pinSender(want string) error {
+	if o == nil || o.peerTLS == nil {
+		return nil
+	}
+	return bcrypto.MatchFingerprint(o.peerTLS.ConnectionState(), want)
 }
 
 // signIn proves what the person entered. On a LAN the certificate is not

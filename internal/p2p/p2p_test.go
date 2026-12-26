@@ -49,3 +49,11 @@ func TestDialNeedsSessionAndIdentity(t *testing.T) {
 		t.Fatal("accepted the wrong identity")
 	}
 }
+
+func TestClientTLSPinsFingerprint(t *testing.T) {
+	host, guest := newIdentity(t), newIdentity(t)
+	cfg := ClientTLS(guest, bcrypto.PublicFingerprint(host.Private.PublicKey()))
+	if len(cfg.NextProtos) != 1 || cfg.NextProtos[0] != ALPN {
+		t.Fatalf("alpn %v", cfg.NextProtos)
+	}
+}

@@ -66,7 +66,11 @@ func serveOnce(ctx context.Context, helper string, token, psk []byte, identity *
 	if err != nil {
 		return err
 	}
-	tlsConn, err := Handshake(conn, identity, psk, false)
+	if err := Shake(conn, psk, false); err != nil {
+		conn.Close()
+		return err
+	}
+	tlsConn, err := Handshake(conn, identity, psk, false, "")
 	if err != nil {
 		conn.Close()
 		return err
@@ -86,7 +90,11 @@ func Dial(ctx context.Context, helper, secret string, identity *bcrypto.Identity
 	if err != nil {
 		return nil, nil, err
 	}
-	tlsConn, err := Handshake(conn, identity, psk, true)
+	if err := Shake(conn, psk, true); err != nil {
+		conn.Close()
+		return nil, nil, err
+	}
+	tlsConn, err := Handshake(conn, identity, psk, true, "")
 	if err != nil {
 		conn.Close()
 		return nil, nil, err

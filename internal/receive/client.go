@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path"
 	"path/filepath"
@@ -33,8 +34,9 @@ type Client struct {
 	web  *origin
 	info share.Device
 
-	mu     sync.Mutex
-	direct *p2p.Client
+	mu         sync.Mutex
+	direct     *p2p.Client
+	directHTTP *origin
 }
 
 // Connect signs in at the web address, then tries to connect directly to the
@@ -62,9 +64,30 @@ func Connect(ctx context.Context, paths config.Paths, login Login) (*Client, err
 		web.Close()
 		return nil, err
 	}
+	if err := web.pinSender(peer.Fingerprint); err != nil {
+		web.signOff()
+		web.Close()
+		return nil, err
+	}
 	c := &Client{web: web, info: device}
-	if direct, err := p2p.Dial(ctx, peer, web.session, identity); err == nil {
-		c.direct = direct
+	if conn, err := p2p.DialTLS(ctx, peer, identity); err == nil {
+		rt, err := wormhole.ClientTransport(conn)
+		if err != nil {
+			conn.Close()
+		} else {
+			c.directHTTP = &origin{
+				base:    "https://bulla.local",
+				http:    &http.Client{Transport: rt},
+				session: web.session,
+				fileKey: web.fileKey,
+				peerTLS: conn,
+			}
+		}
+	}
+	if c.directHTTP == nil {
+		if direct, err := p2p.Dial(ctx, peer, web.session, identity); err == nil {
+			c.direct = direct
+		}
 	}
 	return c, nil
 }
@@ -95,6 +118,7 @@ func openOrigin(ctx context.Context, paths config.Paths, login Login, identity *
 		tlsConn.Close()
 		return nil, err
 	}
+	web.peerTLS = tlsConn
 	return web, nil
 }
 
@@ -106,7 +130,26 @@ func shareUnreachable(err error) bool {
 func (c *Client) Direct() bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.direct != nil
+	return c.direct != nil || c.directHTTP != nil
+}
+
+// Connection describes the hop this client is using.
+func (c *Client) Connection() bcrypto.Connection {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.directHTTP != nil && c.directHTTP.peerTLS != nil {
+		return bcrypto.Describe(c.directHTTP.peerTLS.ConnectionState(), bcrypto.ProfileP2P)
+	}
+	if c.direct != nil {
+		return bcrypto.Describe(c.direct.TLSState(), bcrypto.ProfileP2P).MarkQUICInitial()
+	}
+	if c.web != nil && c.web.peerTLS != nil {
+		return bcrypto.Describe(c.web.peerTLS.ConnectionState(), bcrypto.ProfileP2P)
+	}
+	return bcrypto.Connection{
+		Profile: string(bcrypto.ProfileBrowser),
+		Note:    "connected through the web origin (browser-hybrid TLS)",
+	}
 }
 
 // Device is the ID of this computer in the share. The sender sees it too.
@@ -125,6 +168,9 @@ func (c *Client) Close() {
 func (c *Client) source() source {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.directHTTP != nil {
+		return c.directHTTP
+	}
 	if c.direct != nil {
 		return c.direct
 	}
@@ -134,6 +180,10 @@ func (c *Client) source() source {
 func (c *Client) dropDirect() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.directHTTP != nil {
+		c.directHTTP.Close()
+		c.directHTTP = nil
+	}
 	if c.direct != nil {
 		c.direct.Close()
 		c.direct = nil

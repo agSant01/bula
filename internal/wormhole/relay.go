@@ -2,13 +2,21 @@ package wormhole
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha512"
+	"crypto/subtle"
 	"errors"
 	"fmt"
 	"io"
 	"net"
 	"strings"
 	"time"
+)
+
+const (
+	slotClient = "bula-slot-client"
+	slotServer = "bula-slot-server"
 )
 
 const handshakeLimit = 256
@@ -85,6 +93,35 @@ func DialHelper(ctx context.Context, helper string, token []byte) (net.Conn, err
 		return nil, err
 	}
 	return conn, nil
+}
+
+// Shake is a directional check on the plaintext splice after ok. Client and
+// server tags differ; echoing the client tag fails. The volunteer helper is
+// not an authenticated hop.
+func Shake(conn net.Conn, psk []byte, client bool) error {
+	localLabel, peerLabel := slotServer, slotClient
+	if client {
+		localLabel, peerLabel = slotClient, slotServer
+	}
+	local := slotTag(psk, localLabel)
+	expect := slotTag(psk, peerLabel)
+	peer, err := exchange(conn, local, client)
+	if err != nil {
+		return fmt.Errorf("wormhole slot: %w", err)
+	}
+	if subtle.ConstantTimeCompare(local, peer) == 1 {
+		return fmt.Errorf("wormhole slot echo")
+	}
+	if subtle.ConstantTimeCompare(expect, peer) != 1 {
+		return fmt.Errorf("wormhole slot mismatch")
+	}
+	return nil
+}
+
+func slotTag(psk []byte, label string) []byte {
+	mac := hmac.New(sha512.New384, psk)
+	mac.Write([]byte(label))
+	return mac.Sum(nil)
 }
 
 func handshake(ctx context.Context, conn net.Conn, token, side []byte) error {

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -12,12 +13,15 @@ import (
 	"net"
 	"net/http"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/gsantiago/bulla/internal/auth"
 	bcrypto "github.com/gsantiago/bulla/internal/crypto"
 )
+
+const contentSecurityPolicy = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+type hopAuthKey struct{}
 
 // PollTime bounds one wait for changes. cloudflared quick tunnels do not carry
 // server-sent events, and cut requests that stay silent for 100 seconds.
@@ -55,13 +59,16 @@ type Unlock struct {
 // Server is the recipient origin. Everything it says about the files is sealed
 // with the share key, so a tunnel provider cannot read names or contents.
 type Server struct {
-	catalog *Catalog
-	guard   *auth.Guard
-	assets  fs.FS
-	peer    []byte
-	host    string
-	chat    *Chat
-	mux     *http.ServeMux
+	catalog     *Catalog
+	guard       *auth.Guard
+	assets      fs.FS
+	peer        []byte
+	host        string
+	chat        *Chat
+	mux         *http.ServeMux
+	originCert  *x509.Certificate
+	edge        string
+	terminating bool
 }
 
 // NewServer builds the read-only origin handler. assets is the embedded web
@@ -85,6 +92,7 @@ func NewServer(catalog *Catalog, guard *auth.Guard, assets fs.FS, peer []byte, h
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(Hello{Mode: s.guard.Mode(), Salt: hex.EncodeToString(s.guard.Salt())})
 	})
+	s.mux.HandleFunc("GET /connection", s.connection)
 	s.mux.HandleFunc("POST /unlock", s.unlock)
 	s.mux.HandleFunc("GET /files", s.signedIn(s.listFiles))
 	s.mux.HandleFunc("GET /files/{id}", s.signedIn(s.download))
@@ -98,6 +106,32 @@ func NewServer(catalog *Catalog, guard *auth.Guard, assets fs.FS, peer []byte, h
 	return s
 }
 
+// SetOriginCert is the certificate this origin presents, for "See my connection".
+func (s *Server) SetOriginCert(cert tls.Certificate) {
+	if len(cert.Certificate) == 0 {
+		return
+	}
+	parsed, err := x509.ParseCertificate(cert.Certificate[0])
+	if err != nil {
+		return
+	}
+	s.originCert = parsed
+}
+
+// SetEdge records a TLS-terminating publisher such as ngrok or Cloudflare.
+func (s *Server) SetEdge(name string, terminating bool) {
+	s.edge = name
+	s.terminating = terminating
+}
+
+// UnauthenticatedHop marks requests that arrived through a hop that is not
+// authenticated, such as the volunteer Wormhole helper.
+func UnauthenticatedHop(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), hopAuthKey{}, true)))
+	})
+}
+
 // Handler adds the headers every response carries.
 func (s *Server) Handler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -105,8 +139,26 @@ func (s *Server) Handler() http.Handler {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Content-Security-Policy", contentSecurityPolicy)
 		s.mux.ServeHTTP(w, r)
 	})
+}
+
+func (s *Server) connection(w http.ResponseWriter, r *http.Request) {
+	cs := tls.ConnectionState{}
+	if r.TLS != nil {
+		cs = *r.TLS
+	}
+	profile := bcrypto.ProfileOf(cs)
+	if profile != bcrypto.ProfileP2P {
+		profile = bcrypto.ProfileBrowser
+	}
+	info := bcrypto.Describe(cs, profile).WithCert(s.originCert)
+	if s.terminating && s.edge != "" {
+		info = info.MarkTerminating(s.edge)
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(info)
 }
 
 func (s *Server) unlock(w http.ResponseWriter, r *http.Request) {
@@ -164,14 +216,8 @@ func (s *Server) people(session string) Device {
 }
 
 func clientAddr(r *http.Request) string {
-	if ip := strings.TrimSpace(r.Header.Get("CF-Connecting-IP")); ip != "" {
-		return ip
-	}
-	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		if i := strings.IndexByte(xff, ','); i >= 0 {
-			xff = xff[:i]
-		}
-		return strings.TrimSpace(xff)
+	if r.Context().Value(hopAuthKey{}) != nil {
+		return ""
 	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {

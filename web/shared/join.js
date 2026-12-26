@@ -1,7 +1,7 @@
 import { Call, Events } from "/wails/runtime.js";
 import { bindChat, paintChat } from "./chat.js";
 import { createDownloads } from "./downloads.js";
-import { connectedFor } from "./format.js";
+import { connectedFor, paintConnection } from "./format.js";
 import { openTab, setScreen } from "./screens.js";
 import { isToken, secretIn, showCodeField } from "./signin.js";
 
@@ -81,9 +81,17 @@ function showPeople(info) {
 function update(view) {
   const added = downloads.update(view.list.files);
   showPeople({ id: view.device, host: view.host || view.list.host, addr: view.addr, since: view.since });
+  const hop = view.connection || {};
   $("route").textContent = view.direct
-    ? "Connected directly to the other computer."
-    : "Connected through the web address. Files stay encrypted on the way.";
+    ? hop.cnsa
+      ? "Connected directly over TLS 1.3 (CNSA-shaped). No QUIC Initial."
+      : hop.quicInitialAes128
+        ? "Connected directly over QUIC. 1-RTT is AES-256; QUIC Initial is AES-128 (RFC 9001), so this hop is not CNSA 2.0."
+        : "Connected directly to the other computer."
+    : hop.terminating
+      ? `Connected through ${hop.terminatingVia || "a tunnel"} that terminates TLS (not passthrough, not CNSA 2.0). Files stay encrypted.`
+      : "Connected through the web address. Files stay encrypted on the way.";
+  paintConnection($("join-connection"), hop);
   if (autoSave.checked) saveAll(added);
 }
 

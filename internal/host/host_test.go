@@ -91,5 +91,17 @@ func TestEmptyLocalShareServesThePage(t *testing.T) {
 		if !strings.Contains(string(body), want) {
 			t.Errorf("%s lacks %s", path, want)
 		}
+		if path == "/" && !strings.Contains(resp.Header.Get("Content-Security-Policy"), "default-src 'self'") {
+			t.Errorf("missing csp on %s: %q", path, resp.Header.Get("Content-Security-Policy"))
+		}
+	}
+	resp, err := client.Get(session.Address + "/connection")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if !strings.Contains(string(body), `"cnsa"`) {
+		t.Fatalf("connection %s", body)
 	}
 }

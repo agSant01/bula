@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0e10">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
   <title>Shared files · Bula</title>
   <link rel="icon" href="/shared/mark-plate.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/app.css">
@@ -49,6 +50,10 @@
         <button id="sign-off" class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#sign-off"></use></svg>Sign off</button>
       </div>
       <p><span class="soft small">Sender</span><br><code id="sender"></code></p>
+      <details class="tls-panel">
+        <summary>See my connection</summary>
+        <dl id="connection" class="tls"></dl>
+      </details>
     </div>
     <ul id="file-list" class="files"></ul>
     <div class="panel chat">

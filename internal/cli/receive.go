@@ -54,7 +54,14 @@ func newReceiveCmd(opts *options) *cobra.Command {
 			}
 			defer client.Close()
 			if client.Direct() {
-				fmt.Printf("connected directly as %s\n", client.Device())
+				hop := client.Connection()
+				if hop.CNSA {
+					fmt.Printf("connected directly over TLS 1.3 (CNSA-shaped) as %s\n", client.Device())
+				} else if hop.QUICInitialAES128 {
+					fmt.Printf("connected directly over QUIC as %s (Initial is AES-128, not CNSA 2.0)\n", client.Device())
+				} else {
+					fmt.Printf("connected directly as %s\n", client.Device())
+				}
 			} else if text == "" {
 				fmt.Printf("connected through Magic Wormhole as %s\n", client.Device())
 			} else {

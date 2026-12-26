@@ -15,15 +15,20 @@ import (
 const (
 	alpn          = "h2"
 	exporterLabel = "EXPORTER-bula-tls-bind"
+	bindClient    = "client"
+	bindServer    = "server"
 )
 
 // Handshake runs Bula hybrid TLS on the spliced TCP, then binds it to the
-// share PSK. Go has no external TLS-PSK API, so the PSK is an HMAC of the
-// TLS 1.3 exporter. A splice racer without the words fails here.
-func Handshake(conn net.Conn, identity *bcrypto.Identity, psk []byte, client bool) (*tls.Conn, error) {
+// share PSK with domain-separated client and server tags. An echo of the
+// client tag fails. fingerprint pins the sender ML-DSA identity when known.
+func Handshake(conn net.Conn, identity *bcrypto.Identity, psk []byte, client bool, fingerprint string) (*tls.Conn, error) {
 	cfg := bcrypto.P2PTLSConfig(identity.Cert)
 	cfg.NextProtos = []string{alpn}
 	cfg.ServerName = "bulla.local"
+	if client && fingerprint != "" {
+		cfg.VerifyPeerCertificate = bcrypto.PinFingerprint(fingerprint)
+	}
 
 	var tlsConn *tls.Conn
 	if client {
@@ -47,28 +52,48 @@ func bindPSK(conn *tls.Conn, psk []byte, client bool) error {
 	if err != nil {
 		return fmt.Errorf("tls exporter: %w", err)
 	}
-	mac := hmac.New(sha512.New384, psk)
-	mac.Write(ekm)
-	tag := mac.Sum(nil)
-
-	peer := make([]byte, len(tag))
+	localRole, peerRole := bindServer, bindClient
 	if client {
-		if _, err := conn.Write(tag); err != nil {
-			return err
-		}
-		if _, err := io.ReadFull(conn, peer); err != nil {
-			return err
-		}
-	} else {
-		if _, err := io.ReadFull(conn, peer); err != nil {
-			return err
-		}
-		if _, err := conn.Write(tag); err != nil {
-			return err
-		}
+		localRole, peerRole = bindClient, bindServer
 	}
-	if subtle.ConstantTimeCompare(tag, peer) != 1 {
+	local := bindTag(psk, ekm, localRole)
+	expect := bindTag(psk, ekm, peerRole)
+	peer, err := exchange(conn, local, client)
+	if err != nil {
+		return err
+	}
+	if subtle.ConstantTimeCompare(local, peer) == 1 {
+		return fmt.Errorf("wormhole tls psk echo")
+	}
+	if subtle.ConstantTimeCompare(expect, peer) != 1 {
 		return fmt.Errorf("wormhole tls psk mismatch")
 	}
 	return nil
+}
+
+func bindTag(psk, ekm []byte, role string) []byte {
+	mac := hmac.New(sha512.New384, psk)
+	mac.Write(ekm)
+	mac.Write([]byte(role))
+	return mac.Sum(nil)
+}
+
+func exchange(conn io.ReadWriter, local []byte, client bool) ([]byte, error) {
+	peer := make([]byte, len(local))
+	if client {
+		if _, err := conn.Write(local); err != nil {
+			return nil, err
+		}
+		if _, err := io.ReadFull(conn, peer); err != nil {
+			return nil, err
+		}
+		return peer, nil
+	}
+	if _, err := io.ReadFull(conn, peer); err != nil {
+		return nil, err
+	}
+	if _, err := conn.Write(local); err != nil {
+		return nil, err
+	}
+	return peer, nil
 }

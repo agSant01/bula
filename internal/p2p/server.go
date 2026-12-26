@@ -2,11 +2,8 @@ package p2p
 
 import (
 	"context"
-	"crypto/mldsa"
 	"crypto/tls"
-	"crypto/x509"
 	"errors"
-	"fmt"
 	"net"
 	"time"
 
@@ -42,8 +39,8 @@ func Listen(catalog *share.Catalog, guard *auth.Guard, identity *bcrypto.Identit
 		chat = share.NewChat()
 	}
 	cfg := bcrypto.P2PTLSConfig(identity.Cert)
-	cfg.NextProtos = []string{alpn}
-	cfg.VerifyPeerCertificate = requireMLDSA
+	cfg.NextProtos = []string{ALPN}
+	cfg.VerifyPeerCertificate = bcrypto.RequireMLDSA
 	ln, err := quic.ListenAddr(bind, cfg, quicConfig())
 	if err != nil {
 		return nil, err
@@ -170,44 +167,16 @@ func (s *Server) sendFile(stream *quic.Stream, id string) {
 	_ = bcrypto.Seal(stream, f, s.guard.FileKey(), id)
 }
 
-func requireMLDSA(rawCerts [][]byte, _ [][]*x509.Certificate) error {
-	if len(rawCerts) == 0 {
-		return fmt.Errorf("missing client certificate")
-	}
-	cert, err := x509.ParseCertificate(rawCerts[0])
-	if err != nil {
-		return err
-	}
-	pub, ok := cert.PublicKey.(*mldsa.PublicKey)
-	if !ok || pub.Parameters() != mldsa.MLDSA87() {
-		return fmt.Errorf("client certificate is not ML-DSA-87")
-	}
-	return nil
-}
-
-// PinFingerprint verifies the peer identity fingerprint.
-func PinFingerprint(want string) func([][]byte, [][]*x509.Certificate) error {
-	return func(rawCerts [][]byte, _ [][]*x509.Certificate) error {
-		if err := requireMLDSA(rawCerts, nil); err != nil {
-			return err
-		}
-		cert, err := x509.ParseCertificate(rawCerts[0])
-		if err != nil {
-			return err
-		}
-		got := bcrypto.PublicFingerprint(cert.PublicKey.(*mldsa.PublicKey))
-		if got != want {
-			return fmt.Errorf("peer fingerprint mismatch")
-		}
-		return nil
-	}
-}
-
-// ClientTLS builds the dialing TLS config.
+// ClientTLS builds the dialing TLS config for QUIC or TCP.
 func ClientTLS(identity *bcrypto.Identity, fingerprint string) *tls.Config {
 	cfg := bcrypto.P2PTLSConfig(identity.Cert)
-	cfg.NextProtos = []string{alpn}
+	cfg.NextProtos = []string{ALPN}
 	cfg.ServerName = "bulla.local"
-	cfg.VerifyPeerCertificate = PinFingerprint(fingerprint)
+	cfg.VerifyPeerCertificate = bcrypto.PinFingerprint(fingerprint)
 	return cfg
+}
+
+// TLSState is the 1-RTT TLS state of a QUIC connection.
+func (c *Client) TLSState() tls.ConnectionState {
+	return c.conn.ConnectionState().TLS
 }

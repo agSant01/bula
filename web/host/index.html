@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
   <title>Bula</title>
   <link rel="icon" href="/shared/mark-plate.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/app.css">
@@ -228,6 +229,10 @@
         <button id="sign-off" class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="/shared/sprite.svg#sign-off"></use></svg>Sign off</button>
       </div>
       <p><span class="soft small">Sender</span><br><code id="join-sender"></code></p>
+      <details class="tls-panel">
+        <summary>See my connection</summary>
+        <dl id="join-connection" class="tls"></dl>
+      </details>
       <div class="row">
         <p><span class="soft small">Save in</span><br><code id="folder"></code></p>
         <button id="pick-out" class="btn" type="button">Change</button>
@@ -374,7 +379,7 @@
             <div>
               <label for="ngrok-domain">Domain</label>
               <input id="ngrok-domain" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="optional reserved domain">
-              <p class="soft small">Leave blank for the domain ngrok assigns. Default <code>ngrok http</code> terminates TLS in ngrok's cloud: they can see the PIN and paths. File contents stay mnemonic-encrypted. Same trust class as Cloudflare public hostnames.</p>
+              <p class="soft small">Leave blank for the domain ngrok assigns. Default <code>ngrok http</code> terminates TLS in ngrok's cloud: not passthrough, not CNSA 2.0. They can see the PIN and paths. File contents stay mnemonic-encrypted. Same trust class as Cloudflare public hostnames.</p>
             </div>
           </form>
           <p class="provider-status">
