@@ -90,7 +90,7 @@ The **Receive** tab asks for an address, a link, or a token, then only for what 
 
 ![Unlocked download sheet](assets/receive-open.png)
 
-Pick a save folder. **Download new files as they are added** keeps pulling while the share is live. Chat on this tab is private with the sender.
+Pick a save folder. **Download new files as they are added** keeps pulling while the share is live. Chat on this tab is private with the sender. **See my connection** shows the TLS hop: key exchange and certificate separately, with **PQC Secure** and **CNSA 2.0**.
 
 ### Settings
 

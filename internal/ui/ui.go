@@ -8,6 +8,7 @@ import (
 
 	"github.com/gsantiago/bula/internal/auth"
 	"github.com/gsantiago/bula/internal/config"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 	"github.com/gsantiago/bula/internal/host"
 	"github.com/gsantiago/bula/internal/share"
 	"github.com/gsantiago/bula/internal/tunnel/cloudflare"
@@ -28,19 +29,20 @@ type HostService struct {
 
 // SessionView is what the share screen shows.
 type SessionView struct {
-	Mode       auth.Mode       `json:"mode"`
-	Address    string          `json:"address"`
-	Link       string          `json:"link"`
-	Words      string          `json:"words"`
-	Token      string          `json:"token"`
-	Passphrase string          `json:"passphrase"`
-	QRSVG      string          `json:"qrSVG"`
-	Reach      host.Reach      `json:"reach"`
-	PIN        string          `json:"pin"`
-	Locked     bool            `json:"locked"`
-	Devices    []auth.Peer     `json:"devices"`
-	Files      []share.Entry   `json:"files"`
-	Chat       share.ChatInbox `json:"chat"`
+	Mode       auth.Mode          `json:"mode"`
+	Address    string             `json:"address"`
+	Link       string             `json:"link"`
+	Words      string             `json:"words"`
+	Token      string             `json:"token"`
+	Passphrase string             `json:"passphrase"`
+	QRSVG      string             `json:"qrSVG"`
+	Reach      host.Reach         `json:"reach"`
+	PIN        string             `json:"pin"`
+	Locked     bool               `json:"locked"`
+	Devices    []host.Device      `json:"devices"`
+	Files      []share.Entry      `json:"files"`
+	Chat       share.ChatInbox    `json:"chat"`
+	Connection bcrypto.Connection `json:"connection"`
 }
 
 var errNotSharing = errors.New("nothing is being shared")
@@ -73,6 +75,7 @@ func (s *HostService) Current() *SessionView {
 		Devices:    state.Devices,
 		Files:      state.Files,
 		Chat:       s.session.Chat(),
+		Connection: state.Connection,
 	}
 }
 

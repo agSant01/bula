@@ -1,6 +1,6 @@
 import { Call, Clipboard, Events } from "/wails/runtime.js";
 import { bindChat, emptyInbox, paintChat, threadFor } from "./chat.js";
-import { countFiles, deviceRow, fileRow, icon, totalSize } from "./format.js";
+import { countFiles, deviceRow, fileRow, icon, paintShareConnection, totalSize } from "./format.js";
 import { isShown, openTab, setScreen } from "./screens.js";
 import { bindSettings, currentProvider, prepareShare, saveIdleChoices } from "./settings.js";
 
@@ -209,6 +209,7 @@ function renderState() {
   $("devices").replaceChildren(...devices.map((device) => deviceRow(device, (id) => {
     change("Couldn't disconnect that device.", () => call("DisconnectDevice", id));
   })));
+  paintShareConnection($("host-connection"), session.connection, devices);
   renderChat();
 }
 

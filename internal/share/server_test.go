@@ -311,6 +311,11 @@ func TestCSPAndConnectionEndpoint(t *testing.T) {
 	if !strings.Contains(rec.Body.String(), `"cnsa":false`) {
 		t.Fatalf("connection %s", rec.Body.String())
 	}
+	for _, field := range []string{`"kexPqc"`, `"certPqc"`, `"kexCnsa"`, `"certCnsa"`} {
+		if !strings.Contains(rec.Body.String(), field) {
+			t.Fatalf("connection missing %s: %s", field, rec.Body.String())
+		}
+	}
 }
 
 func TestClientAddrIgnoresForwardedHeaders(t *testing.T) {

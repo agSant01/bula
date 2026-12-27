@@ -109,7 +109,13 @@ func TestFilesAddedAfterConnecting(t *testing.T) {
 		}
 	}
 	receiveNext("one.txt", "first, sent directly")
+	if hop := client.Connection(); hop.Profile != string(bcrypto.ProfileP2P) || hop.KEX == "" {
+		t.Fatalf("direct hop %+v", hop)
+	}
 	client.dropDirect()
+	if hop := client.Connection(); hop.Profile != string(bcrypto.ProfileBrowser) || hop.Version == "" {
+		t.Fatalf("web hop %+v", hop)
+	}
 	receiveNext("two.txt", "second, through the web address")
 	if got := session.State().Devices; len(got) != 1 || got[0].ID != client.Device() {
 		t.Fatalf("connected %d", len(got))

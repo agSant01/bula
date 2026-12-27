@@ -113,35 +113,151 @@ export function setButton(btn, iconName, text) {
   btn.replaceChildren(icon(iconName), text);
 }
 
+const learnMore = "https://github.com/agSant01/bula/blob/main/docs/security.md#pqc-secure-and-cnsa-20";
+
+const fieldHelp = {
+  Profile: "Which security rules this hop uses. browser-hybrid is the website path so phones and browsers can download. p2p-cnsa2 is Bula talking to Bula with the stronger native settings.",
+  TLS: "The encrypted-connection version. Bula only accepts TLS 1.3.",
+  Cipher: "How the bytes are locked after the handshake. Bula uses AES-256.",
+  Negotiated: "The key-agreement method this hop actually used. This is separate from the certificate.",
+  "Server preferred": "The key-agreement methods this share offered, strongest first.",
+  "Took preferred": "Whether this client used the first method the server offered. A browser that cannot do ML-KEM-1024 may take a later hybrid instead.",
+  "PQC Secure": "This connection uses a post-quantum-safe key agreement, such as X25519MLKEM768, so recorded traffic is much harder to decrypt later with a quantum computer. Same idea as Cloudflare’s browser PQ check: it looks at key agreement only. It does not mean every algorithm is NSA CNSA 2.0.",
+  "CNSA 2.0": "NSA’s full CNSA 2.0 suite for National Security Systems: specific sizes such as ML-KEM-1024, ML-DSA-87, AES-256-GCM, and SHA-384. A hop can be PQC Secure on key exchange and still not CNSA 2.0 if it uses ML-KEM-768, a classical P-384 certificate, AES-128 on QUIC Initial, or TLS that ends at Cloudflare with other choices.",
+  Algorithm: "How the certificate is signed. The website path uses P-384 ECDSA. Native Bula uses ML-DSA-87. This is separate from key agreement.",
+  Name: "The name written on the certificate this hop presented.",
+  Fingerprint: "A SHA-384 hash of the certificate public key. Native Bula uses this as the identity pin. It is not a login.",
+  "Post-quantum signature": "Yes when the certificate is signed with ML-DSA-87. A P-384 ECDSA certificate is classical, even if key agreement is PQC Secure.",
+  "Terminating TLS": "The named provider decrypts HTTPS at their edge, then reconnects to this computer. They can see the PIN and paths. Files stay encrypted. That hop is not CNSA 2.0.",
+  "QUIC Initial": "A direct fallback over QUIC. Opening packets use AES-128, so this hop is not CNSA 2.0. TLS 1.3 over TCP is the CNSA-shaped path.",
+  Note: "Extra context for this hop, such as a client that did not take the preferred key-agreement method.",
+  "This share": "What the website path offers, including the origin certificate and whether a tunnel ends TLS. Each connected device shows the hop it actually used.",
+};
+
+function yesNo(value) {
+  return value ? "yes" : "no";
+}
+
+function helpButton(label) {
+  const text = fieldHelp[label];
+  if (!text) return null;
+  const wrap = document.createElement("span");
+  wrap.className = "tls-help";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "tls-info";
+  btn.setAttribute("aria-label", "About " + label);
+  btn.setAttribute("aria-expanded", "false");
+  btn.append(icon("info"));
+  const tip = document.createElement("span");
+  tip.className = "tls-tip";
+  tip.setAttribute("role", "tooltip");
+  tip.hidden = true;
+  tip.append(text + " ");
+  const more = document.createElement("a");
+  more.href = learnMore;
+  more.target = "_blank";
+  more.rel = "noreferrer";
+  more.textContent = "Learn more";
+  tip.append(more);
+  const show = (on) => {
+    tip.hidden = !on;
+    btn.setAttribute("aria-expanded", on ? "true" : "false");
+  };
+  btn.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    show(tip.hidden);
+  });
+  btn.addEventListener("mouseenter", () => show(true));
+  wrap.addEventListener("mouseleave", () => show(false));
+  btn.addEventListener("focus", () => show(true));
+  btn.addEventListener("blur", () => show(false));
+  wrap.append(btn, tip);
+  return wrap;
+}
+
+function addRow(grid, label, value) {
+  if (value === "" || value == null) return;
+  const dt = document.createElement("div");
+  dt.className = "tls-label";
+  dt.append(label);
+  const help = helpButton(label);
+  if (help) dt.append(help);
+  const dd = document.createElement("div");
+  dd.className = "tls-value";
+  dd.textContent = value;
+  grid.append(dt, dd);
+}
+
+function addSection(root, title, rows) {
+  const heading = document.createElement("p");
+  heading.className = "tls-section";
+  heading.append(title);
+  const help = helpButton(title);
+  if (help) heading.append(help);
+  const grid = document.createElement("div");
+  grid.className = "tls-grid";
+  for (const [label, value] of rows) addRow(grid, label, value);
+  if (!grid.childElementCount) return;
+  root.append(heading, grid);
+}
+
 export function paintConnection(root, info) {
   if (!root) return;
   root.replaceChildren();
   if (!info) return;
-  const rows = [
+  const kexPqc = info.kexPqc ?? info.pqc;
+  addSection(root, "Connection", [
     ["Profile", info.profile],
     ["TLS", info.version],
     ["Cipher", info.cipher],
-    ["Key exchange", info.kex],
+  ]);
+  addSection(root, "Key exchange", [
+    ["Negotiated", info.kex],
     ["Server preferred", (info.preferredKex || []).join(", ")],
-    ["Took preferred", info.preferredTaken === false ? "no" : info.preferredTaken ? "yes" : ""],
-    ["Certificate", [info.certAlgo, info.certCN].filter(Boolean).join(" · ")],
+    ["Took preferred", info.kex ? yesNo(info.preferredTaken) : ""],
+    ["PQC Secure", info.kex ? yesNo(kexPqc) : ""],
+    ["CNSA 2.0", info.kex ? yesNo(info.kexCnsa) : ""],
+  ]);
+  addSection(root, "Certificate", [
+    ["Algorithm", info.certAlgo],
+    ["Name", info.certCN],
     ["Fingerprint", info.certFingerprint],
-    ["CNSA 2.0", info.cnsa ? "yes" : "no"],
-    ["PQC", info.pqc ? "yes" : "no"],
+    ["Post-quantum signature", info.certAlgo ? yesNo(info.certPqc) : ""],
+    ["CNSA 2.0", info.certAlgo ? yesNo(info.certCnsa) : ""],
+  ]);
+  const hop = [
+    ["CNSA 2.0", info.version || info.kex ? yesNo(info.cnsa) : ""],
   ];
-  if (info.terminating) rows.push(["Terminating TLS", info.terminatingVia || "yes"]);
-  if (info.quicInitialAes128) rows.push(["QUIC Initial", "AES-128-GCM (RFC 9001, not CNSA)"]);
-  if (info.note) rows.push(["Note", info.note]);
-  if (info.preferredTaken === false && info.preferredKex?.[0] && info.kex) {
-    rows.push(["Negotiated vs preferred", `this client took ${info.kex}; server preferred ${info.preferredKex[0]}`]);
-  }
-  for (const [label, value] of rows) {
-    if (!value) continue;
-    const dt = document.createElement("dt");
-    dt.textContent = label;
-    const dd = document.createElement("dd");
-    dd.textContent = value;
-    root.append(dt, dd);
+  if (info.terminating) hop.push(["Terminating TLS", info.terminatingVia || "yes"]);
+  if (info.quicInitialAes128) hop.push(["QUIC Initial", "AES-128-GCM (opening packets; not CNSA 2.0)"]);
+  if (info.note) hop.push(["Note", info.note]);
+  addSection(root, "This hop", hop);
+}
+
+export function paintShareConnection(root, origin, devices) {
+  if (!root) return;
+  root.replaceChildren();
+  const share = document.createElement("div");
+  const title = document.createElement("p");
+  title.className = "tls-section";
+  title.append("This share");
+  const help = helpButton("This share");
+  if (help) title.append(help);
+  share.append(title);
+  const body = document.createElement("div");
+  paintConnection(body, origin || {});
+  share.append(body);
+  root.append(share);
+  for (const device of devices || []) {
+    const heading = document.createElement("p");
+    heading.className = "tls-section";
+    heading.textContent = device.id;
+    root.append(heading);
+    const hop = document.createElement("div");
+    paintConnection(hop, device.connection);
+    root.append(hop);
   }
 }
 

@@ -4,6 +4,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"net"
+	"strings"
 	"testing"
 )
 
@@ -66,6 +67,61 @@ func TestDescribeBrowserIsNotCNSA(t *testing.T) {
 	}
 	if info.Note == "" {
 		t.Fatal("should say the client did not take the preferred group")
+	}
+	if !info.KEXPQC || info.KEXCNSA {
+		t.Fatalf("hybrid kex pqc=%v cnsa=%v", info.KEXPQC, info.KEXCNSA)
+	}
+	if info.CertPQC || info.CertCNSA {
+		t.Fatal("browser describe without a cert must not mark the certificate PQC")
+	}
+}
+
+func TestDescribeSplitsKeyExchangeAndCertificate(t *testing.T) {
+	browser := Describe(tls.ConnectionState{
+		Version:     tls.VersionTLS13,
+		CipherSuite: tls.TLS_AES_256_GCM_SHA384,
+		CurveID:     tls.X25519MLKEM768,
+	}, ProfileBrowser)
+	browser.CertAlgo = "P-384 ECDSA"
+	browser = browser.withSecurity()
+	if !browser.KEXPQC || browser.CertPQC {
+		t.Fatalf("browser kexPqc=%v certPqc=%v", browser.KEXPQC, browser.CertPQC)
+	}
+	if browser.KEXCNSA || browser.CertCNSA || browser.CNSA {
+		t.Fatal("browser hybrid must not be CNSA 2.0")
+	}
+
+	native := Describe(tls.ConnectionState{
+		Version:     tls.VersionTLS13,
+		CipherSuite: tls.TLS_AES_256_GCM_SHA384,
+		CurveID:     tls.MLKEM1024,
+	}, ProfileP2P)
+	native.CertAlgo = "ML-DSA-87"
+	native = native.withSecurity()
+	if !native.KEXPQC || !native.KEXCNSA || !native.CertPQC || !native.CertCNSA {
+		t.Fatalf("native flags %+v", native)
+	}
+}
+
+func TestFormatConnectionKeepsSectionsApart(t *testing.T) {
+	info := Describe(tls.ConnectionState{
+		Version:     tls.VersionTLS13,
+		CipherSuite: tls.TLS_AES_256_GCM_SHA384,
+		CurveID:     tls.X25519MLKEM768,
+	}, ProfileBrowser)
+	info.CertAlgo = "P-384 ECDSA"
+	info.CertCN = "bulla-browser"
+	info = info.withSecurity()
+	text := FormatConnection(info)
+	for _, want := range []string{"Key exchange", "Certificate", "PQC Secure", "PQ signature", "browser-hybrid", "X25519MLKEM768"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("format missing %q in\n%s", want, text)
+		}
+	}
+	kex := strings.Index(text, "Key exchange")
+	cert := strings.Index(text, "Certificate")
+	if kex < 0 || cert < 0 || kex > cert {
+		t.Fatalf("sections out of order:\n%s", text)
 	}
 }
 

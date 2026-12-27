@@ -67,6 +67,14 @@ The high-assurance native path is TLS 1.3 over TCP: ML-KEM-1024, ML-DSA-87, and 
 
 The browser path stays TLS 1.3 with hybrid PQC. `X25519MLKEM768` is allowed only as an RFC 10024 hybrid so current Android browsers can download. That path is not CNSA 2.0.
 
-The receive page has a **See my connection** panel: TLS version, cipher, certificate, CNSA flag, PQC flag, and whether this client took the server's preferred group.
+The receive page, the Desktop app, and `bula receive` have a **See my connection** view. It keeps key agreement and the certificate in separate sections: TLS version, cipher, negotiated group, whether this client took the server's preferred group, certificate, **PQC Secure**, and **CNSA 2.0**. While `bula share` runs, type `connection` for the same view.
+
+## PQC Secure and CNSA 2.0
+
+**PQC Secure** means this hop used a post-quantum-safe key agreement, such as the `X25519MLKEM768` hybrid. Recorded traffic is much harder to decrypt later with a quantum computer. That is the same kind of check as Cloudflare Radar’s browser post-quantum test (Chrome 131+ / Firefox 132+): it looks at key agreement only. It does not mean every algorithm in the connection is NSA CNSA 2.0.
+
+**CNSA 2.0** is NSA’s full suite for National Security Systems, with specific sizes: ML-KEM-1024, ML-DSA-87, AES-256-GCM, SHA-384, and TLS 1.3. A connection can be PQC Secure on key exchange and still not CNSA 2.0 if it uses ML-KEM-768, a classical P-384 certificate, AES-128 on QUIC Initial, or TLS that ends at Cloudflare or ngrok with other choices.
+
+The website path is hybrid PQC so current browsers can download. Native Bula-to-Bula over TLS 1.3 TCP is the CNSA-shaped path.
 
 Direct Bula-to-Bula over TLS 1.3 TCP is the more secure path.
