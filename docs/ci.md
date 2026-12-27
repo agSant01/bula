@@ -98,7 +98,7 @@ Release files:
 | `dist/SHA256SUMS` | SHA-256 of every file shipped on the release |
 | `dist/RELEASE_NOTES.md` | Grouped changelog, artifact table, checksums |
 
-The publish job uploads a single **`Bula-<version>-all`** Actions artifact. On a tag push, the same files attach to a [GitHub Release](https://github.com/agSant01/bula/releases) whose body is `RELEASE_NOTES.md`.
+The publish job uploads a single **`Bula-<version>-all`** Actions artifact. On a tag push, the same files attach to a [GitHub Release](https://github.com/agSant01/bula/releases) whose body is `RELEASE_NOTES.md`. Release notes omit Co-authored-by trailers.
 
 A hand run (`workflow_dispatch`) uploads the bundle artifact and does not create a GitHub Release.
 

@@ -54,16 +54,22 @@ bucket() {
 	esac
 }
 
+# Squash-merge bodies often carry Co-authored-by trailers. Keep them out of notes.
+strip_coauthor() {
+	grep -v '^Co-authored-by:' || true
+}
+
 if [ -n "$range" ]; then
-	git log --no-merges --pretty=format:'%s (%h)' "$range" |
-		while read -r line; do
-			[ -n "$line" ] || continue
-			case $line in
+	git log --no-merges --format='%h' "$range" |
+		while read -r hash; do
+			[ -n "$hash" ] || continue
+			subject=$(git log -1 --format='%B' "$hash" | strip_coauthor | awk 'NF { print; exit }')
+			[ -n "$subject" ] || continue
+			case $subject in
 			Merge*) continue ;;
 			esac
-			subject=${line% (*}
 			b=$(bucket "$subject")
-			echo "- $line" >>"$tmpdir/$b"
+			echo "- $subject ($hash)" >>"$tmpdir/$b"
 		done
 fi
 
@@ -148,5 +154,8 @@ mkdir -p "$(dirname "$outfile")"
 	fi
 	echo
 } >"$outfile"
+
+strip_coauthor <"$outfile" >"$tmpdir/notes"
+mv "$tmpdir/notes" "$outfile"
 
 echo "Wrote $outfile"
