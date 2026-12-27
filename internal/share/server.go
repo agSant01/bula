@@ -21,8 +21,10 @@ import (
 	bcrypto "github.com/gsantiago/bula/internal/crypto"
 )
 
-const unlockNonceBytes = 16
-const unlockNonceTTL = 5 * time.Minute
+const (
+	unlockNonceBytes = 16
+	unlockNonceTTL   = 5 * time.Minute
+)
 
 var errUnlockNonce = errors.New("stale or unknown unlock nonce")
 

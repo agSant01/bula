@@ -5,9 +5,9 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
-	"strconv"
 	"net/http/httptest"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -17,12 +17,12 @@ import (
 )
 
 type fixture struct {
-	t        *testing.T
-	srv      *Server
-	guard    *auth.Guard
-	keys     auth.Keys
-	session  string
-	seq      map[string]uint64
+	t       *testing.T
+	srv     *Server
+	guard   *auth.Guard
+	keys    auth.Keys
+	session string
+	seq     map[string]uint64
 }
 
 func newFixture(t *testing.T) *fixture {

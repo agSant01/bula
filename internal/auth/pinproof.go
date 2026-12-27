@@ -1,8 +1,8 @@
 package auth
 
 import (
-	"crypto/hmac"
 	"crypto/hkdf"
+	"crypto/hmac"
 	"crypto/pbkdf2"
 	"crypto/sha512"
 	"encoding/hex"
