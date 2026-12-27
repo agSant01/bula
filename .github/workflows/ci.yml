@@ -73,6 +73,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Keep LF line endings
+        shell: bash
+        run: git config --global core.autocrlf false
+
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod

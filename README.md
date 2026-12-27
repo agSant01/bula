@@ -48,11 +48,11 @@ The app and the DMG are signed ad hoc, not with an Apple Developer ID. On a Mac 
 
 Sharing through the default **cloudflared** path needs the `cloudflared` binary on the host. It is not inside the app.
 
-Linux and Windows GUI builds compile in CI. Packaged installers for those platforms are not published yet; build from source (below).
+Linux and Windows installers are not on Releases yet; build from source ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ### Build from source
 
-Needs Go 1.27.5. The Mac window needs macOS 13 or later on Apple silicon and the Xcode command-line tools. Linux needs WebKitGTK; Windows needs the WebView2 Runtime. See [docs/ci.md](docs/ci.md).
+Needs Go 1.27.5 and `make`.
 
 ```sh
 git clone https://github.com/agSant01/bula.git
@@ -61,18 +61,7 @@ make build
 ./bin/bula ui
 ```
 
-Mac app and DMG from a checkout:
-
-```sh
-make app  # dist/Bula.app
-make dmg  # dist/Bula.dmg
-```
-
-CLI-only, no native window:
-
-```sh
-CGO_ENABLED=0 go build -tags noui -ldflags=-checklinkname=0 -o bin/bula ./cmd/bula
-```
+Platform libraries, `make app`, and a CLI-only build: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Three ways to use Bula
 
@@ -139,17 +128,15 @@ Both modes have a QR. The difference is security.
 | <img src="docs/assets/icons/phone.svg" width="20" alt=""> | **Words and PIN** (default) | Six words plus a 6-digit PIN. The QR and link carry the words, not the PIN. |
 | <img src="docs/assets/icons/token.svg" width="20" alt=""> | **Token and passphrase** | A long token plus a passphrase sent separately. The QR and link carry the token, not the passphrase. |
 
-The word list in `internal/auth/words.txt` is the EFF large word list without its four hyphenated words, by the [Electronic Frontier Foundation](https://www.eff.org/dice), under [CC BY](https://www.eff.org/copyright).
+The six words come from the [EFF large word list](https://www.eff.org/dice) ([CC BY](https://www.eff.org/copyright)).
 
 ## Security
 
 Shares are download-only. The QR or link carries the words or the token. The PIN or passphrase travels separately, so the link alone does not open the share.
 
-Bula refuses to start unless FIPS-mode is on. It uses the FIPS 140-3 Go Cryptographic Module v1.26.0 in-process (`GOFIPS140=v1.26.0`), CMVP [#5581](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5581). That certificate covers the module. Bula the product is outside that certificate; see [docs/fips.md](docs/fips.md). On Go 1.27.5, `GOFIPS140=certified` still selects module v1.0.0; that alias moves to v1.26.0 in Go 1.28.
+Bula builds with the FIPS 140-3 Go Cryptographic Module v1.26.0, CMVP [#5581](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5581). That certificate covers the module, not the product as a whole.
 
-Native Bula-to-Bula is TLS 1.3 over TCP (AES-256, ML-KEM-1024, ML-DSA-87). QUIC may fall back; its Initial packets are AES-128-GCM (RFC 9001), so that hop is outside CNSA 2.0. The Web UI path is hybrid PQC so phones can download; that path is also outside CNSA 2.0. Phone decrypt uses Web Crypto.
-
-Join proofs, PIN lock, and LAN trust: [docs/security.md](docs/security.md). Vulnerability reports: [SECURITY.md](SECURITY.md).
+Join proofs, PIN lock, tunnels, and crypto detail: [docs/security.md](docs/security.md) and [docs/fips.md](docs/fips.md). Vulnerability reports: [SECURITY.md](SECURITY.md).
 
 ## Docs
 

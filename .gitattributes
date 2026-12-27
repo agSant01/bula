@@ -1,0 +1,12 @@
+# Keep LF in the tree and on checkout (Windows CI runs gofumpt).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.icns binary
+*.woff binary
+*.woff2 binary
+*.dmg binary

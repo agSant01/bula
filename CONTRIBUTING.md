@@ -4,6 +4,23 @@ The product on screens is **Bula**. The command is `bula`. The Go module path is
 
 Users get builds from [GitHub Releases](https://github.com/agSant01/bula/releases). Everyday use is the Desktop app, the CLI, or the Web UI: [docs/usage.md](docs/usage.md).
 
+## Build from source
+
+```sh
+git clone https://github.com/agSant01/bula.git
+cd bula
+make build
+./bin/bula ui
+```
+
+macOS app and DMG from a checkout: `make app` and `make dmg` (see [docs/ci.md](docs/ci.md)).
+
+CLI without a native window on Unix:
+
+```sh
+CGO_ENABLED=0 go build -tags noui -ldflags=-checklinkname=0 -o bin/bula ./cmd/bula
+```
+
 ## Build and checks
 
 Needs Go 1.27.5 (see `go.mod`) and `make`. FIPS-mode is required: `GOFIPS140=v1.26.0`. That is the in-process FIPS 140-3 Go Cryptographic Module, CMVP #5581. Do not use `GOFIPS140=certified` on this toolchain; that alias still selects module v1.0.0, which has no ML-DSA. Starting with Go 1.28, `certified` selects v1.26.0.
