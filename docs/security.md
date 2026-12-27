@@ -34,8 +34,9 @@ sequenceDiagram
   Note over B: PBKDF2(words, salt)<br/>proof = HKDF(..., "bula-auth")<br/>pinProof = HMAC(pinKey, nonce ‖ pin)
   B->>O: POST /unlock {"proof":"<hex>","pinProof":"<hex>","nonce":"<hex>"}
   Note over O: check proof,<br/>recompute pinProof with stored PIN,<br/>burn nonce, set session cookie
-  O-->>B: 204 Set-Cookie: bula_session=…
-  B->>O: GET /files (cookie) → sealed ciphertext
+  O-->>B: 200 {"session":"<hex>","device":"…"}
+  Note over B: each API call: X-Bula-Session, X-Bula-Seq,<br/>X-Bula-Mac = HMAC(requestKey, v1‖session‖seq‖…)
+  B->>O: GET /files + signed headers → sealed ciphertext
   Note over B: decrypt with FileKey locally
 ```
 

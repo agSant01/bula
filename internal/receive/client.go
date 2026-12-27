@@ -85,6 +85,9 @@ func Connect(ctx context.Context, paths config.Paths, login Login) (*Client, err
 				base:    "https://bula.local",
 				http:    &http.Client{Transport: rt},
 				session: web.session,
+				seq:     web.seq,
+				phrase:  web.phrase,
+				salt:    web.salt,
 				fileKey: web.fileKey,
 				peerTLS: conn,
 			}
@@ -197,6 +200,7 @@ func (c *Client) dropDirect() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.directHTTP != nil {
+		c.web.seq = c.directHTTP.seq
 		c.directHTTP.Close()
 		c.directHTTP = nil
 	}

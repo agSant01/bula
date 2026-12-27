@@ -21,6 +21,28 @@ export async function deriveKeys(phrase, saltHex) {
 }
 
 // pinProof matches PinProof in internal/auth/pinproof.go. The PIN is not sent.
+function canonicalRequest(session, seq, method, path, query, bodyHash) {
+  return ["v1", session, String(seq), method, path, query, bodyHash].join("\n");
+}
+
+async function bodyHash(body) {
+  if (!body || (body.byteLength !== undefined && body.byteLength === 0) || body.length === 0) return "";
+  const buf = body instanceof ArrayBuffer ? body : await new Response(body).arrayBuffer();
+  const sum = new Uint8Array(await crypto.subtle.digest(hash, buf));
+  return Array.from(sum, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function requestMac(phrase, saltHex, session, seq, method, path, query, body) {
+  const keys = await deriveKeys(phrase, saltHex);
+  const pinKey = new Uint8Array(
+    await crypto.subtle.deriveBits(hkdf("bula-request"), keys.master, 256),
+  );
+  const hmacKey = await crypto.subtle.importKey("raw", pinKey, { name: "HMAC", hash }, false, ["sign"]);
+  const msg = text.encode(canonicalRequest(session, seq, method, path, query, await bodyHash(body)));
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, msg));
+  return Array.from(sig, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export async function pinProof(phrase, pin, saltHex, nonceHex) {
   const keys = await deriveKeys(phrase, saltHex);
   const nonce = Uint8Array.from(nonceHex.match(/../g), (pair) => parseInt(pair, 16));

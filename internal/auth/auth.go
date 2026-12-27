@@ -24,10 +24,11 @@ const (
 )
 
 var (
-	ErrWords  = errors.New("the words do not match this share")
-	ErrToken  = errors.New("the token and passphrase do not match this share")
-	ErrPIN    = errors.New("wrong PIN")
-	ErrLocked = errors.New("too many wrong PINs, ask the sender for a new one")
+	ErrWords       = errors.New("the words do not match this share")
+	ErrToken       = errors.New("the token and passphrase do not match this share")
+	ErrPIN         = errors.New("wrong PIN")
+	ErrLocked      = errors.New("too many wrong PINs, ask the sender for a new one")
+	ErrRequestAuth = errors.New("request not authorized")
 )
 
 // CookieName is the recipient session cookie.
@@ -56,6 +57,7 @@ type session struct {
 	name        string
 	since       time.Time
 	lastSeen    time.Time
+	seq         uint64
 }
 
 // Peer is one connected device. Addr, Since, Fingerprint, and Name are not secrets.
@@ -271,6 +273,10 @@ func (g *Guard) checkPINProof(pinProof string, nonce []byte) error {
 func (g *Guard) Valid(id string) bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
+	return g.live(id)
+}
+
+func (g *Guard) live(id string) bool {
 	s, ok := g.sessions[id]
 	if !ok {
 		return false
@@ -281,6 +287,30 @@ func (g *Guard) Valid(id string) bool {
 	}
 	s.lastSeen = time.Now()
 	return true
+}
+
+// AuthorizeRequest checks a signed API call and advances the session counter.
+func (g *Guard) AuthorizeRequest(id string, seq uint64, method, path, query, bodyHash, mac string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	s, ok := g.sessions[id]
+	if !ok || time.Since(s.lastSeen) > sessionIdle {
+		delete(g.sessions, id)
+		return ErrWords
+	}
+	if seq == 0 || seq <= s.seq {
+		return ErrReplay
+	}
+	want, err := RequestMAC(g.Phrase(), g.salt, id, seq, method, path, query, bodyHash)
+	if err != nil {
+		return err
+	}
+	if !equal(want, mac) {
+		return ErrRequestAuth
+	}
+	s.seq = seq
+	s.lastSeen = time.Now()
+	return nil
 }
 
 // NewPIN replaces the PIN, lifts a lock, and signs off every connected device.
