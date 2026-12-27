@@ -63,10 +63,40 @@ func (f *fixture) do(method, path string, body []byte) *httptest.ResponseRecorde
 	return rec
 }
 
+func (f *fixture) hello() Hello {
+	f.t.Helper()
+	var hello Hello
+	if err := json.Unmarshal(f.do(http.MethodGet, "/hello", nil).Body.Bytes(), &hello); err != nil {
+		f.t.Fatal(err)
+	}
+	return hello
+}
+
+func (f *fixture) unlockBody(proof, pin string) []byte {
+	f.t.Helper()
+	hello := f.hello()
+	nonce, err := hex.DecodeString(hello.Nonce)
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	salt, err := hex.DecodeString(hello.Salt)
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	pinProof, err := auth.PinProof(f.guard.Phrase(), pin, salt, nonce)
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	body, err := json.Marshal(Unlock{Proof: proof, PINProof: pinProof, Nonce: hello.Nonce})
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	return body
+}
+
 func (f *fixture) unlock(proof, pin string) int {
 	f.t.Helper()
-	body, _ := json.Marshal(Unlock{Proof: proof, PIN: pin})
-	rec := f.do(http.MethodPost, "/unlock", body)
+	rec := f.do(http.MethodPost, "/unlock", f.unlockBody(proof, pin))
 	if rec.Code == http.StatusNoContent {
 		f.cookie = rec.Result().Cookies()[0]
 	}
@@ -320,8 +350,7 @@ func TestCSPAndConnectionEndpoint(t *testing.T) {
 
 func TestClientAddrIgnoresForwardedHeaders(t *testing.T) {
 	f := newFixture(t)
-	body, _ := json.Marshal(Unlock{Proof: f.keys.Proof, PIN: f.guard.Status().PIN})
-	req := httptest.NewRequest(http.MethodPost, "/unlock", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/unlock", bytes.NewReader(f.unlockBody(f.keys.Proof, f.guard.Status().PIN)))
 	req.Header.Set("CF-Connecting-IP", "9.9.9.9")
 	req.Header.Set("X-Forwarded-For", "8.8.8.8, 1.1.1.1")
 	req.RemoteAddr = "192.0.2.55:4444"
@@ -338,8 +367,7 @@ func TestClientAddrIgnoresForwardedHeaders(t *testing.T) {
 
 func TestUnauthenticatedHopHidesAddress(t *testing.T) {
 	f := newFixture(t)
-	body, _ := json.Marshal(Unlock{Proof: f.keys.Proof, PIN: f.guard.Status().PIN})
-	req := httptest.NewRequest(http.MethodPost, "/unlock", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/unlock", bytes.NewReader(f.unlockBody(f.keys.Proof, f.guard.Status().PIN)))
 	req.RemoteAddr = "203.0.113.9:4001"
 	rec := httptest.NewRecorder()
 	UnauthenticatedHop(f.srv.Handler()).ServeHTTP(rec, req)

@@ -82,9 +82,25 @@ func signIn(ctx context.Context, login Login, rt http.RoundTripper) (*origin, er
 		return nil, err
 	}
 	o.fileKey = keys.FileKey
-	body, err := json.Marshal(share.Unlock{Proof: keys.Proof, PIN: login.pin})
-	if err != nil {
-		return nil, err
+	var body []byte
+	if hello.Mode == auth.PhoneJoin {
+		nonce, err := hex.DecodeString(hello.Nonce)
+		if err != nil || len(hello.Nonce) == 0 {
+			return nil, fmt.Errorf("the share did not offer an unlock nonce")
+		}
+		pinProof, err := auth.PinProof(login.phrase, login.pin, salt, nonce)
+		if err != nil {
+			return nil, err
+		}
+		body, err = json.Marshal(share.Unlock{Proof: keys.Proof, PINProof: pinProof, Nonce: hello.Nonce})
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		body, err = json.Marshal(share.Unlock{Proof: keys.Proof})
+		if err != nil {
+			return nil, err
+		}
 	}
 	resp, err := o.do(ctx, http.MethodPost, "/unlock", bytes.NewReader(body))
 	if err != nil {

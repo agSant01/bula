@@ -146,11 +146,10 @@ func (g *Guard) Salt() []byte { return g.salt }
 // FileKey returns the application-layer encryption key.
 func (g *Guard) FileKey() []byte { return g.keys.FileKey }
 
-// Unlock returns a new session ID. Only someone who has the words can use up
-// PIN attempts, so a stranger who finds the address cannot lock the share. A
-// token share ignores pin: its proof already covers the passphrase, which is
-// too long to guess.
-func (g *Guard) Unlock(proof, pin string) (string, error) {
+// Unlock returns a new session ID. PhoneJoin needs proof and pinProof bound to
+// nonce from GET /hello; the PIN itself is never sent. A token share ignores
+// pinProof: its proof already covers the passphrase, which is too long to guess.
+func (g *Guard) Unlock(proof, pinProof string, nonce []byte) (string, error) {
 	if !equal(g.keys.Proof, proof) {
 		if g.mode == TokenHandoff {
 			return "", ErrToken
@@ -160,7 +159,7 @@ func (g *Guard) Unlock(proof, pin string) (string, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.mode == PhoneJoin {
-		if err := g.checkPIN(pin); err != nil {
+		if err := g.checkPINProof(pinProof, nonce); err != nil {
 			return "", err
 		}
 	}
@@ -249,11 +248,19 @@ func (g *Guard) SignOffDevice(device string) bool {
 	return false
 }
 
-func (g *Guard) checkPIN(pin string) error {
+func (g *Guard) checkPINProof(pinProof string, nonce []byte) error {
 	if g.wrong >= maxWrongPINs {
 		return ErrLocked
 	}
-	if !equal(g.pin, pin) {
+	if pinProof == "" || len(nonce) == 0 {
+		g.wrong++
+		return ErrPIN
+	}
+	want, err := PinProof(g.Phrase(), g.pin, g.salt, nonce)
+	if err != nil {
+		return err
+	}
+	if !equal(want, pinProof) {
 		g.wrong++
 		return ErrPIN
 	}

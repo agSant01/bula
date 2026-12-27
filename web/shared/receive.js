@@ -1,5 +1,5 @@
 import { bindChat, paintChat } from "./chat.js";
-import { deriveKeys, openSealed, sealBytes } from "./decrypt.js";
+import { deriveKeys, openSealed, pinProof, sealBytes } from "./decrypt.js";
 import { createDownloads } from "./downloads.js";
 import { connectedFor, paintConnection, paintSenderIdentity } from "./format.js";
 import { BadSecret, isToken, secretIn, showCodeField, splitWords, tokenPhrase, wordCount } from "./signin.js";
@@ -257,11 +257,19 @@ async function unlock() {
   const typed = secretInput.value;
   const secret = $("secret-field").hidden ? store.secret : usesToken ? secretIn(typed) : secretIn(typed) || typed;
   const { phrase, pin } = await readEntry(secret);
-  const keys = await deriveKeys(phrase, (await hello()).salt);
+  const banner = await hello();
+  const keys = await deriveKeys(phrase, banner.salt);
+  const body = { proof: keys.proof };
+  if (usesToken) {
+    /* token shares send proof only */
+  } else {
+    body.nonce = banner.nonce;
+    body.pinProof = await pinProof(phrase, pin, banner.salt, banner.nonce);
+  }
   const res = await fetch("/unlock", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ proof: keys.proof, pin }),
+    body: JSON.stringify(body),
   });
   if (res.status === 403 && usesToken) {
     codeInput.select();

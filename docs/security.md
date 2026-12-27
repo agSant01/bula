@@ -17,10 +17,29 @@ The sender picks one of two join modes when the share starts. Both have a QR. Th
 Six random words and a six-digit PIN.
 
 - The words come from a list of 7772, which gives 77 bits. Each device turns them into keys with PBKDF2-SHA384 (210,000 rounds, random salt per share) and HKDF. One key proves the device knows the words. The other encrypts the files. Neither the words nor the file key is ever sent.
-- The PIN is sent, and it is checked only when the words are right. After 10 wrong PINs, counted across all devices, nobody new can sign in until the host makes a new PIN. A new PIN signs off every connected Bula and browser; they must enter the new PIN. Someone who only finds the address cannot cause the lock.
+- The PIN is checked only when the words are right, but it is **not sent in the body**. The client sends `proof` and a one-time `pinProof` tied to a `nonce` from `GET /hello`. After 10 wrong PINs, counted across all devices, nobody new can sign in until the host makes a new PIN. A new PIN signs off every connected Bula and browser; they must enter the new PIN. Someone who only finds the address cannot cause the lock.
 - The QR code and link hold the words after `#`, which browsers do not send. The page moves them out of the address at once, so they stay out of the browser history.
 
 Send the PIN another way than the link when you can. The link alone does not open the share.
+
+#### Words and PIN unlock on the wire
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant O as Share origin
+
+  B->>O: GET /hello
+  O-->>B: {"mode":"phone-join","salt":"<hex>","nonce":"<hex>"}
+  Note over B: PBKDF2(words, salt)<br/>proof = HKDF(..., "bula-auth")<br/>pinProof = HMAC(pinKey, nonce ‖ pin)
+  B->>O: POST /unlock {"proof":"<hex>","pinProof":"<hex>","nonce":"<hex>"}
+  Note over O: check proof,<br/>recompute pinProof with stored PIN,<br/>burn nonce, set session cookie
+  O-->>B: 204 Set-Cookie: bula_session=…
+  B->>O: GET /files (cookie) → sealed ciphertext
+  Note over B: decrypt with FileKey locally
+```
+
+Words never appear in these requests. The six-digit PIN never appears either; a tunnel that logs bodies sees `pinProof` and `nonce`, not the digits.
 
 ### Token and passphrase
 
@@ -45,7 +64,7 @@ Someone who gets only the token still has to guess the passphrase. Someone who g
 
 ## What a tunnel provider can see
 
-File names, sizes, and contents are AES-256-GCM encrypted before they reach the tunnel. The provider sees addresses, timing, how much data moves, the PIN, and the proof. To use the proof it would have to guess the words, or both the token and the passphrase.
+File names, sizes, and contents are AES-256-GCM encrypted before they reach the tunnel. The provider sees addresses, timing, how much data moves, the proof, pinProof, and session traffic—not the words, the PIN digits, or file keys. To use the proof it would have to guess the words, or both the token and the passphrase.
 
 The provider also delivers the web page. One that actively changed the page could read what people type and the part of the link after `#`. Receiving with Bula instead of a browser avoids this.
 

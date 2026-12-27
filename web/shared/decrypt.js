@@ -16,7 +16,24 @@ export async function deriveKeys(phrase, saltHex) {
   return {
     proof: Array.from(proof, (b) => b.toString(16).padStart(2, "0")).join(""),
     shareKey: await crypto.subtle.importKey("raw", files, "HKDF", false, ["deriveKey"]),
+    master: base,
   };
+}
+
+// pinProof matches PinProof in internal/auth/pinproof.go. The PIN is not sent.
+export async function pinProof(phrase, pin, saltHex, nonceHex) {
+  const keys = await deriveKeys(phrase, saltHex);
+  const nonce = Uint8Array.from(nonceHex.match(/../g), (pair) => parseInt(pair, 16));
+  const pinKey = new Uint8Array(
+    await crypto.subtle.deriveBits(hkdf("bula-pin-unlock"), keys.master, 256),
+  );
+  const hmacKey = await crypto.subtle.importKey("raw", pinKey, { name: "HMAC", hash }, false, ["sign"]);
+  const pinBytes = text.encode(pin);
+  const msg = new Uint8Array(nonce.length + pinBytes.length);
+  msg.set(nonce);
+  msg.set(pinBytes, nonce.length);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, msg));
+  return Array.from(sig, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 function hkdf(info) {
