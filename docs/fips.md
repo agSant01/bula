@@ -15,3 +15,5 @@ Build with `GOFIPS140=v1.26.0`. Do not use `GOFIPS140=certified` on Go 1.27.5. T
 Bula refuses to start if FIPS mode is off, or if the linked module is below v1.26.0.
 
 Native TLS 1.3 over TCP is CNSA-shaped: AES-256-GCM-SHA384, ML-KEM-1024, ML-DSA-87. QUIC 1-RTT can use the same algorithms; QUIC Initial packets are AES-128-GCM per RFC 9001, so QUIC is not CNSA 2.0. The browser path is hybrid PQC (`X25519MLKEM768` and friends) so phones can download; that path is not CNSA 2.0. Phone decrypt uses Web Crypto, not this Go module.
+
+**PQC Secure** on See my connection means post-quantum key agreement only. **CNSA 2.0** is the full NSA suite. A hop can be PQC Secure and still not CNSA 2.0. Details: [security.md](security.md#pqc-secure-and-cnsa-20).

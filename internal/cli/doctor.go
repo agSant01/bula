@@ -33,8 +33,12 @@ func newDoctorCmd(opts *options) *cobra.Command {
 			fmt.Println("p2p.tcp: TLS1.3 MLKEM1024 MLDSA87 AES_256_GCM_SHA384 (CNSA-shaped; no QUIC Initial)")
 			fmt.Println("p2p.quic: 1-RTT same algorithms; QUIC Initial AES-128-GCM (RFC 9001, not CNSA)")
 			fmt.Println("browser.kex: MLKEM1024, SecP384r1MLKEM1024, X25519MLKEM768")
+			fmt.Println("browser.kex.pqc: hybrid ML-KEM is PQC Secure (key agreement only, not CNSA 2.0)")
+			fmt.Println("browser.cert: P-384 ECDSA (classical signature)")
+			fmt.Println("p2p.cert: MLDSA87 (post-quantum signature)")
 			fmt.Println("profile.p2p: TLS1.3 MLKEM1024 MLDSA87 AES_256_GCM_SHA384")
 			fmt.Println("profile.browser: TLS1.3 hybrid-PQC AES_256_GCM_SHA384 (not CNSA 2.0)")
+			fmt.Println("pqc.note: PQC Secure means post-quantum key agreement. CNSA 2.0 is the full NSA suite. See docs/security.md")
 			if cfg.Provider == "ngrok" {
 				fmt.Println("ngrok.tls: terminating http (not passthrough, not CNSA 2.0)")
 			}

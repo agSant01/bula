@@ -28,7 +28,7 @@ Chat is a bottom dock on the live share. It is **per recipient**: the sender see
 
 Live: the left side has the QR (both join modes), **Copy link**, and the PIN or passphrase. The right side has the address and words, or the token, and then the files. Files can be added, dropped, and removed while devices are connected.
 
-Receive: one field takes an address, a link, or a token, and the form then asks only for what is missing. A token can also come from a file. New files can download as they are added.
+Receive: one field takes an address, a link, or a token, and the form then asks only for what is missing. A token can also come from a file. New files can download as they are added. **See my connection** opens the TLS hop in sections: key exchange, then certificate. An **i** next to each field explains it. **PQC Secure** is post-quantum key agreement. **CNSA 2.0** is the full NSA suite. The Send tab has the same dropdown for this share and each connected device.
 
 ## Web UI
 

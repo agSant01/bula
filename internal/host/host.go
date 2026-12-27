@@ -89,6 +89,7 @@ type Session struct {
 	catalog     *share.Catalog
 	snapshotDir string
 	httpSrv     *http.Server
+	origin      *share.Server
 	p2p         *p2p.Server
 	chat        *share.Chat
 	tun         tunnel.Tunnel
@@ -96,12 +97,19 @@ type Session struct {
 	cancel      context.CancelFunc
 }
 
+// Device is one connected recipient, plus the TLS hop they last used.
+type Device struct {
+	auth.Peer
+	Connection bcrypto.Connection `json:"connection"`
+}
+
 // State is the part of a share that changes while it is live.
 type State struct {
-	PIN     string
-	Locked  bool
-	Devices []auth.Peer // devices listening now, oldest first
-	Files   []share.Entry
+	PIN        string
+	Locked     bool
+	Devices    []Device // devices listening now, oldest first
+	Files      []share.Entry
+	Connection bcrypto.Connection
 }
 
 // Start opens a share over P2P and the browser origin. It may hold no files yet.
@@ -181,6 +189,7 @@ func Start(ctx context.Context, opts Options) (_ *Session, err error) {
 	if opts.Config.Provider == config.ProviderCloudflare && useTunnel {
 		origin.SetEdge("cloudflare", true)
 	}
+	s.origin = origin
 	s.httpSrv = share.ServeHTTPS(ln, bcrypto.OriginTLSConfig(browserCert, []string{p2p.ALPN, p2p.LegacyALPN}, identity.TLSCertificates()...), origin.Handler())
 
 	s.Address = "https://" + ln.Addr().String()
@@ -245,7 +254,21 @@ func (s *Session) DisconnectDevice(id string) error {
 // State returns what is true right now.
 func (s *Session) State() State {
 	st := s.guard.Status()
-	return State{PIN: st.PIN, Locked: st.Locked, Devices: st.Devices, Files: s.catalog.List().Files}
+	devices := make([]Device, 0, len(st.Devices))
+	for _, peer := range st.Devices {
+		d := Device{Peer: peer}
+		if s.origin != nil {
+			if hop, ok := s.origin.DeviceConnection(peer.ID); ok {
+				d.Connection = hop
+			}
+		}
+		devices = append(devices, d)
+	}
+	state := State{PIN: st.PIN, Locked: st.Locked, Devices: devices, Files: s.catalog.List().Files}
+	if s.origin != nil {
+		state.Connection = s.origin.OriginConnection()
+	}
+	return state
 }
 
 // Chat is every private thread as the sender sees it.

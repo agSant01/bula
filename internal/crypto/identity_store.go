@@ -17,8 +17,7 @@ const (
 )
 
 // wrapKey is the platform wrap (Keychain on macOS, a wrap file elsewhere).
-// Tests replace it with UseFakeWrap so they never touch the real Keychain
-// or treat wrap files as the machine identity.
+// go test binaries swap this in init via UseFakeWrap; TestMain may call it again.
 var wrapKey = platformWrapKey
 
 func sealPrivate(plain []byte, dir string) ([]byte, error) {

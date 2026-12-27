@@ -14,6 +14,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/gsantiago/bula/internal/auth"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 	"github.com/gsantiago/bula/internal/receive"
 	"github.com/gsantiago/bula/internal/wormhole"
 )
@@ -52,8 +53,8 @@ func newReceiveCmd(opts *options) *cobra.Command {
 				return receiveProblem(err)
 			}
 			defer client.Close()
+			hop := client.Connection()
 			if client.Direct() {
-				hop := client.Connection()
 				if hop.CNSA {
 					fmt.Printf("connected directly over TLS 1.3 (CNSA-shaped) as %s\n", client.Device())
 				} else if hop.QUICInitialAES128 {
@@ -66,6 +67,7 @@ func newReceiveCmd(opts *options) *cobra.Command {
 			} else {
 				fmt.Printf("connected through the web address as %s\n", client.Device())
 			}
+			fmt.Print(bcrypto.FormatConnection(hop))
 			info := client.Info()
 			if info.HostFingerprint != "" {
 				name := info.HostName

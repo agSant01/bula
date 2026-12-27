@@ -12,6 +12,7 @@ import (
 	"path"
 	"path/filepath"
 	"sync"
+	"time"
 
 	"github.com/gsantiago/bula/internal/auth"
 	"github.com/gsantiago/bula/internal/config"
@@ -141,15 +142,25 @@ func (c *Client) Direct() bool {
 // Connection describes the hop this client is using.
 func (c *Client) Connection() bcrypto.Connection {
 	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.directHTTP != nil && c.directHTTP.peerTLS != nil {
-		return bcrypto.Describe(c.directHTTP.peerTLS.ConnectionState(), bcrypto.ProfileP2P)
+	directHTTP := c.directHTTP
+	direct := c.direct
+	web := c.web
+	c.mu.Unlock()
+	if directHTTP != nil && directHTTP.peerTLS != nil {
+		return bcrypto.Describe(directHTTP.peerTLS.ConnectionState(), bcrypto.ProfileP2P)
 	}
-	if c.direct != nil {
-		return bcrypto.Describe(c.direct.TLSState(), bcrypto.ProfileP2P).MarkQUICInitial()
+	if direct != nil {
+		return bcrypto.Describe(direct.TLSState(), bcrypto.ProfileP2P).MarkQUICInitial()
 	}
-	if c.web != nil && c.web.peerTLS != nil {
-		return bcrypto.Describe(c.web.peerTLS.ConnectionState(), bcrypto.ProfileP2P)
+	if web != nil && web.peerTLS != nil {
+		return bcrypto.Describe(web.peerTLS.ConnectionState(), bcrypto.ProfileP2P)
+	}
+	if web != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if info, err := web.connection(ctx); err == nil {
+			return info
+		}
 	}
 	return bcrypto.Connection{
 		Profile: string(bcrypto.ProfileBrowser),

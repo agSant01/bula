@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/gsantiago/bula/internal/auth"
@@ -75,6 +76,9 @@ type Server struct {
 	terminating     bool
 	hostFingerprint string
 	hostName        string
+
+	hopMu sync.Mutex
+	hops  map[string]bcrypto.Connection
 }
 
 // NewServer builds the read-only origin handler. assets is the embedded web
@@ -84,7 +88,7 @@ func NewServer(catalog *Catalog, guard *auth.Guard, assets fs.FS, peer []byte, h
 	if chat == nil {
 		chat = NewChat()
 	}
-	s := &Server{catalog: catalog, guard: guard, assets: assets, peer: peer, host: host, chat: chat, mux: http.NewServeMux()}
+	s := &Server{catalog: catalog, guard: guard, assets: assets, peer: peer, host: host, chat: chat, mux: http.NewServeMux(), hops: map[string]bcrypto.Connection{}}
 	s.mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, s.assets, "receive/index.html")
 	})
@@ -157,6 +161,12 @@ func (s *Server) Handler() http.Handler {
 }
 
 func (s *Server) connection(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(s.hopInfo(r))
+}
+
+// hopInfo is the TLS hop this request arrived on, for "See my connection".
+func (s *Server) hopInfo(r *http.Request) bcrypto.Connection {
 	cs := tls.ConnectionState{}
 	if r.TLS != nil {
 		cs = *r.TLS
@@ -169,8 +179,42 @@ func (s *Server) connection(w http.ResponseWriter, r *http.Request) {
 	if s.terminating && s.edge != "" {
 		info = info.MarkTerminating(s.edge)
 	}
-	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(info)
+	return info
+}
+
+// OriginConnection is what this share offers on the website path, before a
+// device has negotiated a hop.
+func (s *Server) OriginConnection() bcrypto.Connection {
+	info := bcrypto.Connection{
+		Profile: string(bcrypto.ProfileBrowser),
+		Note:    "website path this share offers. A connected device shows the hop it actually used. Native Bula-to-Bula uses p2p-cnsa2.",
+	}
+	for _, id := range bcrypto.PreferredCurves(bcrypto.ProfileBrowser) {
+		info.PreferredKEX = append(info.PreferredKEX, id.String())
+	}
+	info = info.WithCert(s.originCert)
+	if s.terminating && s.edge != "" {
+		info = info.MarkTerminating(s.edge)
+	}
+	return info
+}
+
+// DeviceConnection is the last TLS hop recorded for a signed-in device.
+func (s *Server) DeviceConnection(id string) (bcrypto.Connection, bool) {
+	s.hopMu.Lock()
+	defer s.hopMu.Unlock()
+	info, ok := s.hops[id]
+	return info, ok
+}
+
+func (s *Server) noteHop(r *http.Request, session string) {
+	id := s.guard.Device(session)
+	if id == "" {
+		return
+	}
+	s.hopMu.Lock()
+	s.hops[id] = s.hopInfo(r)
+	s.hopMu.Unlock()
 }
 
 func (s *Server) unlock(w http.ResponseWriter, r *http.Request) {
@@ -192,6 +236,7 @@ func (s *Server) unlock(w http.ResponseWriter, r *http.Request) {
 	}
 	s.guard.NoteAddr(id, clientAddr(r))
 	s.notePeer(r, id)
+	s.noteHop(r, id)
 	http.SetCookie(w, sessionCookie(id))
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -248,6 +293,11 @@ func clientAddr(r *http.Request) string {
 }
 
 func (s *Server) signOff(w http.ResponseWriter, r *http.Request) {
+	if id := s.guard.Device(sessionID(r)); id != "" {
+		s.hopMu.Lock()
+		delete(s.hops, id)
+		s.hopMu.Unlock()
+	}
 	s.guard.SignOff(sessionID(r))
 	expired := sessionCookie("")
 	expired.MaxAge = -1
@@ -284,6 +334,7 @@ func (s *Server) signedIn(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		s.notePeer(r, sessionID(r))
+		s.noteHop(r, sessionID(r))
 		next(w, r)
 	}
 }

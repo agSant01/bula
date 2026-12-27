@@ -2,7 +2,9 @@ package crypto
 
 import (
 	"crypto/rand"
+	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 )
 
@@ -12,10 +14,16 @@ var (
 )
 
 // UseFakeWrap makes identity wrap skip the macOS Keychain and skip wrap
-// files used as the machine identity. Tests that load an identity must call
-// this from TestMain, on every OS.
+// files under the data directory. Package TestMain hooks may call this too;
+// init already turns it on for every go test binary (name contains ".test").
 func UseFakeWrap() {
 	wrapKey = fakeWrapKey
+}
+
+func init() {
+	if strings.Contains(filepath.Base(os.Args[0]), ".test") {
+		UseFakeWrap()
+	}
 }
 
 func fakeWrapKey(dir string) ([]byte, error) {

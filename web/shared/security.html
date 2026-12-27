@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0e10">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+  <title>Connection security · Bula</title>
+  <link rel="icon" href="/shared/mark-plate.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/app.css">
+  <style>
+    .doc { max-width: 40rem; margin: 0 auto; padding: 1.25rem 1.1rem 2.5rem; font-size: var(--text-s); line-height: 1.5; }
+    .doc h1 { font-size: 1.15rem; margin: 0 0 0.75rem; }
+    .doc h2 { font-size: 1rem; margin: 1.35rem 0 0.45rem; }
+    .doc p { margin: 0 0 0.65rem; color: var(--ink); }
+    .doc .lead { color: var(--soft); }
+    .doc .back { display: inline-block; margin-bottom: 1rem; color: var(--titanium-light); text-decoration: none; font-size: var(--text-s); }
+    .doc .back:hover { text-decoration: underline; }
+    .doc code { font-family: var(--mono); font-size: 0.92em; color: var(--titanium-light); }
+  </style>
+</head>
+<body>
+  <header class="bar"><p class="brand"><img src="/shared/mark-plate.svg" alt="">Bula</p></header>
+  <main class="doc">
+    <a class="back" href="/" id="back">← Back</a>
+    <h1>See my connection</h1>
+    <p class="lead">What the green and red dots mean in the connection panel.</p>
+
+    <h2 id="pqc-secure-and-cnsa-20">PQ key and CNSA</h2>
+    <p><strong>PQ key</strong> (post-quantum key agreement) means this hop used a quantum-resistant key exchange, such as the <code>X25519MLKEM768</code> hybrid. Recorded traffic is much harder to decrypt later with a quantum computer. That is the same idea as Cloudflare’s browser post-quantum check: it looks at <em>key agreement only</em>. It does not mean every algorithm in the connection is NSA CNSA 2.0.</p>
+    <p><strong>CNSA key</strong> and <strong>CNSA hop</strong> mean the full NSA CNSA 2.0 suite for National Security Systems: ML-KEM-1024, ML-DSA-87, AES-256-GCM, SHA-384, and TLS 1.3. A hop can show a green PQ key and a red CNSA hop when it uses ML-KEM-768, a classical P-384 certificate, AES-128 on QUIC Initial packets, or TLS that ends at Cloudflare or ngrok.</p>
+
+    <h2 id="pq-sign">PQ sign</h2>
+    <p><strong>PQ sign</strong> is green when the certificate is signed with ML-DSA-87. The browser download path often uses P-384 ECDSA instead. That is separate from key agreement.</p>
+
+    <h2 id="paths">Browser path vs Bula direct</h2>
+    <p>The <strong>browser path</strong> keeps hybrid PQC so phones and common browsers can download. Native <strong>Bula direct</strong> uses TLS 1.3 over TCP with ML-KEM-1024 and ML-DSA-87—the CNSA-shaped path when nothing in the middle weakens it.</p>
+  </main>
+  <script src="/shared/security.js" defer></script>
+</body>
+</html>

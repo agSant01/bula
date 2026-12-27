@@ -31,6 +31,10 @@ type Connection struct {
 	CertFingerprint   string   `json:"certFingerprint,omitempty"`
 	CNSA              bool     `json:"cnsa"`
 	PQC               bool     `json:"pqc"`
+	KEXPQC            bool     `json:"kexPqc"`
+	KEXCNSA           bool     `json:"kexCnsa"`
+	CertPQC           bool     `json:"certPqc"`
+	CertCNSA          bool     `json:"certCnsa"`
 	Terminating       bool     `json:"terminating,omitempty"`
 	TerminatingVia    string   `json:"terminatingVia,omitempty"`
 	QUICInitialAES128 bool     `json:"quicInitialAes128,omitempty"`
@@ -135,7 +139,7 @@ func Describe(cs tls.ConnectionState, profile Profile) Connection {
 	}
 	if cs.Version == 0 {
 		info.Note = "no TLS state on this request"
-		return info
+		return info.withSecurity()
 	}
 	info.Version = versionName(cs.Version)
 	info.Cipher = tls.CipherSuiteName(cs.CipherSuite)
@@ -150,7 +154,7 @@ func Describe(cs tls.ConnectionState, profile Profile) Connection {
 	if profile == ProfileBrowser && !info.PreferredTaken && info.KEX != "" {
 		info.Note = "this client did not take the server's preferred group " + info.PreferredKEX[0]
 	}
-	return info
+	return info.withSecurity()
 }
 
 // WithCert fills certificate fields from the origin cert when the peer did not send one.
@@ -161,7 +165,7 @@ func (c Connection) WithCert(cert *x509.Certificate) Connection {
 	c.CertAlgo = certAlgo(cert)
 	c.CertCN = certCN(cert)
 	c.CertFingerprint = certFingerprint(cert)
-	return c
+	return c.withSecurity()
 }
 
 // MarkQUICInitial records that this hop used QUIC, whose Initial packets are
@@ -175,7 +179,7 @@ func (c Connection) MarkQUICInitial() Connection {
 	} else {
 		c.Note = c.Note + " " + note
 	}
-	return c
+	return c.withSecurity()
 }
 
 // MarkTerminating records an edge that terminates TLS (ngrok http, a
@@ -190,6 +194,16 @@ func (c Connection) MarkTerminating(via string) Connection {
 	} else {
 		c.Note = c.Note + ". " + note
 	}
+	return c.withSecurity()
+}
+
+// withSecurity splits key-exchange flags from certificate flags. PQC stays
+// the key-exchange bit so older clients still read the same JSON field.
+func (c Connection) withSecurity() Connection {
+	c.KEXPQC = c.PQC
+	c.KEXCNSA = c.KEX == tls.MLKEM1024.String()
+	c.CertPQC = c.CertAlgo == "ML-DSA-87"
+	c.CertCNSA = c.CertAlgo == "ML-DSA-87"
 	return c
 }
 

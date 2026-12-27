@@ -16,6 +16,7 @@ import (
 
 	"github.com/gsantiago/bula/internal/auth"
 	"github.com/gsantiago/bula/internal/config"
+	bcrypto "github.com/gsantiago/bula/internal/crypto"
 	"github.com/gsantiago/bula/internal/host"
 	"github.com/gsantiago/bula/internal/qr"
 	"github.com/gsantiago/bula/internal/share"
@@ -25,9 +26,9 @@ import (
 )
 
 func shareHelp(mode auth.Mode) string {
-	commands := "ls, rm <number>, who, drop <id>, pin, chat, chat <id>, say <id> <text>, help"
+	commands := "ls, rm <number>, who, drop <id>, pin, connection, chat, chat <id>, say <id> <text>, help"
 	if mode == auth.TokenHandoff {
-		commands = "ls, rm <number>, who, drop <id>, chat, chat <id>, say <id> <text>, help"
+		commands = "ls, rm <number>, who, drop <id>, connection, chat, chat <id>, say <id> <text>, help"
 	}
 	return "Type or drop paths here to share more files.\nOther commands: " + commands + ". Ctrl-C stops sharing."
 }
@@ -293,6 +294,8 @@ func shareInput(session *host.Session, words []string, out io.Writer) error {
 			}
 			fmt.Fprintln(out)
 		}
+	case "connection":
+		printShareConnection(session, words[1:], out)
 	case "drop":
 		if len(words) < 2 {
 			return problem{
@@ -358,6 +361,31 @@ func shareInput(session *host.Session, words []string, out io.Writer) error {
 		fmt.Fprintf(out, "sharing %d files\n", len(session.State().Files))
 	}
 	return nil
+}
+
+func printShareConnection(session *host.Session, words []string, out io.Writer) {
+	state := session.State()
+	if len(words) == 0 {
+		fmt.Fprintln(out, "This share")
+		fmt.Fprint(out, bcrypto.FormatConnection(state.Connection))
+		if len(state.Devices) == 0 {
+			fmt.Fprintln(out, "\nNo devices connected. Type who after someone joins, then connection <id>.")
+			return
+		}
+		fmt.Fprintln(out, "\nConnected devices")
+		for _, d := range state.Devices {
+			fmt.Fprintf(out, "\n%s\n", d.ID)
+			fmt.Fprint(out, bcrypto.FormatConnection(d.Connection))
+		}
+		return
+	}
+	for _, d := range state.Devices {
+		if d.ID == words[0] {
+			fmt.Fprint(out, bcrypto.FormatConnection(d.Connection))
+			return
+		}
+	}
+	fmt.Fprintf(out, "no connected device %s. Type who to list devices.\n", words[0])
 }
 
 func printShareChat(session *host.Session, words []string, out io.Writer) error {

@@ -207,6 +207,20 @@ func (o *origin) getJSON(ctx context.Context, path, item string, v any) error {
 	return json.Unmarshal(plain.Bytes(), v)
 }
 
+func (o *origin) connection(ctx context.Context) (bcrypto.Connection, error) {
+	var info bcrypto.Connection
+	resp, err := o.do(ctx, http.MethodGet, "/connection", nil)
+	if err != nil {
+		return info, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return info, fmt.Errorf("the share answered with status %d", resp.StatusCode)
+	}
+	err = json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&info)
+	return info, err
+}
+
 func (o *origin) do(ctx context.Context, method, path string, body io.Reader) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, method, o.base+path, body)
 	if err != nil {
