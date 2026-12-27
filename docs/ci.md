@@ -33,6 +33,8 @@ make linux-dist    # dist/bula-linux-amd64
 make windows-dist  # dist/bula-windows-amd64.exe
 make checksums     # dist/SHA256SUMS for whatever release files are in dist/
 make release-notes # dist/RELEASE_NOTES.md (grouped changelog)
+make sbom          # dist/bula.cdx.json (CycloneDX SBOM of the bula binary)
+make reproducible-check # build the Windows binary twice in different folders; fail if they differ
 make release       # darwin-dist + checksums + release-notes (local macOS packaging)
 ```
 
@@ -98,6 +100,7 @@ Release files:
 | `dist/bula-windows-amd64.exe` | Windows x86_64 binary (GUI via WebView2) |
 | `dist/SHA256SUMS` | SHA-256 of every file shipped on the release |
 | `dist/RELEASE_NOTES.md` | Grouped changelog, artifact table, checksums |
+| `dist/bula.cdx.json` | CycloneDX SBOM: every module the binary links, with licenses |
 | `bula-<version>.intoto.jsonl` | Signed build provenance for every file above (attached to the GitHub Release) |
 
 The assemble job uploads a single **`Bula-<version>-all`** Actions artifact. On a tag push, the same files attach to a [GitHub Release](https://github.com/agSant01/bula/releases) whose body is `RELEASE_NOTES.md`. Release notes omit Co-authored-by trailers.
@@ -132,6 +135,18 @@ To check a download against the checksums:
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing
 ```
+
+To read the signed SBOM attached to a binary:
+
+```sh
+gh attestation verify bula-linux-amd64 --repo agSant01/bula --predicate-type https://cyclonedx.org/bom
+```
+
+## Reproducible builds
+
+Every build passes `-trimpath`, so a binary carries module paths, not the folders of the machine that built it, and the same commit and toolchain give the same bytes. The CI job **Reproducible build** runs `make reproducible-check`, which builds the Windows binary from two checkouts in different folders and fails unless they match. The Windows binary is pure Go, so it builds on any runner; the Linux and macOS binaries use CGO and also depend on the C toolchain and system libraries of the machine that builds them.
+
+The SBOM omits its serial number and timestamp, so the same commit gives the same `bula.cdx.json`.
 
 ## Workflow security
 
