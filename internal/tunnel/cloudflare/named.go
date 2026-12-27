@@ -46,8 +46,8 @@ func (t *Tunnel) ensureNamed() error {
 			return fmt.Errorf("create named tunnel: %w", err)
 		}
 	}
-	// Overwrite so a hostname that used to point at another tunnel, such as
-	// oneflare, is moved to this one.
+	// Overwrite so a hostname that used to point at another tunnel is moved
+	// to this one.
 	out, err := runCloudflared(bin, "tunnel", "route", "dns", "--overwrite-dns", name, t.cfg.Hostname)
 	if err != nil {
 		return fmt.Errorf("route hostname to named tunnel: %w", err)
@@ -110,7 +110,7 @@ func summarizeCloudflared(out []byte) string {
 }
 
 // writeNamedConfig is a Bula-owned ingress file. It lives in the config
-// directory and is rewritten for each share. It is not ~/.cloudflared/oneflare.yml.
+// directory and is rewritten for each share.
 func (t *Tunnel) writeNamedConfig(localURL string) (string, error) {
 	path := t.cfg.IngressFile
 	if path == "" {
