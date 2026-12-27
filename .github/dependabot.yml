@@ -1,0 +1,23 @@
+# Propose updates weekly, one pull request per ecosystem. New releases wait a
+# week first, so a bad or stolen release is usually caught before it gets here.
+# The workflows pin each action by commit SHA; Dependabot keeps those pins current.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      go:
+        patterns: ["*"]
