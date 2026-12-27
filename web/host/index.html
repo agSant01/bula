@@ -389,7 +389,7 @@
             <div>
               <label for="ngrok-domain">Domain</label>
               <input id="ngrok-domain" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="optional reserved domain">
-              <p class="soft small">Leave blank for the domain ngrok assigns. Default <code>ngrok http</code> terminates TLS in ngrok's cloud: not passthrough, not CNSA 2.0. They can see the PIN and paths. File contents stay mnemonic-encrypted. Same trust class as Cloudflare public hostnames.</p>
+              <p class="soft small">Leave blank for the domain ngrok assigns. Default <code>ngrok http</code> terminates TLS in ngrok's cloud: not passthrough, not CNSA 2.0. They can see paths, proof, pinProof, and timing, not the PIN digits. File contents stay mnemonic-encrypted. Same trust class as Cloudflare public hostnames.</p>
             </div>
           </form>
           <p class="provider-status">

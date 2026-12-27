@@ -61,7 +61,7 @@ Release notes: `scripts/release-notes.sh` (also `make release-notes`) writes `di
 
 ## Hosted CI
 
-`.github/workflows/ci.yml` runs on branch pushes and pull requests (not on `v*` tags). Each OS installs Go from `go.mod`, then:
+`.github/workflows/ci.yml` runs on branch pushes and pull requests (not on `v*` tags). It skips when every changed path is Markdown, under `docs/`, `LICENSE`, or HTML under `web/shared/`. Go, `web/**/*.js`, the Makefile, and workflow files still run `make ci`. GitHub matches pull-request filters against the whole PR diff, so a later docs-only commit on a PR that already changes Go still runs CI. The release workflow is unchanged. Each OS installs Go from `go.mod`, then:
 
 ```sh
 make ci

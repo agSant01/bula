@@ -80,7 +80,7 @@ bula receive --words "six words in order" --pin 123456
 
 Cloudflare-shaped: a phone can open `https://…`, enter the PIN, and several people can stay on the live share. **You must bring your own ngrok account and binary.** Bula does not resell ngrok and does not hide that it is ngrok. It is not the default WAN path.
 
-Default `ngrok http` terminates TLS in ngrok's cloud. It is not passthrough and not CNSA 2.0. They can see the PIN and paths. The mnemonic still covers file contents. Same trust class as Cloudflare public hostnames.
+Default `ngrok http` terminates TLS in ngrok's cloud. It is not passthrough and not CNSA 2.0. They can see paths, proof, pinProof, and signed session headers, not the PIN digits. The mnemonic still covers file contents. Same trust class as Cloudflare public hostnames.
 
 ```json
 {

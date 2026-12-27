@@ -22,6 +22,8 @@ Six random words and a six-digit PIN.
 
 Send the PIN another way than the link when you can. The link alone does not open the share.
 
+The words are the join secret: they make the proof and the file key. The PIN is a second gate, so a leaked link still does not open the share. It is not mixed into the file key, and the digits never go on the wire.
+
 #### Words and PIN unlock on the wire
 
 ```mermaid
@@ -33,7 +35,7 @@ sequenceDiagram
   O-->>B: {"mode":"phone-join","salt":"<hex>","nonce":"<hex>"}
   Note over B: PBKDF2(words, salt)<br/>proof = HKDF(..., "bula-auth")<br/>pinProof = HMAC(pinKey, nonce ‖ pin)
   B->>O: POST /unlock {"proof":"<hex>","pinProof":"<hex>","nonce":"<hex>"}
-  Note over O: check proof,<br/>recompute pinProof with stored PIN,<br/>burn nonce, set session cookie
+  Note over O: check proof,<br/>recompute pinProof with stored PIN,<br/>burn nonce, return session id
   O-->>B: 200 {"session":"<hex>","device":"…"}
   Note over B: each API call: X-Bula-Session, X-Bula-Seq,<br/>X-Bula-Mac = HMAC(requestKey, v1‖session‖seq‖…)
   B->>O: GET /files + signed headers → sealed ciphertext
@@ -69,7 +71,7 @@ File names, sizes, and contents are AES-256-GCM encrypted before they reach the 
 
 The provider also delivers the web page. One that actively changed the page could read what people type and the part of the link after `#`. Receiving with Bula instead of a browser avoids this.
 
-ngrok's default `ngrok http` terminates TLS in ngrok's cloud. Same class as a Cloudflare public hostname: they can see the PIN and paths; mnemonic encryption still covers files.
+ngrok's default `ngrok http` terminates TLS in ngrok's cloud. Same class as a Cloudflare public hostname: they can see paths, proof, pinProof, and signed session headers (`X-Bula-Session`, `X-Bula-Seq`, `X-Bula-Mac`), not the PIN digits. Mnemonic encryption still covers files.
 
 ## Magic Wormhole splice
 
