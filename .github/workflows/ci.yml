@@ -1,4 +1,4 @@
-# CI on Linux, Windows, and macOS. Hosted runs start only after a GitHub remote exists.
+# CI on Linux, Windows, and macOS.
 # Each job runs make ci (fmt, tidy, vet, lint, vulncheck, test, build) with GOFIPS140=v1.26.0.
 
 name: CI

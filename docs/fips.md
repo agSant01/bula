@@ -2,7 +2,7 @@
 
 Bula refuses to start unless this is on. Usage: [usage.md](usage.md).
 
-Go toolchain 1.27.5 and Go Cryptographic Module v1.26.0 are separate versions. The module is FIPS 140-3 validated: CMVP [#5581](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5581), overall Level 1. That certificate covers the module. Bula is not a full FIPS 140-3 compliance claim for the product.
+Go toolchain 1.27.5 and Go Cryptographic Module v1.26.0 are separate versions. The module is FIPS 140-3 validated: CMVP [#5581](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5581), overall Level 1. That certificate covers the module. Bula the product sits outside that certificate.
 
 ```sh
 make build

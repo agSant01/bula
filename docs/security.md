@@ -1,6 +1,6 @@
 # Security
 
-How to start a share: [usage.md](usage.md). To report a vulnerability: [SECURITY.md](../SECURITY.md). FIPS 140-3 module v1.26.0, CMVP #5581; the product is not a full compliance claim: [fips.md](fips.md).
+How to start a share: [usage.md](usage.md). To report a vulnerability: [SECURITY.md](../SECURITY.md). FIPS 140-3 module v1.26.0, CMVP #5581; the certificate covers the module: [fips.md](fips.md).
 
 Shares are download-only. The origin allows `GET`, `HEAD`, and `POST` to sign in and to sign off, and rejects writes and path escape.
 

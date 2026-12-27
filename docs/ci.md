@@ -1,10 +1,8 @@
 # CI and release
 
-CI and release both call the Makefile, so a hosted run and a local run use the same commands. FIPS-mode is `GOFIPS140=v1.26.0` (FIPS 140-3 Go Cryptographic Module in-process, CMVP #5581). Using that module is not a full FIPS 140-3 compliance claim for Bula. See [fips.md](fips.md).
+CI and release both call the Makefile, so a hosted run and a local run use the same commands. FIPS-mode is `GOFIPS140=v1.26.0` (FIPS 140-3 Go Cryptographic Module in-process, CMVP #5581). That certificate covers the module. See [fips.md](fips.md).
 
-There is no public git remote yet. The workflow files sit in `.github/workflows/` and will run on GitHub Actions after a GitHub remote exists. Do not invent a repository name.
-
-Origin CI is Linux-only (`origin.ci.ts` jobs run in a Linux amd64 sandbox). It cannot build `Bula.app` or a DMG, so it is not used here.
+The public repository is [github.com/agSant01/bula](https://github.com/agSant01/bula). GitHub Actions runs the workflows in `.github/workflows/`.
 
 ## Local
 
@@ -56,7 +54,7 @@ Tests stay in `make ci` and GitHub Actions so commits stay quick. Skip a hook wi
 
 Release notes: `scripts/release-notes.sh` (also `make release-notes`) writes `dist/RELEASE_NOTES.md` from commits since the previous `v*` tag.
 
-## Hosted (after a GitHub remote)
+## Hosted CI
 
 `.github/workflows/ci.yml` runs on branch pushes and pull requests (not on `v*` tags). Each OS installs Go from `go.mod`, then:
 
@@ -72,6 +70,8 @@ make ci
 | Windows checks | `windows-latest` | WebView2, no CGO | Git Bash + GNU make |
 
 Unix-only tests (`//go:build unix`) do not run on Windows. Packaging for Linux (`.desktop`) and Windows (installer) is not in these jobs.
+
+## Releases
 
 `.github/workflows/release.yml` runs on tags named `v*` (for example `v0.1.0`). It checks out full history (for the changelog), sets `VERSION` from the tag without the leading `v`, then:
 
@@ -89,23 +89,23 @@ That writes:
 | `dist/SHA256SUMS` | SHA-256 of the DMG and the binary |
 | `dist/RELEASE_NOTES.md` | Changelog: `git log` since the previous `v*` tag (all commits on the first tag) |
 
-The workflow uploads those files as a GitHub Actions artifact and, on a tag push, attaches the DMG, binary, and checksums to a GitHub Release whose body is `RELEASE_NOTES.md`.
+The workflow uploads those files as a GitHub Actions artifact and, on a tag push, attaches the DMG, binary, and checksums to a [GitHub Release](https://github.com/agSant01/bula/releases) whose body is `RELEASE_NOTES.md`.
 
 A hand run (`workflow_dispatch`) uploads the artifact and does not create a GitHub Release.
 
-Once a GitHub remote exists, a release is:
+To publish a release:
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
 
-Do not invent a remote or a public repository name until one is chosen.
+Use the next version tag. Push the tag to the GitHub remote.
 
 ## Platforms
 
 | Platform | Status |
 | --- | --- |
-| macOS (Apple silicon) | Checks, test, GUI build, ad hoc DMG |
+| macOS (Apple silicon) | Checks, test, GUI build, ad hoc DMG on GitHub Releases |
 | Linux | Checks and GUI compile in CI under Xvfb. No `.desktop` packaging yet |
 | Windows | Checks and GUI compile in CI (WebView2 at run time). No installer yet |

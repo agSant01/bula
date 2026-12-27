@@ -4,28 +4,46 @@
   <img src="../web/shared/mark-plate.svg" width="56" alt="Bula mark">
 </p>
 
-Bula is a read-only share. You start it, hand someone a code, and they download. Files never leave your computer except as downloads they asked for. You can add and remove files while people are connected.
+Bula is a read-only share. You start it, hand someone a code, and they download. Files stay on your computer except as downloads they asked for. You can add and remove files while people are connected.
 
-The window is the usual way. The CLI does the same share from a terminal. Open the window, or run `bula`.
+There are three surfaces:
+
+- **Desktop app** — the native window. Host a share, receive from another Bula, edit Settings.
+- **CLI** — `bula share`, `bula receive`, and the rest of the command. Same share, from a terminal.
+- **Web UI** — the join page a recipient opens in a browser. Phones use this. No Bula install on that device.
+
+The person sharing uses the Desktop app or the CLI. Get a build from [GitHub Releases](https://github.com/agSant01/bula/releases), or [build from source](../README.md#build-from-source).
 
 ![Idle Send tab](assets/send-idle.png)
 
 ## First run
 
-Needs Go 1.27.5. The Mac window needs macOS 13 or later on Apple silicon and the Xcode command-line tools.
+### Desktop app
 
-```sh
-make build
-./bin/bula ui
-```
+Open **Bula.app** from the [v0.1.0 DMG](https://github.com/agSant01/bula/releases/download/v0.1.0/Bula.dmg), or run `bula ui` after a source build. macOS starts the app with no arguments, so that is the same as `bula ui`.
 
-Or open **Bula.app** after `make app`. macOS starts the app with no arguments, so that is the same as `bula ui`.
+The Mac app needs macOS 13 or later on Apple silicon. A downloaded copy is signed ad hoc. If macOS blocks it, allow it under System Settings > Privacy & Security > **Open Anyway**.
 
 On the **Send** tab: drop files (or start empty), leave **cloudflared** and **Words and PIN** unless you have a reason not to, then **Start sharing**. Hand them the QR. Send the PIN another way. They scan, type the PIN, and download.
 
-That is enough for a phone on any network, or another computer on Bula’s **Receive** tab.
+That is enough for a phone on any network (Web UI), or another computer on Bula’s **Receive** tab.
 
-## Window
+### CLI
+
+```sh
+bula share                       # start now, add files later
+bula receive --follow <address, link, token, or token file>
+```
+
+Needs the `bula` binary on your `PATH`, from the release (`bula-darwin-arm64`) or from `make build`. Sharing with the default provider also needs `cloudflared` installed.
+
+### Web UI
+
+The host must already be sharing. The recipient scans the QR or opens the link. The page asks for the PIN or the passphrase, then lists the files. Downloads decrypt on the device. Keep the page open until they finish.
+
+Magic Wormhole has no Web UI path. Both sides run the Desktop app or the CLI.
+
+## Desktop app
 
 <img src="assets/icons/window.svg" width="18" alt=""> The window is 980×780. **Send** and **Receive** stay in the header. Switching tabs never stops a share or a download. A dark-red dot marks the side that is live. This computer’s ID (two words and four digits) sits in the top bar.
 
@@ -38,10 +56,10 @@ That is enough for a phone on any network, or another computer on Bula’s **Rec
    | --- | --- | --- |
    | <img src="assets/icons/cloud.svg" width="18" alt=""> | **cloudflared** | Default. Phones on any network. trycloudflare gets a new address each time; a named tunnel keeps one hostname. |
    | <img src="assets/icons/wifi.svg" width="18" alt=""> | **P2P** | This Wi-Fi. Direct Bula-to-Bula. Browsers stay on the LAN and will warn about the certificate. |
-   | <img src="assets/icons/splice.svg" width="18" alt=""> | **Magic Wormhole** | The other computer must run Bula. One peer. No phone, no public address. |
+   | <img src="assets/icons/splice.svg" width="18" alt=""> | **Magic Wormhole** | The other computer must run Bula. One peer. Recipients use the Desktop app or the CLI. |
    | <img src="assets/icons/ngrok.svg" width="18" alt=""> | **ngrok** | Phones on any network, through your ngrok account. |
 
-   **Change Provider** opens Settings. The window remembers the last choice. If cloudflared or ngrok does not start, the share does not start; it does not silently fall back to this Wi-Fi.
+   **Change Provider** opens Settings. The window remembers the last choice. If cloudflared or ngrok does not start, the share does not start. Pick **P2P** if you want this Wi-Fi.
 
 3. **Join mode**. Both have a QR. The difference is security:
 
@@ -50,7 +68,7 @@ That is enough for a phone on any network, or another computer on Bula’s **Rec
    | <img src="assets/icons/phone.svg" width="18" alt=""> | **Words and PIN** | Six words and a 6-digit PIN. Scan the QR, then type the PIN. |
    | <img src="assets/icons/token.svg" width="18" alt=""> | **Token and passphrase** | A long token and a passphrase. Scan the QR for the token; send the passphrase another way. |
 
-   Wormhole hides phone-browser join. Words and PIN only; the other Bula types both. There is nothing to scan. CLI: `--mode phone-join` or `--mode token-handoff`.
+   Wormhole hides Web UI join. Words and PIN only; the other Bula types both. There is nothing to scan. CLI: `--mode phone-join` or `--mode token-handoff`.
 
 4. **Start sharing**.
 
@@ -74,13 +92,9 @@ The **Receive** tab asks for an address, a link, or a token, then only for what 
 
 Pick a save folder. **Download new files as they are added** keeps pulling while the share is live. Chat on this tab is private with the sender.
 
-### Phone browser
-
-The share origin serves a recipient page. A QR or link already carries the words or the token after `#`, so the phone only asks for the PIN or the passphrase. Downloads decrypt on the device. Keep the page open until they finish.
-
 ### Settings
 
-The sliders in the header edit `~/.config/bula/config.json`. Providers are a left-nav list. Cloudflare, P2P, Magic Wormhole, and ngrok each have a pane, with **Use as default** and **Test reachability**. It toggles trycloudflare vs a named tunnel, and it prompts when cloudflared is not logged in. A named share will not start until login finishes or the hostname is set. **Join mode** in that list is the same Words and PIN / Token and passphrase choice as on Send. **Identity** shows this computer’s ML-DSA fingerprint and can rotate it. That is not a login. A live share keeps the old identity until you stop it; after one hour, old fingerprints stop matching.
+The sliders in the header edit `~/.config/bula/config.json`. Providers are a left-nav list. Cloudflare, P2P, Magic Wormhole, and ngrok each have a pane, with **Use as default** and **Test reachability**. It toggles trycloudflare vs a named tunnel, and it prompts when cloudflared is not logged in. A named share will not start until login finishes or the hostname is set. **Join mode** in that list is the same Words and PIN / Token and passphrase choice as on Send. **Identity** shows this computer’s ML-DSA fingerprint and can rotate it. That identity is a fingerprint for native Bula-to-Bula, separate from signing in to a share. A live share keeps the old identity until you stop it; after one hour, old fingerprints stop matching.
 
 ![Settings, cloudflared](assets/settings.png)
 
@@ -89,6 +103,12 @@ The sliders in the header edit `~/.config/bula/config.json`. Providers are a lef
 ![Settings, Magic Wormhole](assets/settings-wormhole.png)
 
 ![Settings, ngrok](assets/settings-ngrok.png)
+
+## Web UI
+
+The share origin serves a recipient page. A QR or link already carries the words or the token after `#`, so the phone only asks for the PIN or the passphrase. Downloads decrypt on the device. Keep the page open until they finish.
+
+This is the path for phones and for anyone who should download without installing Bula. Another computer can use the same page, or the Desktop app / CLI.
 
 ## CLI
 

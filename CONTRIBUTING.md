@@ -1,8 +1,8 @@
 # Contributing
 
-The product on screens is **Bula**. The command is `bula`. The Go module path in this tree is `github.com/gsantiago/bula` until a public repository name is chosen.
+The product on screens is **Bula**. The command is `bula`. The Go module path is `github.com/gsantiago/bula`. Source lives at [github.com/agSant01/bula](https://github.com/agSant01/bula).
 
-There is no public git remote yet. Hosted CI starts after a GitHub remote exists. Until then, run the same targets locally.
+Users get builds from [GitHub Releases](https://github.com/agSant01/bula/releases). Everyday use is the Desktop app, the CLI, or the Web UI: [docs/usage.md](docs/usage.md).
 
 ## Build and checks
 
@@ -44,7 +44,7 @@ Tests stay in `make ci`. Skip a hook with `--no-verify`.
 - Vulnerability reports: [SECURITY.md](SECURITY.md)
 - FIPS-mode / CNSA-shaped wording: [docs/fips.md](docs/fips.md)
 
-The Go module is FIPS 140-3 validated (CMVP #5581). Do not describe Bula the product as FIPS-certified or CNSA-validated. Native TLS 1.3 over TCP is CNSA-shaped (AES-256, ML-KEM-1024, ML-DSA-87). QUIC Initial is AES-128-GCM (RFC 9001). The browser path is hybrid PQC. Phone decrypt uses Web Crypto, not the Go module.
+The Go module is FIPS 140-3 validated (CMVP #5581). Describe Bula the product as using that module, and keep product-level FIPS 140-3 and CNSA 2.0 claims off. Native TLS 1.3 over TCP is CNSA-shaped (AES-256, ML-KEM-1024, ML-DSA-87). QUIC Initial is AES-128-GCM (RFC 9001). The browser path is hybrid PQC. Phone decrypt uses Web Crypto, not the Go module.
 
 ## Secrets
 
