@@ -27,6 +27,7 @@
   <a href="#get-bula">Get Bula</a>
   · <a href="#three-ways-to-use-bula">Three ways to use it</a>
   · <a href="#how-sharing-works">How sharing works</a>
+  · <a href="#how-bula-compares">How it compares</a>
   · <a href="#security">Security</a>
   · <a href="docs/usage.md">Usage</a>
   · <a href="CONTRIBUTING.md">Contributing</a>
@@ -38,15 +39,15 @@ Bula is a read-only file share. You start it on your machine, drop the files, an
 
 ## Get Bula
 
-Bula supports **macOS**, **Linux**, and **Windows**. Precompiled builds are on **[GitHub Releases](https://github.com/agSant01/bula/releases)**. The current release is [v0.1.0](https://github.com/agSant01/bula/releases/tag/v0.1.0).
+Bula supports **macOS**, **Linux**, and **Windows**. Precompiled builds are on **[GitHub Releases](https://github.com/agSant01/bula/releases)**. The links below always fetch the [latest release](https://github.com/agSant01/bula/releases/latest).
 
 | Platform | Release artifact | What it is |
 | --- | --- | --- |
-| macOS 13+ Apple silicon | [`Bula.dmg`](https://github.com/agSant01/bula/releases/download/v0.1.0/Bula.dmg) | Desktop app |
-| macOS 13+ Apple silicon | [`bula-darwin-arm64`](https://github.com/agSant01/bula/releases/download/v0.1.0/bula-darwin-arm64) | Same binary as inside the app; run from a terminal |
-| Linux x86_64 | `bula-linux-amd64` | CLI and `bula ui` (WebKitGTK + GTK 4). Shipped on the next tagged release after v0.1.0 |
-| Windows x86_64 | `bula-windows-amd64.exe` | CLI and `bula ui` (WebView2 at run time). Shipped on the next tagged release after v0.1.0 |
-| all | [`SHA256SUMS`](https://github.com/agSant01/bula/releases/download/v0.1.0/SHA256SUMS) | SHA-256 checksums for release files |
+| macOS 13+ Apple silicon | [`Bula.dmg`](https://github.com/agSant01/bula/releases/latest/download/Bula.dmg) | Desktop app |
+| macOS 13+ Apple silicon | [`bula-darwin-arm64`](https://github.com/agSant01/bula/releases/latest/download/bula-darwin-arm64) | Same binary as inside the app; run from a terminal |
+| Linux x86_64 | [`bula-linux-amd64`](https://github.com/agSant01/bula/releases/latest/download/bula-linux-amd64) | CLI and `bula ui` (WebKitGTK + GTK 4) |
+| Windows x86_64 | [`bula-windows-amd64.exe`](https://github.com/agSant01/bula/releases/latest/download/bula-windows-amd64.exe) | CLI and `bula ui` (WebView2 at run time) |
+| all | [`SHA256SUMS`](https://github.com/agSant01/bula/releases/latest/download/SHA256SUMS) | SHA-256 checksums for release files |
 
 The macOS app and DMG are signed ad hoc, not with an Apple Developer ID. On a Mac that did not build them, macOS may block the first open until you allow it under System Settings > Privacy & Security > **Open Anyway**.
 
@@ -134,11 +135,30 @@ Both modes have a QR. The difference is security.
 
 The six words come from the [EFF large word list](https://www.eff.org/dice) ([CC BY](https://www.eff.org/copyright)).
 
+## How Bula compares
+
+Several good tools move files between two machines. Bula's niche is the combination: the files stay on your machine, the recipient needs only a browser, it works across networks, and the tunnel that carries the share sees ciphertext, not files.
+
+| Tool | How it works | Recipient needs | Where the files go |
+| --- | --- | --- | --- |
+| **Bula** | Serves a read-only share from your machine through cloudflared, ngrok, LAN P2P, or a Magic Wormhole relay; files are encrypted before they reach the tunnel | A browser, or Bula for the native path | Stay on your machine; the tunnel relays ciphertext |
+| [OnionShare](https://onionshare.org) | Serves files from your machine as a Tor onion service protected by a private key | Tor Browser | Stay on your machine; reached over Tor |
+| [FilePizza](https://github.com/kern/filepizza) | Browser-to-browser transfer over WebRTC, optional password; a CLI works with the website | A browser | Go directly between the two machines; the sender stays online |
+| [Magic Wormhole](https://github.com/magic-wormhole/magic-wormhole) | A short single-use code and a PAKE; a transit relay helps when there is no direct path | Magic Wormhole installed | End-to-end encrypted between the two machines |
+| [croc](https://github.com/schollz/croc) | A code phrase and PAKE, peer-to-peer with relay fallback; a browser version at getcroc.com works with the CLI | croc, or the getcroc.com page | End-to-end encrypted between the two machines |
+| [LocalSend](https://github.com/localsend/localsend) | Nearby devices on the same local network, over HTTPS | LocalSend installed | Stay on the local network |
+
+Choose OnionShare when anonymity matters more than convenience, Magic Wormhole or croc when both people can run the tool, and LocalSend when both devices share a network. Choose Bula when the other device can only open a browser and the files should not leave your machine.
+
 ## Security
 
 Shares are download-only. The QR or link carries the words or the token. The PIN or passphrase travels separately, so the link alone does not open the share.
 
 Bula builds with the FIPS 140-3 Go Cryptographic Module v1.26.0, CMVP [#5581](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5581). That certificate covers the module, not the product as a whole.
+
+Native Bula-to-Bula over TLS 1.3 TCP is CNSA-shaped: ML-KEM-1024, ML-DSA-87, and AES-256-GCM. The QUIC fallback starts with AES-128-GCM Initial packets, and the browser path uses hybrid post-quantum TLS so current browsers can connect; neither is CNSA 2.0.
+
+File names, sizes, and contents are encrypted before they reach a tunnel, so cloudflared and ngrok relay ciphertext and see only addresses, timing, and how much data moves. They also deliver the web page to browser recipients, so a browser recipient trusts the provider to serve that page unchanged. Receiving with Bula instead of a browser removes that trust. Details: [What a tunnel provider can see](docs/security.md#what-a-tunnel-provider-can-see).
 
 Join proofs, PIN lock, tunnels, and crypto detail: [docs/security.md](docs/security.md) and [docs/fips.md](docs/fips.md). Vulnerability reports: [SECURITY.md](SECURITY.md).
 
