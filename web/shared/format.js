@@ -116,26 +116,43 @@ export function setButton(btn, iconName, text) {
 const learnMore = "https://github.com/agSant01/bula/blob/main/docs/security.md#pqc-secure-and-cnsa-20";
 
 const fieldHelp = {
-  Profile: "Which security rules this hop uses. browser-hybrid is the website path so phones and browsers can download. p2p-cnsa2 is Bula talking to Bula with the stronger native settings.",
+  "Security at a glance": "Green means yes, red means no. PQ key is post-quantum key agreement (like Cloudflare’s browser PQ check). CNSA key and CNSA hop are the full NSA CNSA 2.0 suite. PQ sign is an ML-DSA certificate. A hop can have a green PQ key and a red CNSA hop.",
+  Path: "Browser path is for phones and the join page. Bula direct is native Bula-to-Bula with stronger settings.",
   TLS: "The encrypted-connection version. Bula only accepts TLS 1.3.",
   Cipher: "How the bytes are locked after the handshake. Bula uses AES-256.",
   Negotiated: "The key-agreement method this hop actually used. This is separate from the certificate.",
   "Server preferred": "The key-agreement methods this share offered, strongest first.",
-  "Took preferred": "Whether this client used the first method the server offered. A browser that cannot do ML-KEM-1024 may take a later hybrid instead.",
-  "PQC Secure": "This connection uses a post-quantum-safe key agreement, such as X25519MLKEM768, so recorded traffic is much harder to decrypt later with a quantum computer. Same idea as Cloudflare’s browser PQ check: it looks at key agreement only. It does not mean every algorithm is NSA CNSA 2.0.",
-  "CNSA 2.0": "NSA’s full CNSA 2.0 suite for National Security Systems: specific sizes such as ML-KEM-1024, ML-DSA-87, AES-256-GCM, and SHA-384. A hop can be PQC Secure on key exchange and still not CNSA 2.0 if it uses ML-KEM-768, a classical P-384 certificate, AES-128 on QUIC Initial, or TLS that ends at Cloudflare with other choices.",
-  Algorithm: "How the certificate is signed. The website path uses P-384 ECDSA. Native Bula uses ML-DSA-87. This is separate from key agreement.",
+  "Took preferred": "Green if this client used the server’s first choice. Red if it fell back to another group.",
+  Algorithm: "How the certificate is signed. The website path uses P-384 ECDSA. Native Bula uses ML-DSA-87.",
   Name: "The name written on the certificate this hop presented.",
   Fingerprint: "A SHA-384 hash of the certificate public key. Native Bula uses this as the identity pin. It is not a login.",
-  "Post-quantum signature": "Yes when the certificate is signed with ML-DSA-87. A P-384 ECDSA certificate is classical, even if key agreement is PQC Secure.",
-  "Terminating TLS": "The named provider decrypts HTTPS at their edge, then reconnects to this computer. They can see the PIN and paths. Files stay encrypted. That hop is not CNSA 2.0.",
+  "Terminating TLS": "The named provider decrypts HTTPS at their edge, then reconnects to this computer. They can see the PIN and paths. Files stay encrypted.",
   "QUIC Initial": "A direct fallback over QUIC. Opening packets use AES-128, so this hop is not CNSA 2.0. TLS 1.3 over TCP is the CNSA-shaped path.",
   Note: "Extra context for this hop, such as a client that did not take the preferred key-agreement method.",
   "This share": "What the website path offers, including the origin certificate and whether a tunnel ends TLS. Each connected device shows the hop it actually used.",
 };
 
-function yesNo(value) {
-  return value ? "yes" : "no";
+function securityDot(yes) {
+  const dot = document.createElement("span");
+  dot.className = "tls-dot " + (yes ? "is-yes" : "is-no");
+  return dot;
+}
+
+function securityBadge(yes, label) {
+  const wrap = document.createElement("span");
+  wrap.className = "tls-badge";
+  wrap.append(securityDot(yes), label);
+  const state = document.createElement("span");
+  state.className = "sr-only";
+  state.textContent = yes ? ", yes" : ", no";
+  wrap.append(state);
+  return wrap;
+}
+
+function profileView(profile) {
+  if (profile === "p2p-cnsa2") return { label: "Bula direct", icon: "splice" };
+  if (profile === "browser-hybrid") return { label: "Browser path", icon: "phone" };
+  return { label: profile || "", icon: "wifi" };
 }
 
 function helpButton(label) {
@@ -177,8 +194,8 @@ function helpButton(label) {
   return wrap;
 }
 
-function addRow(grid, label, value) {
-  if (value === "" || value == null) return;
+function addRow(grid, label, value, opts = {}) {
+  if (opts.bool === undefined && (value === "" || value == null)) return;
   const dt = document.createElement("div");
   dt.className = "tls-label";
   dt.append(label);
@@ -186,54 +203,110 @@ function addRow(grid, label, value) {
   if (help) dt.append(help);
   const dd = document.createElement("div");
   dd.className = "tls-value";
-  dd.textContent = value;
+  if (opts.mono) dd.classList.add("is-mono");
+  if (opts.warn) dd.classList.add("is-warn");
+  if (opts.bool !== undefined) {
+    dd.append(securityDot(opts.bool));
+    if (opts.hint) {
+      const hint = document.createElement("span");
+      hint.className = "tls-hint";
+      hint.textContent = opts.hint;
+      dd.append(hint);
+    }
+  } else if (opts.profile) {
+    const row = document.createElement("span");
+    row.className = "tls-profile";
+    row.append(icon(opts.profile.icon), opts.profile.label);
+    dd.append(row);
+  } else if (opts.warn) {
+    dd.append(icon("alert"), value);
+  } else {
+    dd.textContent = value;
+  }
   grid.append(dt, dd);
 }
 
-function addSection(root, title, rows) {
-  const heading = document.createElement("p");
-  heading.className = "tls-section";
-  heading.append(title);
-  const help = helpButton(title);
-  if (help) heading.append(help);
+function addSection(root, title, iconName, rows) {
   const grid = document.createElement("div");
   grid.className = "tls-grid";
-  for (const [label, value] of rows) addRow(grid, label, value);
+  for (const row of rows) addRow(grid, ...row);
   if (!grid.childElementCount) return;
+  const heading = document.createElement("p");
+  heading.className = "tls-section";
+  if (iconName) heading.append(icon(iconName));
+  heading.append(title);
   root.append(heading, grid);
+}
+
+function paintSecuritySummary(root, info) {
+  const kexPqc = info.kexPqc ?? info.pqc;
+  const hasKex = !!info.kex;
+  const hasCert = !!info.certAlgo;
+  const hasHop = !!(info.version || info.kex);
+  if (!hasKex && !hasCert && !hasHop) return;
+
+  const bar = document.createElement("div");
+  bar.className = "tls-summary";
+  bar.append(Object.assign(document.createElement("span"), {
+    className: "tls-summary-label soft",
+    textContent: "At a glance",
+  }));
+  const badges = document.createElement("div");
+  badges.className = "tls-badges";
+  if (hasKex) {
+    badges.append(securityBadge(kexPqc, "PQ key"), securityBadge(!!info.kexCnsa, "CNSA key"));
+  }
+  if (hasCert) badges.append(securityBadge(!!info.certPqc, "PQ sign"));
+  if (hasHop) badges.append(securityBadge(!!info.cnsa, "CNSA hop"));
+  const help = helpButton("Security at a glance");
+  if (help) bar.append(help);
+  bar.append(badges);
+  root.append(bar);
 }
 
 export function paintConnection(root, info) {
   if (!root) return;
   root.replaceChildren();
   if (!info) return;
-  const kexPqc = info.kexPqc ?? info.pqc;
-  addSection(root, "Connection", [
-    ["Profile", info.profile],
-    ["TLS", info.version],
-    ["Cipher", info.cipher],
-  ]);
-  addSection(root, "Key exchange", [
-    ["Negotiated", info.kex],
-    ["Server preferred", (info.preferredKex || []).join(", ")],
-    ["Took preferred", info.kex ? yesNo(info.preferredTaken) : ""],
-    ["PQC Secure", info.kex ? yesNo(kexPqc) : ""],
-    ["CNSA 2.0", info.kex ? yesNo(info.kexCnsa) : ""],
-  ]);
-  addSection(root, "Certificate", [
-    ["Algorithm", info.certAlgo],
-    ["Name", info.certCN],
-    ["Fingerprint", info.certFingerprint],
-    ["Post-quantum signature", info.certAlgo ? yesNo(info.certPqc) : ""],
-    ["CNSA 2.0", info.certAlgo ? yesNo(info.certCnsa) : ""],
-  ]);
-  const hop = [
-    ["CNSA 2.0", info.version || info.kex ? yesNo(info.cnsa) : ""],
-  ];
-  if (info.terminating) hop.push(["Terminating TLS", info.terminatingVia || "yes"]);
-  if (info.quicInitialAes128) hop.push(["QUIC Initial", "AES-128-GCM (opening packets; not CNSA 2.0)"]);
-  if (info.note) hop.push(["Note", info.note]);
-  addSection(root, "This hop", hop);
+  paintSecuritySummary(root, info);
+  const path = profileView(info.profile);
+  addSection(root, "Connection", "route", [
+    ["Path", "", { profile: path }],
+    ["TLS", info.version, {}],
+    ["Cipher", info.cipher, {}],
+  ].filter(([, value, opts]) => opts.profile || value));
+  const kexRows = [];
+  if (info.kex) {
+    kexRows.push(["Negotiated", info.kex, { mono: true }]);
+    if (info.preferredKex?.length) {
+      kexRows.push(["Server preferred", info.preferredKex.join(", "), { mono: true }]);
+    }
+    kexRows.push([
+      "Took preferred",
+      "",
+      {
+        bool: info.preferredTaken,
+        hint: info.preferredTaken ? "Used server’s first choice" : "Fell back to another group",
+      },
+    ]);
+  } else if (info.preferredKex?.length) {
+    kexRows.push(["Server preferred", info.preferredKex.join(", "), { mono: true }]);
+  }
+  addSection(root, "Key exchange", "lock", kexRows);
+  const certRows = [];
+  if (info.certAlgo) certRows.push(["Algorithm", info.certAlgo, {}]);
+  if (info.certCN) certRows.push(["Name", info.certCN, { mono: true }]);
+  if (info.certFingerprint) certRows.push(["Fingerprint", info.certFingerprint, { mono: true }]);
+  addSection(root, "Certificate", "shield", certRows);
+  const hopRows = [];
+  if (info.terminating) {
+    hopRows.push(["Terminating TLS", `Ends at ${info.terminatingVia || "the edge"}`, { warn: true }]);
+  }
+  if (info.quicInitialAes128) {
+    hopRows.push(["QUIC Initial", "AES-128 opening packets (not CNSA 2.0)", { warn: true }]);
+  }
+  if (info.note) hopRows.push(["Note", info.note, {}]);
+  addSection(root, "This hop", "alert", hopRows);
 }
 
 export function paintShareConnection(root, origin, devices) {
@@ -242,7 +315,7 @@ export function paintShareConnection(root, origin, devices) {
   const share = document.createElement("div");
   const title = document.createElement("p");
   title.className = "tls-section";
-  title.append("This share");
+  title.append(icon("wifi"), "This share");
   const help = helpButton("This share");
   if (help) title.append(help);
   share.append(title);
