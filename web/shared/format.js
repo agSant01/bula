@@ -113,7 +113,7 @@ export function setButton(btn, iconName, text) {
   btn.replaceChildren(icon(iconName), text);
 }
 
-const learnMore = "https://github.com/agSant01/bula/blob/main/docs/security.md#pqc-secure-and-cnsa-20";
+const learnMore = "/shared/security.html#pqc-secure-and-cnsa-20";
 
 const fieldHelp = {
   "Security at a glance": "Green means yes, red means no. PQ key is post-quantum key agreement (like Cloudflare’s browser PQ check). CNSA key and CNSA hop are the full NSA CNSA 2.0 suite. PQ sign is an ML-DSA certificate. A hop can have a green PQ key and a red CNSA hop.",
@@ -177,19 +177,40 @@ function helpButton(label) {
   more.rel = "noreferrer";
   more.textContent = "Learn more";
   tip.append(more);
+  let pinned = false;
   const show = (on) => {
     tip.hidden = !on;
     btn.setAttribute("aria-expanded", on ? "true" : "false");
   };
+  const setPinned = (on) => {
+    pinned = on;
+    show(on);
+  };
   btn.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    show(tip.hidden);
+    setPinned(tip.hidden);
   });
-  btn.addEventListener("mouseenter", () => show(true));
-  wrap.addEventListener("mouseleave", () => show(false));
-  btn.addEventListener("focus", () => show(true));
-  btn.addEventListener("blur", () => show(false));
+  btn.addEventListener("mouseenter", () => {
+    if (!pinned) show(true);
+  });
+  wrap.addEventListener("mouseleave", () => {
+    if (!pinned) show(false);
+  });
+  tip.addEventListener("mouseenter", () => show(true));
+  tip.addEventListener("mouseleave", () => {
+    if (!pinned) show(false);
+  });
+  more.addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (!wrap.contains(event.target)) setPinned(false);
+    },
+    true,
+  );
   wrap.append(btn, tip);
   return wrap;
 }

@@ -467,8 +467,10 @@ code { font-family: var(--mono); }
 .tls-info { display: inline-flex; padding: 0; border: 0; background: none; color: var(--titanium); cursor: pointer; }
 .tls-info .icon { width: 0.85rem; height: 0.85rem; }
 .tls-info:hover, .tls-info:focus-visible { color: var(--titanium-light); }
-.tls-tip { position: absolute; z-index: 3; left: 0; top: calc(100% + 0.3rem); width: min(18rem, 70vw); padding: 0.45rem 0.55rem; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--deep); color: var(--ink); font-weight: 400; line-height: 1.35; box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.35); }
-.tls-tip a { color: var(--titanium-light); }
+.tls-tip { position: absolute; z-index: 3; left: 0; top: 100%; width: min(18rem, 70vw); padding: 0.55rem 0.55rem 0.45rem; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--deep); color: var(--ink); font-weight: 400; line-height: 1.35; box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.35); }
+.tls-tip::before { content: ""; position: absolute; left: 0; right: 0; top: -0.4rem; height: 0.4rem; }
+.tls-tip a { color: var(--titanium-light); text-decoration: underline; text-underline-offset: 0.12em; }
+.tls-tip a:hover, .tls-tip a:focus-visible { color: var(--ink); }
 .handoff {
   display: grid;
   align-self: stretch;
