@@ -130,6 +130,8 @@ const fieldHelp = {
   "QUIC Initial": "A direct fallback over QUIC. Opening packets use AES-128, so this hop is not CNSA 2.0. TLS 1.3 over TCP is the CNSA-shaped path.",
   Note: "Extra context for this hop, such as a client that did not take the preferred key-agreement method.",
   "This share": "What the website path offers, including the origin certificate and whether a tunnel ends TLS. Each connected device shows the hop it actually used.",
+  "File encryption":
+    "Bula seals file names and contents with AES-256-GCM using keys from the join secret. This is separate from TLS. Without the words or token, intermediaries see ciphertext only. It is not full end-to-end TLS when a tunnel terminates HTTPS—they can still see PIN, paths, timing, and could swap the web page.",
 };
 
 function securityDot(yes) {
@@ -285,6 +287,29 @@ function paintSecuritySummary(root, info) {
   root.append(bar);
 }
 
+function paintFileEncryptionNote(root, info) {
+  const box = document.createElement("div");
+  box.className = "tls-files-note";
+  const head = document.createElement("p");
+  head.className = "tls-files-title";
+  head.append(icon("shield"), "Your files");
+  const help = helpButton("File encryption");
+  if (help) head.append(help);
+  const body = document.createElement("p");
+  body.className = "tls-files-text";
+  body.textContent =
+    "Names and contents are encrypted with your join secret before they travel. Only devices that joined can decrypt them.";
+  if (info?.terminating) {
+    body.append(
+      " ",
+      (info.terminatingVia || "The tunnel") +
+        " can still see PIN, paths, and timing—not those encrypted bytes.",
+    );
+  }
+  box.append(head, body);
+  root.append(box);
+}
+
 export function paintConnection(root, info) {
   if (!root) return;
   root.replaceChildren();
@@ -328,6 +353,7 @@ export function paintConnection(root, info) {
   }
   if (info.note) hopRows.push(["Note", info.note, {}]);
   addSection(root, "This hop", "alert", hopRows);
+  paintFileEncryptionNote(root, info);
 }
 
 export function paintShareConnection(root, origin, devices) {

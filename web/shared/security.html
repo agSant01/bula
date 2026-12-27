@@ -35,6 +35,10 @@
 
     <h2 id="paths">Browser path vs Bula direct</h2>
     <p>The <strong>browser path</strong> keeps hybrid PQC so phones and common browsers can download. Native <strong>Bula direct</strong> uses TLS 1.3 over TCP with ML-KEM-1024 and ML-DSA-87—the CNSA-shaped path when nothing in the middle weakens it.</p>
+
+    <h2 id="file-encryption">Your files</h2>
+    <p>Bula seals file <strong>names and contents</strong> with AES-256-GCM using keys derived from the join secret (words or token). Without that secret, a tunnel or network onlooker sees ciphertext, not the files themselves.</p>
+    <p>That is <strong>not</strong> the same as end-to-end TLS. When cloudflared or ngrok terminates HTTPS, they can see PIN, paths, timing, and volume. They should not be able to read file bytes without the join secret. A malicious tunnel could still try to serve a fake page—use Bula Receive instead of a browser when you need stronger trust.</p>
   </main>
   <script src="/shared/security.js" defer></script>
 </body>
