@@ -38,7 +38,7 @@
 
     <h2 id="file-encryption">Your files</h2>
     <p>Bula seals file <strong>names and contents</strong> with AES-256-GCM using keys derived from the join secret (words or token). Without that secret, a tunnel or network onlooker sees ciphertext, not the files themselves.</p>
-    <p>That is <strong>not</strong> the same as end-to-end TLS. When cloudflared or ngrok terminates HTTPS, they can see PIN, paths, timing, and volume. They should not be able to read file bytes without the join secret. A malicious tunnel could still try to serve a fake page—use Bula Receive instead of a browser when you need stronger trust.</p>
+    <p>That is <strong>not</strong> the same as end-to-end TLS. When cloudflared or ngrok terminates HTTPS, they can see paths, timing, volume, proof, pinProof, and signed request headers. They do not see the PIN digits. They should not be able to read file bytes without the join secret. A malicious tunnel could still try to serve a fake page—use Bula Receive instead of a browser when you need stronger trust.</p>
   </main>
   <script src="/shared/security.js" defer></script>
 </body>

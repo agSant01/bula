@@ -12,7 +12,7 @@ const refreshEvery = 1000;
 
 const reachText = {
   tunnel: "Works on any network, through cloudflared.",
-  ngrok: "Works on any network, through ngrok. ngrok http terminates TLS (not passthrough, not CNSA 2.0). They can see the PIN and paths. Files stay encrypted.",
+  ngrok: "Works on any network, through ngrok. ngrok http terminates TLS (not passthrough, not CNSA 2.0). They can see paths, proof, and pinProof, not the PIN digits. Files stay encrypted.",
   wormhole: "The other computer must run Bula, not a phone browser. One peer. Live files.",
   lan: "Direct Bula-to-Bula. Browsers stay on this Wi-Fi. The browser warns about the certificate, so continue only if you trust this network.",
   device: "No local network was found, so this only opens on this computer.",

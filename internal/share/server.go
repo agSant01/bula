@@ -3,6 +3,7 @@ package share
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/hex"
@@ -19,6 +20,13 @@ import (
 	"github.com/gsantiago/bula/internal/auth"
 	bcrypto "github.com/gsantiago/bula/internal/crypto"
 )
+
+const (
+	unlockNonceBytes = 16
+	unlockNonceTTL   = 5 * time.Minute
+)
+
+var errUnlockNonce = errors.New("stale or unknown unlock nonce")
 
 const contentSecurityPolicy = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
@@ -37,9 +45,11 @@ const (
 )
 
 // Hello is what anyone at the address may know: how to sign in, and the salt.
+// Nonce is one-time and must be sent back inside POST /unlock as pinProof input.
 type Hello struct {
-	Mode auth.Mode `json:"mode"`
-	Salt string    `json:"salt"`
+	Mode  auth.Mode `json:"mode"`
+	Salt  string    `json:"salt"`
+	Nonce string    `json:"nonce,omitempty"`
 }
 
 // Device tells a signed-in device its own ID and the sender's ID. Other
@@ -55,11 +65,22 @@ type Device struct {
 	Since           int64  `json:"since,omitempty"`
 }
 
-// Unlock is the sign-in request. PIN is only for the Words and PIN join mode.
+// Unlock is the sign-in request. Words and PIN shares send proof and pinProof,
+// not the PIN itself. Nonce must match the last GET /hello.
 type Unlock struct {
-	Proof string `json:"proof"`
-	PIN   string `json:"pin,omitempty"`
+	Proof    string `json:"proof"`
+	PINProof string `json:"pinProof,omitempty"`
+	Nonce    string `json:"nonce,omitempty"`
 }
+
+// UnlockOK is returned after a successful sign-in. The client signs later
+// requests with the session id and phrase-derived request MACs, not cookies.
+type UnlockOK struct {
+	Session string `json:"session"`
+	Device  string `json:"device"`
+}
+
+type sessionCtxKey struct{}
 
 // Server is the recipient origin. Everything it says about the files is sealed
 // with the share key, so a tunnel provider cannot read names or contents.
@@ -79,6 +100,9 @@ type Server struct {
 
 	hopMu sync.Mutex
 	hops  map[string]bcrypto.Connection
+
+	unlockMu     sync.Mutex
+	unlockNonces map[string]time.Time
 }
 
 // NewServer builds the read-only origin handler. assets is the embedded web
@@ -88,7 +112,10 @@ func NewServer(catalog *Catalog, guard *auth.Guard, assets fs.FS, peer []byte, h
 	if chat == nil {
 		chat = NewChat()
 	}
-	s := &Server{catalog: catalog, guard: guard, assets: assets, peer: peer, host: host, chat: chat, mux: http.NewServeMux(), hops: map[string]bcrypto.Connection{}}
+	s := &Server{
+		catalog: catalog, guard: guard, assets: assets, peer: peer, host: host, chat: chat,
+		mux: http.NewServeMux(), hops: map[string]bcrypto.Connection{}, unlockNonces: map[string]time.Time{},
+	}
 	s.mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, s.assets, "receive/index.html")
 	})
@@ -100,7 +127,16 @@ func NewServer(catalog *Catalog, guard *auth.Guard, assets fs.FS, peer []byte, h
 	})
 	s.mux.HandleFunc("GET /hello", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(Hello{Mode: s.guard.Mode(), Salt: hex.EncodeToString(s.guard.Salt())})
+		nonce, err := s.mintUnlockNonce()
+		if err != nil {
+			http.Error(w, "hello", http.StatusInternalServerError)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(Hello{
+			Mode:  s.guard.Mode(),
+			Salt:  hex.EncodeToString(s.guard.Salt()),
+			Nonce: nonce,
+		})
 	})
 	s.mux.HandleFunc("GET /connection", s.connection)
 	s.mux.HandleFunc("POST /unlock", s.unlock)
@@ -223,37 +259,61 @@ func (s *Server) unlock(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	id, err := s.guard.Unlock(req.Proof, req.PIN)
+	var nonce []byte
+	if s.guard.Mode() == auth.PhoneJoin {
+		raw, err := hex.DecodeString(req.Nonce)
+		if err != nil || len(raw) != unlockNonceBytes || !s.consumeUnlockNonce(req.Nonce) {
+			http.Error(w, errUnlockNonce.Error(), http.StatusBadRequest)
+			return
+		}
+		nonce = raw
+	}
+	session, err := s.guard.Unlock(req.Proof, req.PINProof, nonce)
 	if err != nil {
 		http.Error(w, err.Error(), unlockStatus(err))
 		return
 	}
-	// A browser that signs in again stays the same device. Its other tabs share
-	// the cookie.
-	if current := sessionID(r); s.guard.Valid(current) {
-		s.guard.SignOff(id)
-		id = current
-	}
-	s.guard.NoteAddr(id, clientAddr(r))
-	s.notePeer(r, id)
-	s.noteHop(r, id)
-	http.SetCookie(w, sessionCookie(id))
-	w.WriteHeader(http.StatusNoContent)
+	s.guard.NoteAddr(session, clientAddr(r))
+	s.notePeer(r, session)
+	s.noteHop(r, session)
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(UnlockOK{
+		Session: session,
+		Device:  s.guard.Device(session),
+	})
 }
 
-func sessionCookie(id string) *http.Cookie {
-	return &http.Cookie{
-		Name:     auth.CookieName(),
-		Value:    id,
-		Path:     "/",
-		HttpOnly: true,
-		Secure:   true,
-		SameSite: http.SameSiteStrictMode,
+func (s *Server) mintUnlockNonce() (string, error) {
+	b := make([]byte, unlockNonceBytes)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
 	}
+	n := hex.EncodeToString(b)
+	s.unlockMu.Lock()
+	defer s.unlockMu.Unlock()
+	now := time.Now()
+	for key, exp := range s.unlockNonces {
+		if now.After(exp) {
+			delete(s.unlockNonces, key)
+		}
+	}
+	s.unlockNonces[n] = now.Add(unlockNonceTTL)
+	return n, nil
+}
+
+func (s *Server) consumeUnlockNonce(n string) bool {
+	s.unlockMu.Lock()
+	defer s.unlockMu.Unlock()
+	exp, ok := s.unlockNonces[n]
+	if !ok || time.Now().After(exp) {
+		return false
+	}
+	delete(s.unlockNonces, n)
+	return true
 }
 
 func (s *Server) device(w http.ResponseWriter, r *http.Request) {
-	data, err := json.Marshal(s.people(sessionID(r)))
+	data, err := json.Marshal(s.people(sessionFrom(r)))
 	if err != nil {
 		http.Error(w, "device", http.StatusInternalServerError)
 		return
@@ -293,25 +353,21 @@ func clientAddr(r *http.Request) string {
 }
 
 func (s *Server) signOff(w http.ResponseWriter, r *http.Request) {
-	if id := s.guard.Device(sessionID(r)); id != "" {
+	session := sessionFrom(r)
+	if id := s.guard.Device(session); id != "" {
 		s.hopMu.Lock()
 		delete(s.hops, id)
 		s.hopMu.Unlock()
 	}
-	s.guard.SignOff(sessionID(r))
-	expired := sessionCookie("")
-	expired.MaxAge = -1
-	http.SetCookie(w, expired)
+	s.guard.SignOff(session)
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// sessionID returns the caller's session, or "" without one.
-func sessionID(r *http.Request) string {
-	c, err := r.Cookie(auth.CookieName())
-	if err != nil {
-		return ""
+func sessionFrom(r *http.Request) string {
+	if v := r.Context().Value(sessionCtxKey{}); v != nil {
+		return v.(string)
 	}
-	return c.Value
+	return ""
 }
 
 func unlockStatus(err error) int {
@@ -327,14 +383,53 @@ func unlockStatus(err error) int {
 	}
 }
 
+func authStatus(err error) int {
+	switch {
+	case errors.Is(err, auth.ErrReplay), errors.Is(err, auth.ErrRequestAuth):
+		return http.StatusUnauthorized
+	case errors.Is(err, auth.ErrWords):
+		return http.StatusUnauthorized
+	default:
+		return http.StatusUnauthorized
+	}
+}
+
+func (s *Server) authorize(r *http.Request) (string, error) {
+	session := r.Header.Get(auth.HeaderSession)
+	seqText := r.Header.Get(auth.HeaderSeq)
+	mac := r.Header.Get(auth.HeaderMac)
+	if session == "" || seqText == "" || mac == "" {
+		return "", auth.ErrRequestAuth
+	}
+	seq, err := strconv.ParseUint(seqText, 10, 64)
+	if err != nil {
+		return "", auth.ErrRequestAuth
+	}
+	var body []byte
+	if r.Body != nil {
+		body, err = io.ReadAll(io.LimitReader(r.Body, 32<<20))
+		if err != nil {
+			return "", err
+		}
+		r.Body = io.NopCloser(bytes.NewReader(body))
+	}
+	hash := auth.BodyHash(body)
+	if err := s.guard.AuthorizeRequest(session, seq, r.Method, r.URL.EscapedPath(), r.URL.RawQuery, hash, mac); err != nil {
+		return "", err
+	}
+	return session, nil
+}
+
 func (s *Server) signedIn(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !s.guard.Valid(sessionID(r)) {
-			http.Error(w, "sign in first", http.StatusUnauthorized)
+		session, err := s.authorize(r)
+		if err != nil {
+			http.Error(w, "sign in first", authStatus(err))
 			return
 		}
-		s.notePeer(r, sessionID(r))
-		s.noteHop(r, sessionID(r))
+		r = r.WithContext(context.WithValue(r.Context(), sessionCtxKey{}, session))
+		s.notePeer(r, session)
+		s.noteHop(r, session)
 		next(w, r)
 	}
 }
@@ -345,10 +440,6 @@ func (s *Server) listFiles(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), PollTime)
 	defer cancel()
 	list := s.catalog.Wait(ctx, after)
-	if !s.guard.Valid(sessionID(r)) {
-		http.Error(w, "sign in first", http.StatusUnauthorized)
-		return
-	}
 	list.Host = s.host
 	data, err := json.Marshal(list)
 	if err != nil {
@@ -362,11 +453,7 @@ func (s *Server) listChat(w http.ResponseWriter, r *http.Request) {
 	after, _ := strconv.ParseUint(r.URL.Query().Get("after"), 10, 64)
 	ctx, cancel := context.WithTimeout(r.Context(), PollTime)
 	defer cancel()
-	log := s.chat.Wait(ctx, after, s.guard.Device(sessionID(r)), false)
-	if !s.guard.Valid(sessionID(r)) {
-		http.Error(w, "sign in first", http.StatusUnauthorized)
-		return
-	}
+	log := s.chat.Wait(ctx, after, s.guard.Device(sessionFrom(r)), false)
 	data, err := json.Marshal(log)
 	if err != nil {
 		http.Error(w, "chat", http.StatusInternalServerError)
@@ -386,7 +473,7 @@ func (s *Server) postChat(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	device := s.guard.Device(sessionID(r))
+	device := s.guard.Device(sessionFrom(r))
 	if err := s.chat.Post(device, false, in.Text); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return

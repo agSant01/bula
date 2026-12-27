@@ -1,5 +1,5 @@
 import { bindChat, paintChat } from "./chat.js";
-import { deriveKeys, openSealed, sealBytes } from "./decrypt.js";
+import { deriveKeys, openSealed, pinProof, requestMac, sealBytes } from "./decrypt.js";
 import { createDownloads } from "./downloads.js";
 import { connectedFor, paintConnection, paintSenderIdentity } from "./format.js";
 import { BadSecret, isToken, secretIn, showCodeField, splitWords, tokenPhrase, wordCount } from "./signin.js";
@@ -18,6 +18,12 @@ const store = {
   set secret(value) { sessionStorage.setItem("secret", value); },
   get phrase() { return sessionStorage.getItem("phrase") || ""; },
   set phrase(value) { sessionStorage.setItem("phrase", value); },
+  get salt() { return sessionStorage.getItem("salt") || ""; },
+  set salt(value) { sessionStorage.setItem("salt", value); },
+  get session() { return sessionStorage.getItem("session") || ""; },
+  set session(value) { sessionStorage.setItem("session", value); },
+  get seq() { return Number(sessionStorage.getItem("seq") || "0"); },
+  set seq(value) { sessionStorage.setItem("seq", String(value)); },
 };
 
 class SessionEnded extends Error {}
@@ -36,14 +42,40 @@ const downloads = createDownloads(async (file, onDone) => {
   save(file, await openSealed(res.body, shareKey, file.id, (n) => onDone(done += n)));
 });
 
-async function get(path, signal) {
-  const res = await fetch(path, { signal });
+async function signedFetch(path, opts = {}) {
+  if (!store.session || !store.phrase || !store.salt) throw new SessionEnded();
+  const url = new URL(path, location.origin);
+  const method = opts.method || "GET";
+  const body = opts.body;
+  const next = store.seq + 1;
+  const mac = await requestMac(
+    store.phrase,
+    store.salt,
+    store.session,
+    next,
+    method,
+    url.pathname,
+    url.searchParams.toString() ? `${url.searchParams}` : url.search.slice(1),
+    body,
+  );
+  const headers = {
+    ...opts.headers,
+    [ "X-Bula-Session" ]: store.session,
+    [ "X-Bula-Seq" ]: String(next),
+    [ "X-Bula-Mac" ]: mac,
+  };
+  const res = await fetch(path, { ...opts, method, headers, body });
   if (res.status === 401) {
     endSession();
     throw new SessionEnded();
   }
   if (!res.ok) throw new Error(path + " failed");
+  store.seq = next;
   return res;
+}
+
+async function get(path, signal) {
+  return signedFetch(path, { signal });
 }
 
 async function fetchSealed(path, item, signal) {
@@ -127,7 +159,7 @@ async function followChat(rev) {
 
 async function sayChat(text) {
   const body = await sealBytes(new TextEncoder().encode(JSON.stringify({ text })), shareKey, "chat-in");
-  const res = await fetch("/chat", { method: "POST", body });
+  const res = await signedFetch("/chat", { method: "POST", body });
   if (res.status === 401) {
     endSession();
     throw new SessionEnded();
@@ -192,7 +224,7 @@ async function signOff() {
   chatting = null;
   $("sign-off").disabled = true;
   try {
-    await fetch("/signoff", { method: "POST" });
+    await signedFetch("/signoff", { method: "POST" });
   } catch {
     // Without a connection the session runs out by itself.
   }
@@ -250,18 +282,28 @@ async function readEntry(secret) {
 }
 
 async function hello() {
-  return (await get("/hello")).json();
+  const res = await fetch("/hello");
+  if (!res.ok) throw new Error("/hello failed");
+  return res.json();
 }
 
 async function unlock() {
   const typed = secretInput.value;
   const secret = $("secret-field").hidden ? store.secret : usesToken ? secretIn(typed) : secretIn(typed) || typed;
   const { phrase, pin } = await readEntry(secret);
-  const keys = await deriveKeys(phrase, (await hello()).salt);
+  const banner = await hello();
+  const keys = await deriveKeys(phrase, banner.salt);
+  const body = { proof: keys.proof };
+  if (usesToken) {
+    /* token shares send proof only */
+  } else {
+    body.nonce = banner.nonce;
+    body.pinProof = await pinProof(phrase, pin, banner.salt, banner.nonce);
+  }
   const res = await fetch("/unlock", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ proof: keys.proof, pin }),
+    body: JSON.stringify(body),
   });
   if (res.status === 403 && usesToken) {
     codeInput.select();
@@ -276,9 +318,13 @@ async function unlock() {
     codeInput.select();
     throw new BadSecret(statusText[res.status] || "The share didn't respond properly. Ask the sender if it's still running.");
   }
+  const joined = await res.json();
   shareKey = keys.shareKey;
   store.secret = secret;
   store.phrase = phrase;
+  store.salt = banner.salt;
+  store.session = joined.session;
+  store.seq = 0;
   setOpen(true);
   await openSheet();
 }
@@ -339,8 +385,10 @@ async function resume(salt) {
   const phrase = store.phrase || (usesToken ? "" : splitWords(store.secret).join("-"));
   if (!phrase) return false;
   try {
-    if (!(await fetch("/device")).ok) return false;
+    if (!store.session) return false;
     shareKey = (await deriveKeys(phrase, salt)).shareKey;
+    store.salt = salt;
+    if (!(await get("/device")).ok) return false;
     await openSheet();
     store.phrase = phrase;
     return true;

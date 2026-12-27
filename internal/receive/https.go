@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strconv"
 	"time"
 
@@ -35,6 +36,9 @@ type origin struct {
 	base    string
 	http    *http.Client
 	session string
+	seq     uint64
+	phrase  string
+	salt    []byte
 	fileKey []byte
 	peerTLS *tls.Conn
 }
@@ -82,9 +86,27 @@ func signIn(ctx context.Context, login Login, rt http.RoundTripper) (*origin, er
 		return nil, err
 	}
 	o.fileKey = keys.FileKey
-	body, err := json.Marshal(share.Unlock{Proof: keys.Proof, PIN: login.pin})
-	if err != nil {
-		return nil, err
+	o.phrase = login.phrase
+	o.salt = salt
+	var body []byte
+	if hello.Mode == auth.PhoneJoin {
+		nonce, err := hex.DecodeString(hello.Nonce)
+		if err != nil || len(hello.Nonce) == 0 {
+			return nil, fmt.Errorf("the share did not offer an unlock nonce")
+		}
+		pinProof, err := auth.PinProof(login.phrase, login.pin, salt, nonce)
+		if err != nil {
+			return nil, err
+		}
+		body, err = json.Marshal(share.Unlock{Proof: keys.Proof, PINProof: pinProof, Nonce: hello.Nonce})
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		body, err = json.Marshal(share.Unlock{Proof: keys.Proof})
+		if err != nil {
+			return nil, err
+		}
 	}
 	resp, err := o.do(ctx, http.MethodPost, "/unlock", bytes.NewReader(body))
 	if err != nil {
@@ -94,18 +116,17 @@ func signIn(ctx context.Context, login Login, rt http.RoundTripper) (*origin, er
 	if err := unlockError(resp.StatusCode, login.mode); err != nil {
 		return nil, err
 	}
-	for _, c := range resp.Cookies() {
-		if c.Name == auth.CookieName() {
-			o.session = c.Value
-			return o, nil
-		}
+	var ok share.UnlockOK
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1024)).Decode(&ok); err != nil || ok.Session == "" {
+		return nil, errors.New("this address is not a share")
 	}
-	return nil, errors.New("this address is not a share")
+	o.session = ok.Session
+	return o, nil
 }
 
 func unlockError(status int, mode auth.Mode) error {
 	switch status {
-	case http.StatusNoContent:
+	case http.StatusNoContent, http.StatusOK:
 		return nil
 	case http.StatusForbidden:
 		if mode == auth.TokenHandoff {
@@ -222,12 +243,31 @@ func (o *origin) connection(ctx context.Context) (bcrypto.Connection, error) {
 }
 
 func (o *origin) do(ctx context.Context, method, path string, body io.Reader) (*http.Response, error) {
-	req, err := http.NewRequestWithContext(ctx, method, o.base+path, body)
+	var raw []byte
+	if body != nil {
+		var err error
+		raw, err = io.ReadAll(body)
+		if err != nil {
+			return nil, err
+		}
+	}
+	req, err := http.NewRequestWithContext(ctx, method, o.base+path, bytes.NewReader(raw))
 	if err != nil {
 		return nil, err
 	}
 	if o.session != "" {
-		req.AddCookie(&http.Cookie{Name: auth.CookieName(), Value: o.session})
+		o.seq++
+		parsed, err := url.Parse(path)
+		if err != nil {
+			return nil, err
+		}
+		mac, err := auth.RequestMAC(o.phrase, o.salt, o.session, o.seq, method, parsed.EscapedPath(), parsed.RawQuery, auth.BodyHash(raw))
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set(auth.HeaderSession, o.session)
+		req.Header.Set(auth.HeaderSeq, strconv.FormatUint(o.seq, 10))
+		req.Header.Set(auth.HeaderMac, mac)
 	}
 	return o.http.Do(req)
 }

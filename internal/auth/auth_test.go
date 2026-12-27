@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"crypto/rand"
 	"errors"
 	"os"
 	"path/filepath"
@@ -26,15 +27,28 @@ func wrongPIN(g *Guard) string {
 	return "000000"
 }
 
+func phoneUnlock(t *testing.T, g *Guard, proof, pin string) (string, error) {
+	t.Helper()
+	nonce := make([]byte, 16)
+	if _, err := rand.Read(nonce); err != nil {
+		t.Fatal(err)
+	}
+	pinProof, err := PinProof(g.Phrase(), pin, g.Salt(), nonce)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g.Unlock(proof, pinProof, nonce)
+}
+
 func TestUnlockNeedsWordsAndPIN(t *testing.T) {
 	g := newGuard(t, PhoneJoin)
-	if _, err := g.Unlock("00", g.Status().PIN); !errors.Is(err, ErrWords) {
+	if _, err := phoneUnlock(t, g, "00", g.Status().PIN); !errors.Is(err, ErrWords) {
 		t.Fatalf("bad proof: %v", err)
 	}
-	if _, err := g.Unlock(g.keys.Proof, wrongPIN(g)); !errors.Is(err, ErrPIN) {
+	if _, err := phoneUnlock(t, g, g.keys.Proof, wrongPIN(g)); !errors.Is(err, ErrPIN) {
 		t.Fatalf("bad PIN: %v", err)
 	}
-	id, err := g.Unlock(g.keys.Proof, g.Status().PIN)
+	id, err := phoneUnlock(t, g, g.keys.Proof, g.Status().PIN)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +98,7 @@ func TestDevicesHaveTheirOwnIDUntilTheySignOff(t *testing.T) {
 	g := newGuard(t, PhoneJoin)
 	var ids, devices []string
 	for range 3 {
-		id, err := g.Unlock(g.keys.Proof, g.Status().PIN)
+		id, err := phoneUnlock(t, g, g.keys.Proof, g.Status().PIN)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -108,12 +122,12 @@ func TestDevicesHaveTheirOwnIDUntilTheySignOff(t *testing.T) {
 
 func TestSignOffDeviceEndsOneSession(t *testing.T) {
 	g := newGuard(t, PhoneJoin)
-	first, err := g.Unlock(g.keys.Proof, g.Status().PIN)
+	first, err := phoneUnlock(t, g, g.keys.Proof, g.Status().PIN)
 	if err != nil {
 		t.Fatal(err)
 	}
 	g.NoteAddr(first, "10.0.0.2")
-	second, err := g.Unlock(g.keys.Proof, g.Status().PIN)
+	second, err := phoneUnlock(t, g, g.keys.Proof, g.Status().PIN)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,14 +151,14 @@ func TestSignOffDeviceEndsOneSession(t *testing.T) {
 
 func TestWrongPINsLockUntilNewPIN(t *testing.T) {
 	g := newGuard(t, PhoneJoin)
-	id, err := g.Unlock(g.keys.Proof, g.Status().PIN)
+	id, err := phoneUnlock(t, g, g.keys.Proof, g.Status().PIN)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for range maxWrongPINs {
-		_, _ = g.Unlock(g.keys.Proof, wrongPIN(g))
+		_, _ = phoneUnlock(t, g, g.keys.Proof, wrongPIN(g))
 	}
-	if _, err := g.Unlock(g.keys.Proof, g.Status().PIN); !errors.Is(err, ErrLocked) {
+	if _, err := phoneUnlock(t, g, g.keys.Proof, g.Status().PIN); !errors.Is(err, ErrLocked) {
 		t.Fatalf("right PIN while locked: %v", err)
 	}
 	if !g.Valid(id) {
@@ -156,7 +170,7 @@ func TestWrongPINsLockUntilNewPIN(t *testing.T) {
 	if g.Valid(id) || len(g.Status().Devices) != 0 {
 		t.Fatal("a new PIN left a connected device")
 	}
-	if _, err := g.Unlock(g.keys.Proof, g.Status().PIN); err != nil {
+	if _, err := phoneUnlock(t, g, g.keys.Proof, g.Status().PIN); err != nil {
 		t.Fatalf("new PIN: %v", err)
 	}
 }
@@ -164,7 +178,7 @@ func TestWrongPINsLockUntilNewPIN(t *testing.T) {
 func TestStrangersCannotLockTheShare(t *testing.T) {
 	g := newGuard(t, PhoneJoin)
 	for range maxWrongPINs * 2 {
-		_, _ = g.Unlock("00", "000000")
+		_, _ = phoneUnlock(t, g, "00", "000000")
 	}
 	if g.Status().Locked {
 		t.Fatal("locked without the words")
@@ -192,7 +206,7 @@ func TestParseWordsIsForgiving(t *testing.T) {
 
 func TestNoteIdentityShowsOnStatus(t *testing.T) {
 	g := newGuard(t, PhoneJoin)
-	id, err := g.Unlock(g.keys.Proof, g.Status().PIN)
+	id, err := phoneUnlock(t, g, g.keys.Proof, g.Status().PIN)
 	if err != nil {
 		t.Fatal(err)
 	}

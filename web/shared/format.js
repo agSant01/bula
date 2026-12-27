@@ -126,12 +126,12 @@ const fieldHelp = {
   Algorithm: "How the certificate is signed. The website path uses P-384 ECDSA. Native Bula uses ML-DSA-87.",
   Name: "The name written on the certificate this hop presented.",
   Fingerprint: "A SHA-384 hash of the certificate public key. Native Bula uses this as the identity pin. It is not a login.",
-  "Terminating TLS": "The named provider decrypts HTTPS at their edge, then reconnects to this computer. They can see the PIN and paths. Files stay encrypted.",
+  "Terminating TLS": "The named provider decrypts HTTPS at their edge, then reconnects to this computer. They can see paths, proof, pinProof, and timing—not the PIN digits. Files stay encrypted.",
   "QUIC Initial": "A direct fallback over QUIC. Opening packets use AES-128, so this hop is not CNSA 2.0. TLS 1.3 over TCP is the CNSA-shaped path.",
   Note: "Extra context for this hop, such as a client that did not take the preferred key-agreement method.",
   "This share": "What the website path offers, including the origin certificate and whether a tunnel ends TLS. Each connected device shows the hop it actually used.",
   "File encryption":
-    "Bula seals file names and contents with AES-256-GCM using keys from the join secret. This is separate from TLS. Without the words or token, intermediaries see ciphertext only. It is not full end-to-end TLS when a tunnel terminates HTTPS—they can still see PIN, paths, timing, and could swap the web page.",
+    "Bula seals file names and contents with AES-256-GCM using keys from the join secret. This is separate from TLS. Without the words or token, intermediaries see ciphertext only. It is not full end-to-end TLS when a tunnel terminates HTTPS—they can still see paths, proof, pinProof, and timing, and could swap the web page. The PIN digits are not sent.",
 };
 
 function securityDot(yes) {
@@ -303,7 +303,7 @@ function paintFileEncryptionNote(root, info) {
     body.append(
       " ",
       (info.terminatingVia || "The tunnel") +
-        " can still see PIN, paths, and timing—not those encrypted bytes.",
+        " can still see paths, proof, pinProof, and timing—not the PIN digits or those encrypted bytes.",
     );
   }
   box.append(head, body);

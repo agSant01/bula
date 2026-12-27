@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
-	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -17,11 +17,12 @@ import (
 )
 
 type fixture struct {
-	t      *testing.T
-	srv    *Server
-	guard  *auth.Guard
-	keys   auth.Keys
-	cookie *http.Cookie
+	t       *testing.T
+	srv     *Server
+	guard   *auth.Guard
+	keys    auth.Keys
+	session string
+	seq     map[string]uint64
 }
 
 func newFixture(t *testing.T) *fixture {
@@ -33,7 +34,7 @@ func newFixture(t *testing.T) *fixture {
 	catalog := NewCatalog("")
 	add(t, catalog, write(t, filepath.Join(t.TempDir(), "hello.txt"), "hello bula"))
 	web := fstest.MapFS{"receive/index.html": {Data: []byte("<html></html>")}}
-	f := &fixture{t: t, guard: guard, srv: NewServer(catalog, guard, web, []byte(`{}`), "host-share-0001", NewChat())}
+	f := &fixture{t: t, guard: guard, srv: NewServer(catalog, guard, web, []byte(`{}`), "host-share-0001", NewChat()), seq: map[string]uint64{}}
 	var hello Hello
 	if err := json.Unmarshal(f.do(http.MethodGet, "/hello", nil).Body.Bytes(), &hello); err != nil {
 		t.Fatal(err)
@@ -55,20 +56,62 @@ func newFixture(t *testing.T) *fixture {
 func (f *fixture) do(method, path string, body []byte) *httptest.ResponseRecorder {
 	f.t.Helper()
 	req := httptest.NewRequest(method, path, bytes.NewReader(body))
-	if f.cookie != nil {
-		req.AddCookie(f.cookie)
+	if f.session != "" {
+		f.seq[f.session]++
+		seq := f.seq[f.session]
+		mac, err := auth.RequestMAC(f.guard.Phrase(), f.guard.Salt(), f.session, seq, method, req.URL.EscapedPath(), req.URL.RawQuery, auth.BodyHash(body))
+		if err != nil {
+			f.t.Fatal(err)
+		}
+		req.Header.Set(auth.HeaderSession, f.session)
+		req.Header.Set(auth.HeaderSeq, strconv.FormatUint(seq, 10))
+		req.Header.Set(auth.HeaderMac, mac)
 	}
 	rec := httptest.NewRecorder()
 	f.srv.Handler().ServeHTTP(rec, req)
 	return rec
 }
 
+func (f *fixture) hello() Hello {
+	f.t.Helper()
+	var hello Hello
+	if err := json.Unmarshal(f.do(http.MethodGet, "/hello", nil).Body.Bytes(), &hello); err != nil {
+		f.t.Fatal(err)
+	}
+	return hello
+}
+
+func (f *fixture) unlockBody(proof, pin string) []byte {
+	f.t.Helper()
+	hello := f.hello()
+	nonce, err := hex.DecodeString(hello.Nonce)
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	salt, err := hex.DecodeString(hello.Salt)
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	pinProof, err := auth.PinProof(f.guard.Phrase(), pin, salt, nonce)
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	body, err := json.Marshal(Unlock{Proof: proof, PINProof: pinProof, Nonce: hello.Nonce})
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	return body
+}
+
 func (f *fixture) unlock(proof, pin string) int {
 	f.t.Helper()
-	body, _ := json.Marshal(Unlock{Proof: proof, PIN: pin})
-	rec := f.do(http.MethodPost, "/unlock", body)
-	if rec.Code == http.StatusNoContent {
-		f.cookie = rec.Result().Cookies()[0]
+	rec := f.do(http.MethodPost, "/unlock", f.unlockBody(proof, pin))
+	if rec.Code == http.StatusOK {
+		var ok UnlockOK
+		if err := json.Unmarshal(rec.Body.Bytes(), &ok); err != nil {
+			f.t.Fatal(err)
+		}
+		f.session = ok.Session
 	}
 	return rec.Code
 }
@@ -106,7 +149,7 @@ func TestUnlockStatuses(t *testing.T) {
 
 func TestNamesAndContentsAreSealed(t *testing.T) {
 	f := newFixture(t)
-	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusNoContent {
+	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusOK {
 		t.Fatalf("unlock %d", code)
 	}
 	sealed := f.do(http.MethodGet, "/files", nil).Body.Bytes()
@@ -153,7 +196,7 @@ func TestDeviceIDAndSignOff(t *testing.T) {
 		t.Fatalf("host identity %+v", device)
 	}
 	rec := f.do(http.MethodPost, "/signoff", nil)
-	if rec.Code != http.StatusNoContent || rec.Result().Cookies()[0].MaxAge >= 0 {
+	if rec.Code != http.StatusNoContent {
 		t.Fatalf("sign off %d", rec.Code)
 	}
 	if code := f.do(http.MethodGet, "/files", nil).Code; code != http.StatusUnauthorized {
@@ -176,16 +219,16 @@ func TestDeviceIncludesHostIdentity(t *testing.T) {
 
 func TestRecipientDoesNotSeeOtherDevices(t *testing.T) {
 	f := newFixture(t)
-	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusNoContent {
+	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusOK {
 		t.Fatalf("first unlock %d", code)
 	}
-	first := f.cookie
-	f.cookie = nil
-	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusNoContent {
+	first := f.session
+	f.session = ""
+	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusOK {
 		t.Fatalf("second unlock %d", code)
 	}
-	second := f.cookie
-	f.cookie = first
+	second := f.session
+	f.session = first
 	rawDevice := f.open(f.do(http.MethodGet, "/device", nil).Body.Bytes(), ItemDevice)
 	rawList := f.open(f.do(http.MethodGet, "/files", nil).Body.Bytes(), ItemList)
 	var a Device
@@ -196,7 +239,7 @@ func TestRecipientDoesNotSeeOtherDevices(t *testing.T) {
 	if err := json.Unmarshal(rawList, &list); err != nil {
 		t.Fatal(err)
 	}
-	f.cookie = second
+	f.session = second
 	var b Device
 	if err := json.Unmarshal(f.open(f.do(http.MethodGet, "/device", nil).Body.Bytes(), ItemDevice), &b); err != nil {
 		t.Fatal(err)
@@ -212,15 +255,19 @@ func TestRecipientDoesNotSeeOtherDevices(t *testing.T) {
 	}
 }
 
-func TestSigningInAgainKeepsTheDevice(t *testing.T) {
+func TestSecondUnlockCreatesNewSession(t *testing.T) {
 	f := newFixture(t)
 	f.unlock(f.keys.Proof, f.guard.Status().PIN)
-	before := f.guard.Status().Devices
-	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusNoContent {
+	first := f.session
+	f.session = ""
+	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusOK {
 		t.Fatalf("unlock %d", code)
 	}
-	if got := f.guard.Status().Devices; !slices.Equal(got, before) {
-		t.Fatalf("devices %d, want %d", len(got), len(before))
+	if f.session == first {
+		t.Fatal("expected a new session id")
+	}
+	if n := len(f.guard.Status().Devices); n != 2 {
+		t.Fatalf("connected %d, want 2", n)
 	}
 }
 
@@ -236,7 +283,7 @@ func TestNewPINDisconnectsDevices(t *testing.T) {
 	if n := len(f.guard.Status().Devices); n != 0 {
 		t.Fatalf("connected %d after a new PIN", n)
 	}
-	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusNoContent {
+	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusOK {
 		t.Fatalf("unlock %d", code)
 	}
 	if n := len(f.guard.Status().Devices); n != 1 {
@@ -246,26 +293,26 @@ func TestNewPINDisconnectsDevices(t *testing.T) {
 
 func TestChatHTTPHidesOtherRecipients(t *testing.T) {
 	f := newFixture(t)
-	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusNoContent {
+	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusOK {
 		t.Fatalf("first unlock %d", code)
 	}
-	first := f.cookie
+	first := f.session
 	var a Device
 	if err := json.Unmarshal(f.open(f.do(http.MethodGet, "/device", nil).Body.Bytes(), ItemDevice), &a); err != nil {
 		t.Fatal(err)
 	}
-	f.cookie = nil
-	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusNoContent {
+	f.session = ""
+	if code := f.unlock(f.keys.Proof, f.guard.Status().PIN); code != http.StatusOK {
 		t.Fatalf("second unlock %d", code)
 	}
-	second := f.cookie
+	second := f.session
 	var b Device
 	if err := json.Unmarshal(f.open(f.do(http.MethodGet, "/device", nil).Body.Bytes(), ItemDevice), &b); err != nil {
 		t.Fatal(err)
 	}
 
 	body, _ := json.Marshal(ChatIn{Text: "from one"})
-	f.cookie = first
+	f.session = first
 	posted := f.do(http.MethodPost, "/chat", f.seal(body, ItemChatIn))
 	if posted.Code != http.StatusOK {
 		t.Fatalf("post %d", posted.Code)
@@ -275,7 +322,7 @@ func TestChatHTTPHidesOtherRecipients(t *testing.T) {
 		t.Fatalf("sender of a message saw the other device: %s", own)
 	}
 
-	f.cookie = second
+	f.session = second
 	raw := f.open(f.do(http.MethodGet, "/chat", nil).Body.Bytes(), ItemChat)
 	if bytes.Contains(raw, []byte(a.ID)) || bytes.Contains(raw, []byte("from one")) {
 		t.Fatalf("recipient saw the other thread: %s", raw)
@@ -320,14 +367,13 @@ func TestCSPAndConnectionEndpoint(t *testing.T) {
 
 func TestClientAddrIgnoresForwardedHeaders(t *testing.T) {
 	f := newFixture(t)
-	body, _ := json.Marshal(Unlock{Proof: f.keys.Proof, PIN: f.guard.Status().PIN})
-	req := httptest.NewRequest(http.MethodPost, "/unlock", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/unlock", bytes.NewReader(f.unlockBody(f.keys.Proof, f.guard.Status().PIN)))
 	req.Header.Set("CF-Connecting-IP", "9.9.9.9")
 	req.Header.Set("X-Forwarded-For", "8.8.8.8, 1.1.1.1")
 	req.RemoteAddr = "192.0.2.55:4444"
 	rec := httptest.NewRecorder()
 	f.srv.Handler().ServeHTTP(rec, req)
-	if rec.Code != http.StatusNoContent {
+	if rec.Code != http.StatusOK {
 		t.Fatalf("unlock %d", rec.Code)
 	}
 	got := f.guard.Status().Devices[0].Addr
@@ -338,12 +384,11 @@ func TestClientAddrIgnoresForwardedHeaders(t *testing.T) {
 
 func TestUnauthenticatedHopHidesAddress(t *testing.T) {
 	f := newFixture(t)
-	body, _ := json.Marshal(Unlock{Proof: f.keys.Proof, PIN: f.guard.Status().PIN})
-	req := httptest.NewRequest(http.MethodPost, "/unlock", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/unlock", bytes.NewReader(f.unlockBody(f.keys.Proof, f.guard.Status().PIN)))
 	req.RemoteAddr = "203.0.113.9:4001"
 	rec := httptest.NewRecorder()
 	UnauthenticatedHop(f.srv.Handler()).ServeHTTP(rec, req)
-	if rec.Code != http.StatusNoContent {
+	if rec.Code != http.StatusOK {
 		t.Fatalf("unlock %d", rec.Code)
 	}
 	if got := f.guard.Status().Devices[0].Addr; got != "" {

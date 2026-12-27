@@ -33,7 +33,7 @@ func TestTokenNeedsItsPassphrase(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = g.Unlock(keys.Proof, "")
+		_, err = g.Unlock(keys.Proof, "", nil)
 		return err
 	}
 	if err := unlock(newGuard(t, TokenHandoff).Passphrase()); !errors.Is(err, ErrToken) {
