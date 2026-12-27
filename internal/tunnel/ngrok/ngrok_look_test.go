@@ -3,6 +3,7 @@ package ngrok
 import (
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -57,10 +58,25 @@ func TestNgrokConfigPathsIncludeThisOS(t *testing.T) {
 	}
 }
 
+// An empty name means the binary called ngrok. The test puts a stand-in
+// ngrok first on PATH, so the result does not depend on whether this machine
+// has ngrok in one of the install folders Look also searches.
 func TestLookEmptyNameUsesNgrok(t *testing.T) {
-	t.Setenv("PATH", t.TempDir())
-	_, err := Look("")
-	if !errors.Is(err, ErrNotInstalled) {
-		t.Fatalf("got %v", err)
+	dir := t.TempDir()
+	name := "ngrok"
+	if runtime.GOOS == "windows" {
+		name = "ngrok.exe"
+	}
+	fake := filepath.Join(dir, name)
+	if err := os.WriteFile(fake, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir)
+	got, err := Look("")
+	if err != nil {
+		t.Fatalf("Look(\"\"): %v", err)
+	}
+	if !strings.EqualFold(got, fake) {
+		t.Fatalf("Look(\"\") = %q, want %q", got, fake)
 	}
 }
