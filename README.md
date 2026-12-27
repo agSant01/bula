@@ -171,12 +171,7 @@ Config lives under `~/.config/bula` on macOS and Linux, and `%APPDATA%\bula` on 
 
 ## Contributing
 
-```sh
-make ci       # fmt, tidy, vet, lint, vulncheck, test, build
-make hooks    # install pre-commit / pre-push (see docs/ci.md)
-```
-
-`make ci` is what the Linux, Windows, and macOS GitHub Actions jobs run. `make release` is what the macOS release job runs on a `v*` tag. See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/ci.md](docs/ci.md).
+Patches are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the build, checks, and security wording.
 
 ## License
 
