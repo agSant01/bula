@@ -26,7 +26,10 @@ endif
 VERSION ?= 0.1.0
 APP = dist/Bula.app
 DMG = dist/Bula.dmg
-BINARY_DIST = dist/bula-darwin-arm64
+BINARY_DARWIN = dist/bula-darwin-arm64
+BINARY_LINUX = dist/bula-linux-amd64
+BINARY_WINDOWS = dist/bula-windows-amd64.exe
+RELEASE_BINS = Bula.dmg bula-darwin-arm64 bula-linux-amd64 bula-windows-amd64.exe
 
 GOFUMPT_VERSION ?= v0.12.0
 GOLANGCI_LINT_VERSION ?= v2.16.0
@@ -37,6 +40,7 @@ GOLANGCI_LINT = $(TOOLS)/golangci-lint$(EXE)
 GOVULNCHECK = $(TOOLS)/govulncheck$(EXE)
 
 .PHONY: build test tidy tidy-check doctor ui app dmg ci release \
+	darwin-dist linux-dist windows-dist \
 	tools fmt fmt-check vet lint vulncheck hooks checksums release-notes
 
 build:
@@ -115,15 +119,38 @@ dmg: app
 	fi
 	rm -rf dist/dmg
 
-checksums: dmg
-	cp $(APP)/Contents/MacOS/bula $(BINARY_DIST)
-	cd dist && shasum -a 256 Bula.dmg bula-darwin-arm64 > SHA256SUMS
+darwin-dist: dmg
+	mkdir -p dist
+	cp $(APP)/Contents/MacOS/bula $(BINARY_DARWIN)
 
-release-notes: checksums
+linux-dist:
+	mkdir -p dist
+	$(GOENV) go build $(GOFLAGS) -ldflags="$(LDFLAGS)" -o $(BINARY_LINUX) ./cmd/bula
+
+windows-dist:
+	mkdir -p dist
+	$(GOENV) GOOS=windows GOARCH=amd64 go build $(GOFLAGS) -ldflags="$(LDFLAGS)" -o $(BINARY_WINDOWS) ./cmd/bula
+
+# SHA-256 every release artifact present in dist/ (macOS DMG may be absent locally on Linux).
+checksums:
+	@mkdir -p dist
+	@list=; \
+	for f in $(RELEASE_BINS); do \
+		if [ -f "dist/$$f" ]; then \
+			list="$$list $$f"; \
+		fi; \
+	done; \
+	if [ -z "$$list" ]; then \
+		echo "checksums: no release files in dist/ (expected some of: $(RELEASE_BINS))"; \
+		exit 1; \
+	fi; \
+	cd dist && shasum -a 256 $$list > SHA256SUMS
+
+release-notes:
 	scripts/release-notes.sh
 
-# What the macOS release job runs on a version tag (v0.1.0 → VERSION=0.1.0).
-release: release-notes
+# Local macOS packaging: DMG, darwin binary, checksums, and notes for whatever is in dist/.
+release: darwin-dist checksums release-notes
 
 doctor: build
 	$(BIN) doctor

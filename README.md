@@ -19,6 +19,8 @@
   <img alt="FIPS 140-3 module v1.26.0, CMVP #5581" src="https://img.shields.io/badge/FIPS_140--3-v1.26.0_CMVP_%235581-1F4D3A">
   <img alt="TLS 1.3 AES-256" src="https://img.shields.io/badge/TLS-1.3_AES--256-8e949e">
   <img alt="macOS 13+ Apple silicon" src="https://img.shields.io/badge/macOS-13%2B_Apple_silicon-111315?logo=apple&amp;logoColor=white">
+  <img alt="Linux x86_64" src="https://img.shields.io/badge/Linux-x86__64-FCC624?logo=linux&amp;logoColor=black">
+  <img alt="Windows x86_64" src="https://img.shields.io/badge/Windows-x86__64-0078D6?logo=windows&amp;logoColor=white">
 </p>
 
 <p align="center">
@@ -36,19 +38,21 @@ Bula is a read-only file share. You start it on your machine, drop the files, an
 
 ## Get Bula
 
-Precompiled macOS builds are on **[GitHub Releases](https://github.com/agSant01/bula/releases)**. The current release is [v0.1.0](https://github.com/agSant01/bula/releases/tag/v0.1.0).
+Bula supports **macOS**, **Linux**, and **Windows**. Precompiled builds are on **[GitHub Releases](https://github.com/agSant01/bula/releases)**. The current release is [v0.1.0](https://github.com/agSant01/bula/releases/tag/v0.1.0).
 
-| File | What it is |
-| --- | --- |
-| [`Bula.dmg`](https://github.com/agSant01/bula/releases/download/v0.1.0/Bula.dmg) | Desktop app for macOS 13 or later on Apple silicon |
-| [`bula-darwin-arm64`](https://github.com/agSant01/bula/releases/download/v0.1.0/bula-darwin-arm64) | Same binary as inside the app; run it from a terminal |
-| [`SHA256SUMS`](https://github.com/agSant01/bula/releases/download/v0.1.0/SHA256SUMS) | SHA-256 checksums for the DMG and the binary |
+| Platform | Release artifact | What it is |
+| --- | --- | --- |
+| macOS 13+ Apple silicon | [`Bula.dmg`](https://github.com/agSant01/bula/releases/download/v0.1.0/Bula.dmg) | Desktop app |
+| macOS 13+ Apple silicon | [`bula-darwin-arm64`](https://github.com/agSant01/bula/releases/download/v0.1.0/bula-darwin-arm64) | Same binary as inside the app; run from a terminal |
+| Linux x86_64 | `bula-linux-amd64` | CLI and `bula ui` (WebKitGTK + GTK 4). Shipped on the next tagged release after v0.1.0 |
+| Windows x86_64 | `bula-windows-amd64.exe` | CLI and `bula ui` (WebView2 at run time). Shipped on the next tagged release after v0.1.0 |
+| all | [`SHA256SUMS`](https://github.com/agSant01/bula/releases/download/v0.1.0/SHA256SUMS) | SHA-256 checksums for release files |
 
-The app and the DMG are signed ad hoc, not with an Apple Developer ID. On a Mac that did not build them, macOS may block the first open until you allow it under System Settings > Privacy & Security > **Open Anyway**.
+The macOS app and DMG are signed ad hoc, not with an Apple Developer ID. On a Mac that did not build them, macOS may block the first open until you allow it under System Settings > Privacy & Security > **Open Anyway**.
 
-Sharing through the default **cloudflared** path needs the `cloudflared` binary on the host. It is not inside the app.
+Sharing through the default **cloudflared** path needs the `cloudflared` binary on the host. It is not bundled with any build.
 
-Linux and Windows installers are not on Releases yet; build from source ([CONTRIBUTING.md](CONTRIBUTING.md)).
+Need a platform library or a fresher build? See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/ci.md](docs/ci.md).
 
 ### Build from source
 
@@ -67,7 +71,7 @@ Platform libraries, `make app`, and a CLI-only build: [CONTRIBUTING.md](CONTRIBU
 
 | | What it is | When to use it |
 | --- | --- | --- |
-| **Desktop app** | Native window (`Bula.app`, or `bula ui`). **Send**, **Receive**, and **Settings**. | Everyday sharing from a Mac. Drop files, start a share, receive from another Bula. |
+| **Desktop app** | Native window (`Bula.app` on macOS, or `bula ui` on any supported OS). **Send**, **Receive**, and **Settings**. | Everyday sharing from your computer. Drop files, start a share, receive from another Bula. |
 | **CLI** | The `bula` command: `share`, `receive`, `doctor`, `tunnel`. | Terminals, scripts, and machines without the window. Same share as the desktop app. |
 | **Web UI** | The join page the host serves in a browser. Recipients open the QR or link; they do not install Bula. | Phones, and any device that should download without the native app. Magic Wormhole has no Web UI path. |
 
