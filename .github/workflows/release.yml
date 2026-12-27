@@ -1,6 +1,5 @@
-# macOS release. On a v* tag: make ci, then DMG, binary, checksums, notes.
-# The DMG is ad hoc signed, not notarized. Linux/Windows packaging is not in this job.
-# diskutil image create, with hdiutil fallback (see Makefile). See docs/ci.md.
+# Release on v* tags: CI on each OS, then macOS DMG plus Linux/Windows binaries.
+# softprops/action-gh-release attaches artifacts; body is dist/RELEASE_NOTES.md.
 
 name: Release
 
@@ -18,8 +17,8 @@ permissions:
   contents: write
 
 jobs:
-  macos-dmg:
-    name: macOS DMG
+  macos:
+    name: macOS artifacts
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -50,16 +49,147 @@ jobs:
       - name: Checks
         run: make ci
 
-      - name: Release artifacts
-        run: make release VERSION="$VERSION"
+      - name: DMG and macOS binary
+        run: make darwin-dist VERSION="$VERSION"
 
-      - name: Upload artifact
+      - name: Upload macOS artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Bula-${{ env.VERSION }}-macos
+          name: release-macos
           path: |
             dist/Bula.dmg
             dist/bula-darwin-arm64
+          if-no-files-found: error
+
+  linux:
+    name: Linux binary
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install WebKitGTK, GTK 4, and Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            pkg-config \
+            xvfb \
+            libgtk-4-dev \
+            libwebkitgtk-6.0-dev
+
+      - name: Checks
+        run: xvfb-run --auto-servernum make ci
+
+      - name: Linux binary
+        run: make linux-dist
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: dist/bula-linux-amd64
+          if-no-files-found: error
+
+  windows:
+    name: Windows binary
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install make
+        shell: powershell
+        run: choco install make --yes --no-progress
+
+      - name: Checks
+        run: make ci
+
+      - name: Windows binary
+        run: make windows-dist
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: dist/bula-windows-amd64.exe
+          if-no-files-found: error
+
+  publish:
+    name: Release notes and GitHub Release
+    needs: [macos, linux, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Set VERSION
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            version="$INPUT_VERSION"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="${VERSION:-0.1.0}"
+          fi
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+
+      - name: Download release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Assemble dist/
+        run: |
+          mkdir -p dist
+          cp artifacts/release-macos/Bula.dmg dist/
+          cp artifacts/release-macos/bula-darwin-arm64 dist/
+          cp artifacts/release-linux/bula-linux-amd64 dist/
+          cp artifacts/release-windows/bula-windows-amd64.exe dist/
+
+      - name: Checksums and release notes
+        env:
+          VERSION: ${{ env.VERSION }}
+        run: |
+          make checksums
+          make release-notes
+
+      - name: Upload full artifact bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bula-${{ env.VERSION }}-all
+          path: |
+            dist/Bula.dmg
+            dist/bula-darwin-arm64
+            dist/bula-linux-amd64
+            dist/bula-windows-amd64.exe
             dist/SHA256SUMS
             dist/RELEASE_NOTES.md
           if-no-files-found: error
@@ -72,5 +202,7 @@ jobs:
           files: |
             dist/Bula.dmg
             dist/bula-darwin-arm64
+            dist/bula-linux-amd64
+            dist/bula-windows-amd64.exe
             dist/SHA256SUMS
           fail_on_unmatched_files: true

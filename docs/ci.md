@@ -28,10 +28,15 @@ make build         # bin/bula
 make ci            # fmt-check tidy-check vet lint vulncheck test build
 make app           # dist/Bula.app (macOS)
 make dmg           # dist/Bula.dmg (macOS)
-make release       # DMG, bula-darwin-arm64, SHA256SUMS, RELEASE_NOTES.md
+make darwin-dist   # dist/Bula.dmg + dist/bula-darwin-arm64 (macOS)
+make linux-dist    # dist/bula-linux-amd64
+make windows-dist  # dist/bula-windows-amd64.exe
+make checksums     # dist/SHA256SUMS for whatever release files are in dist/
+make release-notes # dist/RELEASE_NOTES.md (grouped changelog)
+make release       # darwin-dist + checksums + release-notes (local macOS packaging)
 ```
 
-`make ci` is the loop to run before a push. `make release` is only needed when you want a macOS installer.
+`make ci` is the loop to run before a push. On macOS, `make release` builds a local DMG plus release notes. Tagged GitHub Releases build all platforms in CI.
 
 Both the app and the DMG are signed ad hoc, not with an Apple Developer ID. They open on the Mac that built them. Another Mac needs System Settings > Privacy & Security > **Open Anyway**. Notarizing is separate and needs a paid Apple Developer account.
 
@@ -52,7 +57,7 @@ That sets `core.hooksPath` to `scripts/githooks/` (repo-local, not `~/.git/hooks
 
 Tests stay in `make ci` and GitHub Actions so commits stay quick. Skip a hook with `git commit --no-verify` or `git push --no-verify`.
 
-Release notes: `scripts/release-notes.sh` (also `make release-notes`) writes `dist/RELEASE_NOTES.md` from commits since the previous `v*` tag.
+Release notes: `scripts/release-notes.sh` (also `make release-notes`) writes `dist/RELEASE_NOTES.md` with grouped changes since the previous `v*` tag, an artifact table, and checksums when `dist/SHA256SUMS` exists.
 
 ## Hosted CI
 
@@ -73,25 +78,29 @@ Unix-only tests (`//go:build unix`) do not run on Windows. Packaging for Linux (
 
 ## Releases
 
-`.github/workflows/release.yml` runs on tags named `v*` (for example `v0.1.0`). It checks out full history (for the changelog), sets `VERSION` from the tag without the leading `v`, then:
+`.github/workflows/release.yml` runs on tags named `v*` (for example `v0.1.0`). Three jobs each run `make ci`, then build one platform’s artifacts. A fourth **publish** job downloads them, writes combined checksums and release notes, and creates the GitHub Release on a tag push.
 
-```sh
-make ci
-make release VERSION="$VERSION"
-```
+| Job | Runner | Output |
+| --- | --- | --- |
+| macOS artifacts | `macos-latest` | `Bula.dmg`, `bula-darwin-arm64` (`make darwin-dist`) |
+| Linux binary | `ubuntu-latest` (Xvfb for `make ci`) | `bula-linux-amd64` |
+| Windows binary | `windows-latest` | `bula-windows-amd64.exe` |
+| Publish | `ubuntu-latest` | Merges artifacts, `SHA256SUMS`, `RELEASE_NOTES.md`, GitHub Release |
 
-That writes:
+Release files:
 
 | File | What |
 | --- | --- |
-| `dist/Bula.dmg` | App plus Applications shortcut |
-| `dist/bula-darwin-arm64` | Binary from the app bundle |
-| `dist/SHA256SUMS` | SHA-256 of the DMG and the binary |
-| `dist/RELEASE_NOTES.md` | Changelog: `git log` since the previous `v*` tag (all commits on the first tag) |
+| `dist/Bula.dmg` | macOS app plus Applications shortcut |
+| `dist/bula-darwin-arm64` | macOS binary from the app bundle |
+| `dist/bula-linux-amd64` | Linux x86_64 binary (GUI via WebKitGTK) |
+| `dist/bula-windows-amd64.exe` | Windows x86_64 binary (GUI via WebView2) |
+| `dist/SHA256SUMS` | SHA-256 of every file shipped on the release |
+| `dist/RELEASE_NOTES.md` | Grouped changelog, artifact table, checksums |
 
-The workflow uploads those files as a GitHub Actions artifact and, on a tag push, attaches the DMG, binary, and checksums to a [GitHub Release](https://github.com/agSant01/bula/releases) whose body is `RELEASE_NOTES.md`.
+The publish job uploads a single **`Bula-<version>-all`** Actions artifact. On a tag push, the same files attach to a [GitHub Release](https://github.com/agSant01/bula/releases) whose body is `RELEASE_NOTES.md`.
 
-A hand run (`workflow_dispatch`) uploads the artifact and does not create a GitHub Release.
+A hand run (`workflow_dispatch`) uploads the bundle artifact and does not create a GitHub Release.
 
 To publish a release:
 
@@ -106,6 +115,8 @@ Use the next version tag. Push the tag to the GitHub remote.
 
 | Platform | Status |
 | --- | --- |
-| macOS (Apple silicon) | Checks, test, GUI build, ad hoc DMG on GitHub Releases |
-| Linux | Checks and GUI compile in CI under Xvfb. No `.desktop` packaging yet |
-| Windows | Checks and GUI compile in CI (WebView2 at run time). No installer yet |
+| macOS 13+ Apple silicon | CI, GUI build, `Bula.dmg` and `bula-darwin-arm64` on GitHub Releases |
+| Linux x86_64 | CI under Xvfb, GUI build, `bula-linux-amd64` on GitHub Releases |
+| Windows x86_64 | CI, GUI build (WebView2 at run time), `bula-windows-amd64.exe` on GitHub Releases |
+
+Linux `.desktop` packaging and a Windows installer are not in CI yet; releases ship standalone binaries.

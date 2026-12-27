@@ -36,9 +36,9 @@ make build
 
 | Platform | GUI in `make ci` | Notes |
 | --- | --- | --- |
-| macOS | WKWebView (CGO) | Xcode command-line tools. Release DMG is macOS-only. |
-| Linux | WebKitGTK + GTK 4 (CGO) | `libgtk-4-dev` and `libwebkitgtk-6.0-dev`. CI wraps the job in Xvfb. `CGO_ENABLED=0` or `-tags noui` is CLI-only. |
-| Windows | WebView2 | No CGO. WebView2 Runtime at run time. `make` recipes run under bash (Git Bash). |
+| macOS | WKWebView (CGO) | Xcode command-line tools. Releases ship `Bula.dmg` and `bula-darwin-arm64`. |
+| Linux | WebKitGTK + GTK 4 (CGO) | `libgtk-4-dev` and `libwebkitgtk-6.0-dev`. CI wraps the job in Xvfb. Releases ship `bula-linux-amd64`. `CGO_ENABLED=0` or `-tags noui` is CLI-only. |
+| Windows | WebView2 | No CGO. WebView2 Runtime at run time. Releases ship `bula-windows-amd64.exe`. `make` recipes run under bash (Git Bash). |
 
 ## Git hooks
 

@@ -12,7 +12,7 @@ There are three surfaces:
 - **CLI** — `bula share`, `bula receive`, and the rest of the command. Same share, from a terminal.
 - **Web UI** — the join page a recipient opens in a browser. Phones use this. No Bula install on that device.
 
-The person sharing uses the Desktop app or the CLI. Get a build from [GitHub Releases](https://github.com/agSant01/bula/releases), or [build from source](../README.md#build-from-source).
+The person sharing uses the Desktop app or the CLI. Bula runs on **macOS**, **Linux**, and **Windows**. Get a build from [GitHub Releases](https://github.com/agSant01/bula/releases), or [build from source](../README.md#build-from-source).
 
 ![Idle Send tab](assets/send-idle.png)
 
@@ -20,9 +20,11 @@ The person sharing uses the Desktop app or the CLI. Get a build from [GitHub Rel
 
 ### Desktop app
 
-Open **Bula.app** from the [v0.1.0 DMG](https://github.com/agSant01/bula/releases/download/v0.1.0/Bula.dmg), or run `bula ui` after a source build. macOS starts the app with no arguments, so that is the same as `bula ui`.
+**macOS:** open **Bula.app** from the [v0.1.0 DMG](https://github.com/agSant01/bula/releases/download/v0.1.0/Bula.dmg), or run `bula ui`. Needs macOS 13 or later on Apple silicon. A downloaded copy is signed ad hoc. If macOS blocks it, allow it under System Settings > Privacy & Security > **Open Anyway**.
 
-The Mac app needs macOS 13 or later on Apple silicon. A downloaded copy is signed ad hoc. If macOS blocks it, allow it under System Settings > Privacy & Security > **Open Anyway**.
+**Linux:** run `bula ui` from `bula-linux-amd64` (on releases after v0.1.0) or after `make build`. Needs WebKitGTK and GTK 4; see [ci.md](ci.md).
+
+**Windows:** run `bula ui` from `bula-windows-amd64.exe` (on releases after v0.1.0) or after `make build`. Needs the WebView2 Runtime at run time.
 
 On the **Send** tab: drop files (or start empty), leave **cloudflared** and **Words and PIN** unless you have a reason not to, then **Start sharing**. Hand them the QR. Send the PIN another way. They scan, type the PIN, and download.
 
@@ -35,7 +37,7 @@ bula share                       # start now, add files later
 bula receive --follow <address, link, token, or token file>
 ```
 
-Needs the `bula` binary on your `PATH`, from the release (`bula-darwin-arm64`) or from `make build`. Sharing with the default provider also needs `cloudflared` installed.
+Needs the `bula` binary on your `PATH`, from a [GitHub Release](https://github.com/agSant01/bula/releases) (`bula-darwin-arm64`, `bula-linux-amd64`, or `bula-windows-amd64.exe`) or from `make build`. Sharing with the default provider also needs `cloudflared` installed.
 
 ### Web UI
 
