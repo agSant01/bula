@@ -78,14 +78,15 @@ Unix-only tests (`//go:build unix`) do not run on Windows. Packaging for Linux (
 
 ## Releases
 
-`.github/workflows/release.yml` runs on tags named `v*` (for example `v0.1.0`). Three jobs each run `make ci`, then build one platform’s artifacts. A fourth **publish** job downloads them, writes combined checksums and release notes, and creates the GitHub Release on a tag push.
+`.github/workflows/release.yml` runs on tags named `v*` (for example `v0.1.0`). Three jobs each run `make ci`, then build one platform’s artifacts, with no Go build cache. An **assemble** job downloads them and writes combined checksums and release notes. On a tag push, a last **publish** job checks every file against `SHA256SUMS`, signs a build provenance attestation for each file, and creates the GitHub Release. Only that job can write to the repository, and it runs no repository code.
 
 | Job | Runner | Output |
 | --- | --- | --- |
 | macOS artifacts | `macos-latest` | `Bula.dmg`, `bula-darwin-arm64` (`make darwin-dist`) |
 | Linux binary | `ubuntu-latest` (Xvfb for `make ci`) | `bula-linux-amd64` |
 | Windows binary | `windows-latest` | `bula-windows-amd64.exe` |
-| Publish | `ubuntu-latest` | Merges artifacts, `SHA256SUMS`, `RELEASE_NOTES.md`, GitHub Release |
+| Assemble | `ubuntu-latest` | Merges artifacts, `SHA256SUMS`, `RELEASE_NOTES.md` |
+| Publish | `ubuntu-latest` | Checks `SHA256SUMS`, signs provenance, creates the GitHub Release |
 
 Release files:
 
@@ -97,8 +98,9 @@ Release files:
 | `dist/bula-windows-amd64.exe` | Windows x86_64 binary (GUI via WebView2) |
 | `dist/SHA256SUMS` | SHA-256 of every file shipped on the release |
 | `dist/RELEASE_NOTES.md` | Grouped changelog, artifact table, checksums |
+| `bula-<version>.intoto.jsonl` | Signed build provenance for every file above (attached to the GitHub Release) |
 
-The publish job uploads a single **`Bula-<version>-all`** Actions artifact. On a tag push, the same files attach to a [GitHub Release](https://github.com/agSant01/bula/releases) whose body is `RELEASE_NOTES.md`. Release notes omit Co-authored-by trailers.
+The assemble job uploads a single **`Bula-<version>-all`** Actions artifact. On a tag push, the same files attach to a [GitHub Release](https://github.com/agSant01/bula/releases) whose body is `RELEASE_NOTES.md`. Release notes omit Co-authored-by trailers.
 
 A hand run (`workflow_dispatch`) uploads the bundle artifact and does not create a GitHub Release.
 
@@ -110,6 +112,30 @@ git push origin v0.1.1
 ```
 
 Use the next version tag. Push the tag to the GitHub remote.
+
+## Verify a download
+
+Each release file has a signed build provenance attestation: a record, signed by GitHub for this repository's release workflow, of the commit and workflow that built it. To check a file with the GitHub CLI:
+
+```sh
+gh attestation verify bula-linux-amd64 --repo agSant01/bula
+```
+
+To check it offline, with the bundle attached to the same release:
+
+```sh
+gh attestation verify bula-linux-amd64 --repo agSant01/bula --bundle bula-0.1.2.intoto.jsonl
+```
+
+To check a download against the checksums:
+
+```sh
+shasum -a 256 -c SHA256SUMS --ignore-missing
+```
+
+## Workflow security
+
+Every action is pinned to a full commit SHA, with its version in a comment, and Dependabot (`.github/dependabot.yml`) proposes updates weekly after a seven-day cooldown. Checkouts do not keep the token on disk (`persist-credentials: false`). `.github/workflows/security.yml` runs [zizmor](https://docs.zizmor.sh) on workflow changes and weekly, and runs `make vulncheck` weekly so a new advisory is caught even when the code has not changed. `.github/workflows/scorecard.yml` runs the [OpenSSF Scorecard](https://scorecard.dev) weekly.
 
 ## Platforms
 
